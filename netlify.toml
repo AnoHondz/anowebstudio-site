@@ -2,6 +2,19 @@
 [build]
   publish = "."
 
+# Security headers (2026-11-15, from the pre-deployment security checklist).
+# Scripts: only our own files plus the three pinned CDN libraries (with SRI) and Cloudflare's cookie-free analytics.
+# Inline scripts are blocked; JSON-LD is data, not script, so it isn't affected.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+
 [[headers]]
   for = "/work/*"
   [headers.values]
