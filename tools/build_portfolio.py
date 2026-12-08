@@ -1,4 +1,4 @@
-"""Builds the static portfolio pages in /portfolio from the content below (shared header, footer and metadata).
+"""Builds the static portfolio site in /portfolio-site (served at portfolio.anowebstudio.com) from the content below (shared header, footer and metadata).
 
     python tools/build_portfolio.py
 
@@ -14,14 +14,15 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "portfolio"
+OUT = ROOT / "portfolio-site"
 DATA = Path(__file__).resolve().parent / "data"
-SITE = "https://anowebstudio.com"
+SITE = "https://portfolio.anowebstudio.com"
+BUSINESS = "https://anowebstudio.com/"
 NAME = "Anotida Hondonga"
 EMAIL = "hondonga05@gmail.com"
 GITHUB = "https://github.com/AnoHondz"
 LINKEDIN = "https://www.linkedin.com/in/anotida-hondonga-517666302/"
-RESUME = "/portfolio/Anotida-Hondonga-Resume.pdf"
+RESUME = "/Anotida-Hondonga-Resume.pdf"
 
 LOGOS = json.loads((Path(__file__).resolve().parent / "logos" / "logos.json").read_text(encoding="utf-8"))
 EVAL = json.loads((DATA / "scorpred_eval.json").read_text(encoding="utf-8"))
@@ -40,6 +41,8 @@ def ic(name: str) -> str:
         "linkedin": '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>',
         "mail": '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
         "download": '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+        "expand": '<path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/>',
+        "x": '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
         "arrow": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
         "down": '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
         "back": '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
@@ -81,10 +84,10 @@ def brand_vars(slug: str | None) -> str:
 
 
 # ------------------------------------------------------------------ layout
-def page(*, path: str, title: str, description: str, body: str, jsonld: dict, nav: str = "", og_image: str = "/portfolio/assets/img/og.jpg") -> str:
+def page(*, path: str, title: str, description: str, body: str, jsonld: dict, nav: str = "", og_image: str = "/assets/img/og.jpg") -> str:
     url = f"{SITE}{path}"
-    navlinks = [("/portfolio/#projects", "Projects"), ("/portfolio/#skills", "Skills"), ("/portfolio/#about", "About"),
-                ("/portfolio/#contact", "Contact")]
+    navlinks = [("/#projects", "Projects"), ("/#skills", "Skills"), ("/#about", "About"),
+                ("/#contact", "Contact")]
     nav_html = "".join(f'<li><a href="{h}"{" aria-current=\"page\"" if t == nav else ""}>{t}</a></li>' for h, t in navlinks)
     return f"""<!doctype html>
 <html lang="en" class="no-js">
@@ -95,8 +98,8 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 <meta name="description" content="{description}">
 <meta name="author" content="{NAME}">
 <link rel="canonical" href="{url}">
-<link rel="icon" href="/portfolio/assets/img/favicon.svg" type="image/svg+xml">
-<meta property="og:type" content="{'profile' if path == '/portfolio/' else 'article'}">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="{'profile' if path == '/' else 'article'}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{url}">
@@ -107,18 +110,18 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f6f3">
 <meta name="color-scheme" content="light dark">
-<script src="/portfolio/assets/theme.js"></script>
+<script src="/assets/theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/portfolio/assets/portfolio.css">
+<link rel="stylesheet" href="/assets/portfolio.css">
 <script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/portfolio/"><span class="dot" aria-hidden="true">AH</span>{NAME}</a>
+    <a class="brand" href="/"><span class="dot" aria-hidden="true">AH</span>{NAME}</a>
     <nav aria-label="Portfolio"><ul class="nav">{nav_html}</ul></nav>
     <a class="btn" href="{RESUME}" download>{ic("download")}<span>Résumé</span></a>
     <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme"><span class="theme-moon">{ic("moon")}</span><span class="theme-sun">{ic("sun")}</span></button>
@@ -130,18 +133,18 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 <footer class="foot">
   <div class="wrap">
     <span>© <span id="yr">2026</span> {NAME}</span>
-    <span><a href="{GITHUB}" rel="me">GitHub</a> · <a href="{LINKEDIN}" rel="me">LinkedIn</a> · <a href="mailto:{EMAIL}">Email</a> · <a href="/">Ano Web Studio</a></span>
+    <span><a href="{GITHUB}" rel="me">GitHub</a> · <a href="{LINKEDIN}" rel="me">LinkedIn</a> · <a href="mailto:{EMAIL}">Email</a> · <a href="{BUSINESS}">Ano Web Studio</a></span>
   </div>
 </footer>
-<script src="/portfolio/assets/portfolio.js"></script>
+<script src="/assets/portfolio.js"></script>
 </body>
 </html>
 """
 
 
 PERSON = {
-    "@type": "Person", "name": NAME, "url": f"{SITE}/portfolio/", "email": f"mailto:{EMAIL}",
-    "jobTitle": "Software Engineer & AI Systems Developer", "image": f"{SITE}/portfolio/assets/img/headshot.webp",
+    "@type": "Person", "name": NAME, "url": f"{SITE}/", "email": f"mailto:{EMAIL}",
+    "jobTitle": "Software Engineer & AI Systems Developer", "image": f"{SITE}/assets/img/headshot.webp",
     "sameAs": [GITHUB, LINKEDIN],
     "alumniOf": {"@type": "CollegeOrUniversity", "name": "Strayer University"},
     "knowsAbout": ["Python", "TypeScript", "React", "FastAPI", "Flask", "SQL", "Machine learning", "AI agents", "Computer vision"],
@@ -150,7 +153,7 @@ PERSON = {
 
 def img(src: str, alt: str, w: int, h: int, cls: str = "", eager: bool = False) -> str:
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
-    return f'<img src="/portfolio/assets/img/{src}" alt="{alt}" width="{w}" height="{h}" {load} decoding="async"{f" class={cls!r}" if cls else ""}>'
+    return f'<img src="/assets/img/{src}" alt="{alt}" width="{w}" height="{h}" {load} decoding="async"{f" class={cls!r}" if cls else ""}>'
 
 
 def fig(src: str, alt: str, w: int, h: int, caption: str) -> str:
@@ -339,36 +342,6 @@ def scorpred_charts() -> str:
     return rel + lea + roi
 
 
-# ================================================================== CONTENT STUDIO shot inspector
-def inspector(src: str, compact: bool = False, uid: str = "a") -> str:
-    """Real per-shot measurements from Content Studio's shot worker, replayed on a schematic court (no footage)."""
-    meters = "".join(f'<div class="meter" data-m="{k}"><span>{t}</span><b>–</b><i></i></div>'
-                     for k, t in [("floor", "Floor share"), ("face", "Largest face"), ("person", "Tallest person"),
-                                  ("motion", "Motion"), ("knicks", "Team color")])
-    frame = (f'<div class="insp-frame" aria-hidden="true"><div class="crowd"></div><div class="court"></div>'
-             f'<div class="subject"></div><div class="crop"></div><span class="tag">shot 1</span></div>')
-    if compact:
-        return f'<div class="inspector" data-inspector data-src="{src}" data-auto>{frame}<div class="insp-meters">{meters}</div></div>'
-    sources = [("src11", f"Source A · {len(SHOTS['shotfeat_src11'])} shots"), ("src7", f"Source B · {len(SHOTS['shotfeat_src7'])} shots")]
-    srcbtns = "".join(f'<button type="button" data-src="{k}" aria-pressed="{"true" if i == 0 else "false"}">{t}</button>' for i, (k, t) in enumerate(sources))
-    return (f'<div class="chart inspector reveal" data-inspector data-src="src11" data-auto>'
-            f'<div class="chart-head"><div><h3>Shot inspector</h3><p>Every shot the pipeline measured in two official NBA Jalen Brunson highlight videos (498 shots), replayed on a schematic court. '
-            f'The bars are the worker\'s real numbers; the white box is the 9:16 crop it chose.</p></div>'
-            f'<div class="seg" role="group" aria-label="Source">{srcbtns}</div></div>'
-            f'{frame}<div class="insp-meters">{meters}</div>'
-            f'<div class="insp-ctrl"><button type="button" class="small-btn" data-play aria-label="Pause">{ic("pause")}<span>Pause</span></button>'
-            f'<label class="sr" for="scrub-{uid}" style="position:absolute;left:-9999px">Shot</label>'
-            f'<input type="range" id="scrub-{uid}" min="0" max="{len(SHOTS["shotfeat_src11"]) - 1}" value="0" data-scrub>'
-            f'<span class="count" data-count-label>1 / {len(SHOTS["shotfeat_src11"])}</span></div>'
-            f'<p class="insp-why" aria-live="polite"></p></div>')
-
-
-def shot_json(only: str | None = None) -> str:
-    keep = ("floor", "face", "person", "knicks", "motion", "tx", "wide")
-    data = {k.replace("shotfeat_", ""): [[r[f] if f != "wide" else int(r[f]) for f in keep] for r in v] for k, v in SHOTS.items() if not only or k.endswith(only)}
-    return f'<script type="application/json" id="shot-data">{json.dumps(data, separators=(",", ":"))}</script>'
-
-
 CV_EXAMPLES = [  # cut index in the rendered draft -> what the frames show (detections redrawn with the pipeline's own detectors)
     (3, "Face first", "Haar finds four faces; the largest (the player, not the bench) sets the crop center at 0.49."),
     (11, "Off-center subject", "The celebration is on the right of the broadcast frame, so the crop moves to 0.72 instead of cutting the center."),
@@ -397,15 +370,15 @@ def cv_compare() -> str:
 
 
 def loop_video(cls: str = "") -> str:
-    return (f'<video class="phone-vid {cls}" muted loop playsinline preload="none" data-loop poster="/portfolio/assets/img/cs-loop-poster.webp" '
+    return (f'<video class="phone-vid {cls}" muted loop playsinline preload="none" data-loop poster="/assets/img/cs-loop-poster.webp" '
             f'width="360" height="640" aria-label="Muted 6-second excerpt of a rendered 9:16 highlight clip">'
-            f'<source src="/portfolio/assets/media/cs-loop.mp4" type="video/mp4"></video>')
+            f'<source src="/assets/media/cs-loop.mp4" type="video/mp4"></video>')
 
 
 def desk_video() -> str:
-    return ('<video class="desk-vid" muted loop playsinline preload="none" data-loop poster="/portfolio/assets/img/desk-flow-poster.webp" '
+    return ('<video class="desk-vid" muted loop playsinline preload="none" data-loop poster="/assets/img/desk-flow-poster.webp" '
             'width="360" height="540" aria-label="Muted 7-second screen recording: Ano is asked to fix a stopped service, shows the command and asks permission, then reports the result after Run fix">'
-            '<source src="/portfolio/assets/media/desk-flow.mp4" type="video/mp4"></video>')
+            '<source src="/assets/media/desk-flow.mp4" type="video/mp4"></video>')
 
 
 def cs_stage(eager: bool = False) -> str:
@@ -430,13 +403,40 @@ def funnel() -> str:
             f'<div class="arch-label"><span>Pipeline throughput, production database</span><span>log scale · counted 2026-12-08</span></div>{rows}</div>')
 
 
-def compare() -> str:
-    return (f'<div class="compare-wrap reveal"><div class="compare" data-compare style="--pos:50%">'
-            f'{img("aws-before.webp", "Demo site rendered by the older site engine", 720, 1352)}'
-            f'<div class="after-wrap">{img("aws-after.webp", "The same demo rendered by the newer site engine", 720, 1352)}</div>'
-            f'<span class="lab b">Older engine</span><span class="lab a">Newer engine</span><span class="handle"></span>'
-            f'<input type="range" min="0" max="100" value="50" aria-label="Drag to compare the older and newer site engine"></div>'
-            f'<figcaption>Drag to compare: the same business rendered by an older and a newer version of the site engine.</figcaption></div>')
+# ================================================================== WEB STUDIO demo gallery
+DEMOS = json.loads((DATA / "demos.json").read_text(encoding="utf-8"))
+
+
+def gallery() -> str:
+    cards = []
+    for i, d in enumerate(DEMOS):
+        sw = "".join(f'<i style="background:{c}" title="{c}"></i>' for k, c in d["colors"].items() if k in ("bg", "ink", "accent", "accent2"))
+        dimg = f'<img class="pan" src="/assets/img/demos/{d["slug"]}-d.webp" alt="" width="{d["d"][0]}" height="{d["d"][1]}" loading="lazy" decoding="async">'
+        mimg = f'<img class="pan" src="/assets/img/demos/{d["slug"]}-m.webp" alt="" width="{d["m"][0]}" height="{d["m"][1]}" loading="lazy" decoding="async">'
+        cards.append(
+            f'<article class="demo reveal">'
+            f'<button type="button" class="demo-open" data-demo="{i}" aria-label="Open the full-page preview of the {attr(d["name"])} website demo">'
+            f'<span class="demo-stage"><span class="browser"><span class="bar"><i></i><i></i><i></i><span>{d["name"]} · website demo</span></span>'
+            f'<span class="screen" data-pan>{dimg}</span></span>'
+            f'<span class="phone"><span class="screen" data-pan>{mimg}</span></span></span>'
+            f'<span class="demo-hint">{ic("expand")}View full page</span></button>'
+            f'<div class="demo-meta"><p class="kicker">{d["category"]} · {d["theme"]} theme</p><h3>{d["name"]}</h3><p>{d["approach"]}</p>'
+            f'<ul class="demo-facts"><li><b>Type</b>{d["display"]} + {d["body"]}</li><li><b>Palette</b><span class="sw">{sw}</span></li>'
+            f'<li><b>Signature</b>{d["touch"]}</li></ul></div></article>')
+    data = [{"name": d["name"], "category": d["category"], "d": f'/assets/img/demos/{d["slug"]}-d.webp',
+             "m": f'/assets/img/demos/{d["slug"]}-m.webp', "dw": d["d"], "mw": d["m"]} for d in DEMOS]
+    return ('<div class="demo-gallery">'
+            '<div class="gallery-head reveal"><h3>Generated website demos</h3>'
+            '<p>Six of the demos the system built and the AI reviewer approved, captured fresh at desktop and phone sizes. '
+            '<strong>These are unsolicited concepts made for real local businesses, not commissioned client work.</strong> '
+            'Hover or tap to scroll through each page; open one to see the whole site.</p></div>'
+            + "".join(cards) +
+            '<dialog class="demo-box" aria-labelledby="demo-box-title"><div class="demo-box-head">'
+            '<div><p class="kicker" data-box-cat></p><h3 id="demo-box-title" data-box-name></h3><p class="demo-box-note">Website demo, not client work</p></div>'
+            '<div class="seg" role="group" aria-label="Preview size"><button type="button" data-view="d" aria-pressed="true">Desktop</button><button type="button" data-view="m" aria-pressed="false">Phone</button></div>'
+            f'<button type="button" class="icon-btn" data-box-close aria-label="Close preview">{ic("x")}</button></div>'
+            '<div class="demo-box-body" tabindex="0"><img data-box-img alt=""></div></dialog>'
+            f'<script type="application/json" id="demo-data">{json.dumps(data, separators=(",", ":"))}</script></div>')
 
 
 # ================================================================== DESKTOP routing simulator
@@ -475,7 +475,7 @@ def case_study(p: dict, prev: dict, nxt: dict) -> str:
 <div class="cs-hero"><div class="wrap">
   <div class="cs-hero-grid">
     <div>
-      <a class="crumb" href="/portfolio/#projects">{ic("back")}<span>All projects</span></a>
+      <a class="crumb" href="/#projects">{ic("back")}<span>All projects</span></a>
       <span class="eyebrow">{p["eyebrow"]}</span>
       <h1 style="view-transition-name:t-{p['slug']}">{p["name"]}</h1>
       <p class="lede">{p["lede"]}</p>
@@ -489,19 +489,19 @@ def case_study(p: dict, prev: dict, nxt: dict) -> str:
   <nav class="toc" aria-label="On this page"><ol>{toc}</ol></nav>
   <article class="cs-body">{secs}
     <div class="next">
-      <a href="/portfolio/{prev["slug"]}/"><span>← Previous</span><b>{prev["name"]}</b></a>
-      <a href="/portfolio/{nxt["slug"]}/"><span>Next →</span><b>{nxt["name"]}</b></a>
+      <a href="/{prev["slug"]}/"><span>← Previous</span><b>{prev["name"]}</b></a>
+      <a href="/{nxt["slug"]}/"><span>Next →</span><b>{nxt["name"]}</b></a>
     </div>
   </article>
 </div>{p.get("extra", "")}"""
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "CreativeWork", "name": p["name"], "headline": p["lede"], "url": f"{SITE}/portfolio/{p['slug']}/",
-         "author": {"@type": "Person", "name": NAME, "url": f"{SITE}/portfolio/"}, "keywords": ", ".join(p["tags"]),
+        {"@type": "CreativeWork", "name": p["name"], "headline": p["lede"], "url": f"{SITE}/{p['slug']}/",
+         "author": {"@type": "Person", "name": NAME, "url": f"{SITE}/"}, "keywords": ", ".join(p["tags"]),
          "inLanguage": "en", **({"codeRepository": p["repo_url"]} if p.get("repo_url") else {})},
         {"@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Portfolio", "item": f"{SITE}/portfolio/"},
-            {"@type": "ListItem", "position": 2, "name": p["name"], "item": f"{SITE}/portfolio/{p['slug']}/"}]}]}
-    return page(path=f"/portfolio/{p['slug']}/", title=f"{p['name']} · Case study · {NAME}", description=p["desc"],
+            {"@type": "ListItem", "position": 1, "name": "Portfolio", "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 2, "name": p["name"], "item": f"{SITE}/{p['slug']}/"}]}]}
+    return page(path=f"/{p['slug']}/", title=f"{p['name']} · Case study · {NAME}", description=p["desc"],
                 body=body, jsonld=ld, nav="Projects")
 
 
@@ -605,9 +605,7 @@ AWS = {
     ]]) + funnel(),
     "screens": fig("aws-pipeline.webp", "Ano Web Studio dashboard: sales pipeline with each conversation, its stage and the drafted email", 1600, 1000, "Sales pipeline: every conversation, its stage and the grounded email draft. This is the real dashboard running on demo data (placeholder businesses on .example domains), so no customer records appear.")
                + fig("aws-leads.webp", "Ano Web Studio dashboard: lead list with audit scores and status", 1600, 1000, "Lead view: audit score, findings and where each business is in the pipeline (demo data).")
-               + compare()
-               + '<figure class="reveal"><div class="wall"><div class="plane">' + img("aws-demos.webp", "Grid of eight different generated demo website designs", 1400, 938)
-               + '</div></div><figcaption>Generated demos: each business gets its own layout, type and color direction instead of a template.</figcaption></figure>',
+               + gallery(),
     "challenges": ul(["<strong>Never fabricate.</strong> Early drafts quoted audit findings that weren't true on the live site. The reviewer now verifies each finding against a screenshot, and the sales agent only quotes confirmed ones.",
                       "<strong>Unique designs at low cost.</strong> Template output looked generic. A brand-reading step and an art-director model now plan each site, while deterministic code does the rendering.",
                       "<strong>Safe automation.</strong> Removing the human review step meant building guardrails first: a permission gate on every side effect, budget checks before paid calls, daily send limits and a send-time check that blocks any business whose demo failed review.",
@@ -638,7 +636,6 @@ CONTENT = {
     "tags": ["Python", "OpenCV", "faster-whisper", "Ollama", "Qwen", "FFmpeg", "yt-dlp", "NumPy"],
     "facts": [("Role", "Sole engineer"), ("Type", "Independent project"), ("Runs on", "CPU-only laptop, fully local"), ("Repository", "Private")],
     "visual": cs_stage(eager=True),
-    "extra": shot_json(),
     "titles": {"screens": "Real footage, analysed"},
     "overview": "<p>Content Studio turns long-form video into short vertical clips. It downloads a source, transcribes it with faster-whisper, asks a local Qwen model (through Ollama) to rank moments, analyses each shot with OpenCV to decide where to crop, finds the music's beats for cut timing, and renders captioned 9:16 clips with FFmpeg.</p><p>Everything runs on a CPU-only laptop with free, local models: no paid API is needed to run it.</p>",
     "problem": "<p>Finding the best 30 seconds in an hour of footage and reframing a 16:9 broadcast into 9:16 without losing the action is slow manual editing. I wanted to see how far a fully local pipeline could automate it, and how to make it fail safely when the vision or language model is unsure.</p>",
@@ -659,8 +656,7 @@ CONTENT = {
         ("06", "Quality check", "ffprobe and FFmpeg filters block wrong size or codec, missing or silent audio, black frames and wrong length. Unknown-permission sources stay drafts.", ["ffprobe", "blackdetect", "volumedetect"], True),
     ]]),
     "screens": cv_compare()
-               + '<figure class="reveal cs-loop-fig"><div class="cs-loop-wrap">' + loop_video() + '</div><figcaption>The rendered clip: beat-timed cuts, shot-aware 9:16 crops and captions (muted 6-second excerpt). It passed the automatic QC report: 1080×1920, H.264/AAC, 20.0 s, no black frames.</figcaption></figure>'
-               + inspector("src11", uid="cs"),
+               + '<figure class="reveal cs-loop-fig"><div class="cs-loop-wrap">' + loop_video() + '</div><figcaption>The rendered clip: beat-timed cuts, shot-aware 9:16 crops and captions (muted 6-second excerpt). It passed the automatic QC report: 1080×1920, H.264/AAC, 20.0 s, no black frames.</figcaption></figure>',
     "challenges": ul(["<strong>Uncertain detections.</strong> Single-frame face detections are noisy, so the crop uses the median across samples, which ignores one-frame false positives, and falls back from face to person to motion.",
                       "<strong>Model availability.</strong> The local LLM can be slow or offline, so every model call has a deterministic fallback.",
                       "<strong>Platform limits.</strong> Windows Application Control blocked a fresh speech-library install, so transcription runs in an isolated worker process using an allowed environment.",
@@ -826,7 +822,7 @@ TILE_CLS = {"scorpred": "t-score", "ano-web-studio": "t-aws", "content-studio": 
 
 
 def home() -> str:
-    tiles = "".join(f"""<a class="tile {TILE_CLS[p['slug']]} reveal" href="/portfolio/{p['slug']}/" style="--d:{i * 0.06:.2f}s">
+    tiles = "".join(f"""<a class="tile {TILE_CLS[p['slug']]} reveal" href="/{p['slug']}/" style="--d:{i * 0.06:.2f}s">
   <div class="copy">
     <span class="kicker"><span class="n">0{i + 1}</span>{p['eyebrow'].split('·')[1].strip()}</span>
     <h3 style="view-transition-name:t-{p['slug']}">{p['name']}</h3>
@@ -922,18 +918,17 @@ def home() -> str:
       <a href="mailto:{EMAIL}">{ic("mail")}<span>{EMAIL}</span></a>
       <a href="{LINKEDIN}" rel="me">{ic("linkedin")}<span>LinkedIn</span></a>
       <a href="{GITHUB}" rel="me">{ic("github")}<span>github.com/AnoHondz</span></a>
-      <a href="/">{ic("globe")}<span>anowebstudio.com</span></a>
+      <a href="{BUSINESS}">{ic("globe")}<span>anowebstudio.com</span></a>
       <a href="{RESUME}" download>{ic("download")}<span>Download résumé (PDF)</span></a>
     </div>
   </div>
-</div></section>
-{shot_json("src11")}"""
+</div></section>"""
     ld = {"@context": "https://schema.org", "@graph": [
         {**PERSON},
-        {"@type": "ProfilePage", "url": f"{SITE}/portfolio/", "name": f"{NAME}, Portfolio", "mainEntity": {"@type": "Person", "name": NAME}},
-        *[{"@type": "CreativeWork", "name": p["name"], "url": f"{SITE}/portfolio/{p['slug']}/", "description": p["desc"],
+        {"@type": "ProfilePage", "url": f"{SITE}/", "name": f"{NAME}, Portfolio", "mainEntity": {"@type": "Person", "name": NAME}},
+        *[{"@type": "CreativeWork", "name": p["name"], "url": f"{SITE}/{p['slug']}/", "description": p["desc"],
            "author": {"@type": "Person", "name": NAME}} for p in PROJECTS]]}
-    return page(path="/portfolio/", title=f"{NAME} · Software Engineer & AI Systems Developer",
+    return page(path="/", title=f"{NAME} · Software Engineer & AI Systems Developer",
                 description="Portfolio of Anotida Hondonga: software engineering and AI systems projects with real architecture, testing and measured results.",
                 body=body, jsonld=ld)
 

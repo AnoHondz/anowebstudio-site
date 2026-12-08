@@ -27,9 +27,28 @@
   status = 404
   force = true
 
-# Ano Lifts was removed from the portfolio; send old links to the portfolio home.
+# The portfolio moved to its own site, portfolio.anowebstudio.com (source in /portfolio-site).
+# Deploy order: only merge these rules once the new subdomain serves the portfolio over HTTPS.
 [[redirects]]
   from = "/portfolio/ano-lifts/*"
-  to = "/portfolio/"
+  to = "https://portfolio.anowebstudio.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/portfolio"
+  to = "https://portfolio.anowebstudio.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/portfolio/*"
+  to = "https://portfolio.anowebstudio.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/portfolio-site/*"
+  to = "https://portfolio.anowebstudio.com/:splat"
   status = 301
   force = true

@@ -273,7 +273,7 @@
       if (!on) { panel.innerHTML = hint; return; }
       var used = btn.dataset.projects.split(" ").map(function (p) {
         return /^(scorpred|ano-web-studio|content-studio|ano-desktop)$/.test(p)
-          ? '<a href="/portfolio/' + p + '/">' + names[p] + " →</a>" : "<span>" + names[p] + "</span>";
+          ? '<a href="/' + p + '/">' + names[p] + " →</a>" : "<span>" + names[p] + "</span>";
       }).join("");
       panel.innerHTML = '<span class="t">' + $("span:not(.mono-mark)", btn).textContent + "<small>" + LEVEL[btn.dataset.level] + "</small></span>" +
         '<span class="used">' + used + "</span>";
@@ -287,6 +287,57 @@
         skills.forEach(function (s) { s.classList.toggle("match", k !== "all" && s.dataset.projects.split(" ").indexOf(k) > -1); });
       });
     });
+  }
+
+  /* ---------------------------------------------------------- website demo gallery */
+  var demoData = document.getElementById("demo-data");
+  if (demoData) {
+    var DEMOS = JSON.parse(demoData.textContent);
+    // scroll previews: each screenshot pans from top to bottom at a steady reading pace
+    function measure(screen) {
+      var im = $("img", screen); if (!im) return;
+      var d = Math.max(0, im.offsetHeight - screen.clientHeight);
+      screen.style.setProperty("--d", d + "px");
+      screen.style.setProperty("--dur", Math.max(4, d / 140).toFixed(1) + "s");
+    }
+    var screens = $$("[data-pan]");
+    screens.forEach(function (sc) {
+      var im = $("img", sc);
+      if (im.complete) measure(sc); else im.addEventListener("load", function () { measure(sc); });
+    });
+    window.addEventListener("resize", function () { screens.forEach(measure); });
+    if (!RM && !FINE && io) {
+      // touch screens have no hover: pan while the card is in view
+      var pio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { e.target.classList.toggle("panning", e.isIntersecting); });
+      }, { threshold: 0.55 });
+      $$(".demo").forEach(function (d) { pio.observe(d); });
+    }
+    // full-page preview
+    var box = $(".demo-box"), bimg = $("[data-box-img]", box), body = $(".demo-box-body", box), cur = 0, view = "d", opener = null;
+    function show(v) {
+      view = v; var d = DEMOS[cur];
+      $$("[data-view]", box).forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.view === v ? "true" : "false"); });
+      body.classList.toggle("is-phone", v === "m");
+      bimg.src = d[v]; bimg.width = d[v + "w"][0]; bimg.height = d[v + "w"][1];
+      bimg.alt = "Full-page " + (v === "m" ? "phone" : "desktop") + " screenshot of the " + d.name + " website demo";
+      body.scrollTop = 0;
+    }
+    $$(".demo-open").forEach(function (b) {
+      b.addEventListener("click", function () {
+        cur = +b.dataset.demo; opener = b;
+        $("[data-box-name]", box).textContent = DEMOS[cur].name;
+        $("[data-box-cat]", box).textContent = DEMOS[cur].category;
+        show("d");
+        if (box.showModal) box.showModal(); else box.setAttribute("open", "");
+        document.documentElement.classList.add("box-open");
+      });
+    });
+    $$("[data-view]", box).forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.view); }); });
+    function close() { if (box.close) box.close(); else box.removeAttribute("open"); }
+    $("[data-box-close]", box).addEventListener("click", close);
+    box.addEventListener("click", function (e) { if (e.target === box) close(); });
+    box.addEventListener("close", function () { document.documentElement.classList.remove("box-open"); if (opener) opener.focus(); });
   }
 
   var yr = document.getElementById("yr"); if (yr) yr.textContent = new Date().getFullYear();
