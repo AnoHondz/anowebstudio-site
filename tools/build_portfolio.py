@@ -135,7 +135,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
   <div class="wrap">
     <a class="brand" href="/"><span class="dot" aria-hidden="true">AH</span>{NAME}</a>
     <nav aria-label="Portfolio"><ul class="nav">{nav_html}</ul></nav>
-    <a class="btn" href="{RESUME}" download>{ic("download")}<span>Résumé</span></a>
+    <a class="btn" href="{RESUME}" download aria-label="Download résumé (PDF)">{ic("download")}<span>Résumé</span></a>
   </div>
 </header>
 <main id="main">
