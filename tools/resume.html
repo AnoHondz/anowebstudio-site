@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Anotida Hondonga - Resume</title>
+<!-- One-page, single-column, ATS-friendly resume. Black on white, real text only, no graphics or tables.
+     Rendered to /portfolio-site/Anotida-Hondonga-Resume.pdf with Playwright (Letter). Facts: see tools/VERIFICATION.md. -->
+<style>
+  @page { size: Letter; margin: 0.5in 0.6in; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font: 10pt/1.3 Calibri, Arial, Helvetica, sans-serif; color: #000; background: #fff; }
+  a { color: #000; text-decoration: none; }
+  h1 { font-size: 18pt; font-weight: 700; letter-spacing: .5pt; text-align: center; }
+  .title { font-size: 11pt; text-align: center; margin-top: 2pt; }
+  .contact { font-size: 9.5pt; text-align: center; margin-top: 3pt; }
+  h2 { font-size: 10.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .6pt; border-bottom: 1px solid #000; padding-bottom: 1pt; margin: 9pt 0 4pt; }
+  p { margin: 0; }
+  ul { margin: 1.5pt 0 0 14pt; }
+  li { margin: 1pt 0; }
+  .proj { margin-top: 5pt; }
+  .head { font-weight: 700; }
+  .head span { font-weight: 400; font-style: italic; }
+  .skills p { margin: 1.2pt 0; }
+</style>
+</head>
+<body>
+  <h1>ANOTIDA HONDONGA</h1>
+  <p class="title">Software Engineer | AI &amp; Intelligent Systems</p>
+  <p class="contact">Richmond, VA · hondonga05@gmail.com · linkedin.com/in/anotida-hondonga-517666302 · github.com/AnoHondz · portfolio.anowebstudio.com</p>
+
+  <h2>Professional Summary</h2>
+  <p>Information Technology undergraduate with hands-on experience building full-stack applications, predictive analytics platforms and AI-powered automation systems. Builds Python backends and React frontends, puts deterministic guardrails and automated tests around AI models, and measures results against real baselines.</p>
+
+  <h2>Technical Skills</h2>
+  <div class="skills">
+    <p><b>Languages:</b> Python, TypeScript, JavaScript, SQL, HTML/CSS; Java (coursework)</p>
+    <p><b>Frameworks:</b> React, FastAPI, Flask, SQLAlchemy, PySide6/QML, Tailwind CSS; Next.js (coursework)</p>
+    <p><b>AI &amp; ML:</b> scikit-learn, PyTorch, YOLO11 (Ultralytics), OpenCV, Whisper (faster-whisper), Ollama/local LLMs, Claude API, OpenAI API</p>
+    <p><b>Data &amp; Tools:</b> SQLite, pandas, NumPy, Git/GitHub, pytest, Playwright, FFmpeg; PostgreSQL and MySQL (coursework)</p>
+  </div>
+
+  <h2>Engineering Projects</h2>
+  <div class="proj">
+    <p class="head">ScorPred — Sports Intelligence Platform <span>| Python, Flask, scikit-learn, React, TypeScript</span></p>
+    <ul>
+      <li>Built a 60-feature calibrated Random Forest with strictly chronological train, calibration and test windows; 52.0% accuracy vs. a 43.7% baseline on a 1,518-match holdout (Brier 0.1995, calibration error 0.0216).</li>
+      <li>Benchmarked predictions against bookmaker odds and reported the result honestly: no betting edge established.</li>
+      <li>Developed data-ingestion clients with timeouts and retries, kickoff-locked prediction records, and 1,100+ pytest tests plus Playwright end-to-end specs.</li>
+    </ul>
+  </div>
+  <div class="proj">
+    <p class="head">Ano Web Studio — AI Business Automation <span>| Python, FastAPI, SQLite, React, Playwright, Claude API</span></p>
+    <ul>
+      <li>Built a multi-agent platform that discovered 11,000+ businesses from open data and audited 11,100+ websites against 19 evidence-backed rules.</li>
+      <li>Generated 200+ unique responsive website demos, each verified by automated Playwright QA at desktop and phone sizes.</li>
+      <li>Replaced manual review with an AI reviewer agent: 314 reviews and 191 automatic rebuilds at about $0.01 per review.</li>
+      <li>Placed every email, publish and paid API call behind permission gates and budget checks; 500+ pytest tests.</li>
+    </ul>
+  </div>
+  <div class="proj">
+    <p class="head">Ano Content Studio &amp; Film Room — AI Video Intelligence <span>| Python, YOLO11, ByteTrack, OpenCV, Ollama, FFmpeg</span></p>
+    <ul>
+      <li>Developed a fully local pipeline that turns long videos into captioned 9:16 clips: Whisper transcription, local-LLM moment ranking with a fallback, and beat-timed cuts.</li>
+      <li>Built OpenCV shot analysis (face, person, floor and motion detection) that chooses each crop; measured 498 shots across two sources, with automatic render quality checks.</li>
+      <li>Built Film Room perception (YOLO11s, ByteTrack, ball trajectories, jersey-color grouping); raised player-detection F1 from 0.69 to 0.82 and ball recall from 0.48 to 0.76 on hand-labelled frames; 677 pytest tests.</li>
+    </ul>
+  </div>
+  <div class="proj">
+    <p class="head">Ano Desktop — AI Assistant <span>| Python, PySide6/QML, Ollama, OpenAI and Claude APIs, SQLite</span></p>
+    <ul>
+      <li>Developed a Windows AI assistant that routes requests between local models, a vision model and opt-in paid providers with hard spending limits.</li>
+      <li>Implemented persistent local memory, permission-based tool automation and secure key storage; 1,700+ pytest tests.</li>
+    </ul>
+  </div>
+
+  <h2>Education</h2>
+  <p><b>Strayer University</b> — B.S. Information Technology · Expected graduation: March 2027</p>
+
+  <h2>Certifications &amp; Professional Development</h2>
+  <ul>
+    <li>MongoDB — Building AI Agents with MongoDB (2026)</li>
+    <li>Anthropic — Claude Academy: Claude Code 101 (2026)</li>
+    <li>Google Cloud — Introduction to Generative AI (2026)</li>
+    <li>Udemy — Complete 2026 Python Bootcamp</li>
+  </ul>
+</body>
+</html>

@@ -19,3 +19,36 @@
   for = "/work/*"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Portfolio build tools and notes live in /tools; they are source files, not pages.
+[[redirects]]
+  from = "/tools/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# The portfolio moved to its own site, portfolio.anowebstudio.com (source in /portfolio-site).
+# Deploy order: only merge these rules once the new subdomain serves the portfolio over HTTPS.
+[[redirects]]
+  from = "/portfolio/ano-lifts/*"
+  to = "https://portfolio.anowebstudio.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/portfolio"
+  to = "https://portfolio.anowebstudio.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/portfolio/*"
+  to = "https://portfolio.anowebstudio.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/portfolio-site/*"
+  to = "https://portfolio.anowebstudio.com/:splat"
+  status = 301
+  force = true

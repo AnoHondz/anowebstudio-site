@@ -1,0 +1,146 @@
+[
+ {
+  "slug": "the-dive-shop",
+  "name": "The Dive Shop",
+  "category": "Dive shop",
+  "approach": "A dive shop sells the feeling of being underwater, so deep ocean blues and calm light make the case before any words.",
+  "display": "Space Grotesk",
+  "body": "Inter",
+  "colors": {
+   "bg": "#061826",
+   "ink": "#04131d",
+   "accent": "#18a6c9",
+   "accent2": "#f2b84b"
+  },
+  "theme": "dark",
+  "touch": "bubbles",
+  "d": [
+   1200,
+   8792
+  ],
+  "m": [
+   480,
+   10949
+  ]
+ },
+ {
+  "slug": "copper-hall-rva",
+  "name": "Copper Hall RVA",
+  "category": "Event venue",
+  "approach": "An old Manchester bank with marble columns and a walk-in vault calls for classical lettering, warm copper and plenty of light.",
+  "display": "Cinzel",
+  "body": "DM Sans",
+  "colors": {
+   "bg": "#faf6f0",
+   "ink": "#ffffff",
+   "accent": "#a85a32",
+   "accent2": "#2f4a3e"
+  },
+  "theme": "light",
+  "touch": "arch frames",
+  "d": [
+   1200,
+   6312
+  ],
+  "m": [
+   480,
+   11412
+  ]
+ },
+ {
+  "slug": "ipanema-cafe",
+  "name": "Ipanema Cafe",
+  "category": "Restaurant",
+  "approach": "Their own line, an overachieving kitchen in an unassuming cellar, suggests a warm low-lit room with a fresh green accent for the plant-based menu.",
+  "display": "Fraunces",
+  "body": "Manrope",
+  "colors": {
+   "bg": "#1a1714",
+   "ink": "#10140b",
+   "accent": "#7fb24a",
+   "accent2": "#e07a3f"
+  },
+  "theme": "dark",
+  "touch": "steam",
+  "d": [
+   1200,
+   6172
+  ],
+  "m": [
+   480,
+   8624
+  ]
+ },
+ {
+  "slug": "simply-velvet-luxury-spa",
+  "name": "Simply Velvet Luxury Spa",
+  "category": "Day spa",
+  "approach": "A one-person luxury spa needs a quiet, readable phone-first page with a plain hero, a purple text wordmark and real details only.",
+  "display": "Josefin Sans",
+  "body": "Nunito Sans",
+  "colors": {
+   "bg": "#fbf7f2",
+   "ink": "#ffffff",
+   "accent": "#2a607a",
+   "accent2": "#c9a46a"
+  },
+  "theme": "light",
+  "touch": "none",
+  "d": [
+   1200,
+   7691
+  ],
+  "m": [
+   480,
+   9060
+  ]
+ },
+ {
+  "slug": "axselle-auto-service",
+  "name": "Axselle Auto Service",
+  "category": "Auto service",
+  "approach": "A family shop that still pumps your gas should feel like a classic service-station sign: sturdy, honest and a little nostalgic.",
+  "display": "Bowlby One SC",
+  "body": "Work Sans",
+  "colors": {
+   "bg": "#f6f1e7",
+   "ink": "#ffffff",
+   "accent": "#c8261d",
+   "accent2": "#1f4e79"
+  },
+  "theme": "light",
+  "touch": "stamp",
+  "d": [
+   1200,
+   5973
+  ],
+  "m": [
+   480,
+   11150
+  ]
+ },
+ {
+  "slug": "greener-creations",
+  "name": "Greener Creations",
+  "category": "Lawn care",
+  "approach": "An eco lawn company that sells healthy soil should look fresh, green and calm, with their program front and center.",
+  "display": "Bricolage Grotesque",
+  "body": "Inter",
+  "colors": {
+   "bg": "#f3f6ef",
+   "ink": "#ffffff",
+   "accent": "#2f7a3b",
+   "accent2": "#c7d36f"
+  },
+  "theme": "light",
+  "touch": "sun",
+  "d": [
+   1200,
+   6148
+  ],
+  "m": [
+   480,
+   12430
+  ]
+ }
+]
