@@ -39,16 +39,33 @@
 <main id="main">
 
 <div class="cs-hero"><div class="wrap">
-  <div class="cs-hero-grid">
+  <div class="cs-hero-grid is-wide">
     <div>
       <a class="crumb" href="/#projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>All projects</span></a>
-      <span class="cs-brand"><img class="pmark" src="/assets/brand/content-studio.svg" alt="" width="60" height="60" decoding="async"><span class="eyebrow">Case study 03 · Video intelligence</span></span>
+      <span class="cs-brand"><canvas class="pmark pm-face" data-face-mesh width="60" height="60" aria-hidden="true" title="Ano Content Studio mark: an animated mesh, not face recognition"></canvas><span class="eyebrow">Case study 03 · Video intelligence</span></span>
       <h1 style="view-transition-name:t-content-studio">Ano Content Studio</h1>
       <p class="lede">A local video pipeline that finds the best moments in long videos and renders captioned vertical clips, plus Film Room, its sports-analysis branch: YOLO11 player detection, ByteTrack tracking, ball trajectories and a local vision model, measured against hand-labelled frames.</p>
       <ul class="tags"><li>Python</li><li>YOLO11</li><li>ByteTrack</li><li>PyTorch</li><li>OpenCV</li><li>faster-whisper</li><li>Ollama</li><li>Qwen-VL</li><li>FFmpeg</li><li>pytest</li></ul>
     </div>
-    <div class="cs-visual" data-tilt><div class="cs-mesh"><canvas data-face-mesh role="img" aria-label="Ano Content Studio brand mark: an animated particle and line mesh of a head. Branding only, not face recognition."></canvas><div class="cs-mini"><video muted loop playsinline preload="none" poster="/assets/media/fr-reframe-poster.jpg" aria-label="Content Studio 9:16 reframe of a licensed basketball clip" data-loop><source src="/assets/media/fr-reframe.mp4" type="video/mp4"></video></div><span class="cs-note">Brand mark · not face recognition</span></div></div>
+    
   </div>
+  <div class="cs-show"><div class="cvs" data-cvs data-tx="{&quot;w&quot;: [[0.0, 3.0], [3.0, 6.0], [6.0, 9.0], [9.0, 12.0], [12.0, 15.0], [15.0, 17.6]], &quot;tx&quot;: [0.558, 0.411, 0.396, 0.658, 0.399, 0.324]}">
+  <div class="cvs-stage">
+    <p class="cvs-title t0" aria-hidden="true"><b>01</b>Detection &amp; tracking<span>YOLO11s finds the players, ByteTrack keeps their IDs</span></p>
+    <p class="cvs-title t1" aria-hidden="true"><b>02</b>Reframe<span>the 9:16 crop lifts out into the final vertical render</span></p>
+    <figure class="cvs-pane" data-p="raw"><video muted loop playsinline preload="metadata" poster="/assets/media/fr-raw-poster.jpg" aria-label="Original footage: night pickup basketball game"><source src="/assets/media/fr-raw.mp4" type="video/mp4"></video><figcaption><b>Original</b><span>16:9 source</span></figcaption></figure>
+    <figure class="cvs-pane" data-p="cv"><video muted loop playsinline preload="metadata" poster="/assets/media/fr-cv-poster.jpg" aria-label="Processed footage: YOLO11s player boxes with ByteTrack IDs and the ball trajectory"><source src="/assets/media/fr-cv.mp4" type="video/mp4"></video><span class="cvs-crop" aria-hidden="true"></span><figcaption><b>Processed</b><span>YOLO11s · ByteTrack · ball track</span></figcaption></figure>
+    <figure class="cvs-pane cvs-vert" data-p="vert"><video muted loop playsinline preload="metadata" poster="/assets/media/fr-reframe-poster.jpg" aria-label="Final vertical render: Content Studio's 9:16 crop of the same clip"><source src="/assets/media/fr-reframe.mp4" type="video/mp4"></video><figcaption><b>Final render</b><span>9:16</span></figcaption></figure>
+  </div>
+  <div class="cvs-bar">
+    <button class="fr-btn" type="button" data-cvs-play aria-pressed="false" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <ol class="cvs-steps"><li><button type="button" data-step="0">Detect &amp; track</button></li><li><button type="button" data-step="1">Reframe to 9:16</button></li></ol>
+    <span class="cvs-time" data-cvs-time>0:00</span>
+  </div>
+  <p class="source">Real pipeline output on a <a href="https://www.pexels.com/video/19570050/" rel="noopener">Pexels-licensed clip</a>, not NBA footage.
+  Boxes are YOLO11s detections with ByteTrack IDs; the orange trail is the ball where it was found; the cyan frame is the crop
+  Content Studio chose for each 3-second window. These are detections, not accuracy: measured accuracy is in the benchmark below.</p>
+</div></div>
   <div class="facts-row"><div><span>Role</span><b>Sole engineer</b></div><div><span>Type</span><b>Independent project</b></div><div><span>Runs on</span><b>Laptop CPU · RTX 2060 for Film Room</b></div><div><span>Repository</span><b>Private</b></div></div>
 </div></div>
 <div class="wrap cs-layout">

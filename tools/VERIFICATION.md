@@ -97,8 +97,11 @@ AWS and Azure are shown only as learning goals.
   laptop before; there is no D: drive here).
 - Product marks (`assets/brand/`): `ano-orb.svg` is the original Ano orb SVG from `Ano/ano/assets/Ano-Live-Orb.html`
   (giggle mouth removed; float, swirl and blink kept as CSS); `web-studio.webp` is the official `ano-webstudio.png`;
-  `scorpred.svg` is new (green probability ring + rising line); `content-studio.svg` and `assets/face-mesh.js` draw a
-  procedural head mesh inspired by the owner's reference image. Branding only, labelled "not face recognition".
+  `scorpred.svg` is new (green probability ring + rising line); the Content Studio mark is drawn live by
+  `assets/face-mesh.js`: a hand-built face height field, triangulated once, with particles and a scan sweep, inspired by
+  the owner's reference image. Branding only (no camera, no model); its tooltip says "not face recognition".
+- Content Studio hero (2026-12-08): the same Pexels clip outputs (fr-raw, fr-cv, fr-reframe), synced; the cyan crop
+  window uses the shot worker's per-window tx values from `tools/data/filmroom_demo.json`, the same values the reframe used.
 - Ano Web Studio dashboard screenshots (`aws-pipeline`, `aws-leads`) are the real dashboard running on
   demo data (placeholder businesses on `.example` domains). Before/after (`aws-before`, `aws-after`) and the
   demo grid are the owner's generated demo sites.

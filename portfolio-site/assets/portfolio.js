@@ -386,5 +386,77 @@
     }
   });
 
+  // Content Studio showcase: original | processed side by side, then the 9:16 crop lifts out of the processed frame
+  // into the final vertical render. All three videos follow the original's clock; positions are in % of the stage.
+  $$("[data-cvs]").forEach(function (box) {
+    var stage = $(".cvs-stage", box), P = {};
+    $$(".cvs-pane", box).forEach(function (f) { P[f.dataset.p] = f; });
+    var V = [$("video", P.raw), $("video", P.cv), $("video", P.vert)], m = V[0];
+    var crop = $(".cvs-crop", box), playBtn = $("[data-cvs-play]", box), clock = $("[data-cvs-time]", box), steps = $$("[data-step]", box);
+    var TX = JSON.parse(box.dataset.tx), SWITCH = 8.6, CW = 9 / 16 / (16 / 9);
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches, narrow = window.matchMedia("(max-width: 680px)");
+    var state = -1, raf = 0, userPaused = false, inView = false;
+    function txAt(t) { for (var i = 0; i < TX.w.length; i++) if (t < TX.w[i][1]) return TX.tx[i]; return TX.tx[TX.tx.length - 1]; }
+    function geo() {   // [left, top, width, height] in stage units; width is 100 units, height H units
+      return narrow.matches
+        ? { H: 114, c: { raw: [2, 2, 96, 54], cv: [2, 58, 96, 54] }, r: { cv: [2, 2, 96, 54], vert: [32, 46, 36, 64] } }
+        : { H: 50, c: { raw: [1.2, 14.2, 48.2, 27.1], cv: [50.6, 14.2, 48.2, 27.1] }, r: { cv: [4.5, 7.6, 62, 34.9], vert: [69.6, 2.2, 25.7, 45.6] } };
+    }
+    function cropRect(p, tx) { return [p[0] + Math.max(0, Math.min(1 - CW, tx - CW / 2)) * p[2], p[1], p[2] * CW, p[3]]; }
+    function place(el, r, H, op) {
+      el.style.left = r[0] + "%"; el.style.top = (r[1] / H * 100) + "%";
+      el.style.width = r[2] + "%"; el.style.height = (r[3] / H * 100) + "%"; el.style.opacity = op;
+    }
+    function setState(s, instant) {
+      var g = geo(), tx = txAt(m.currentTime || 0);
+      if (instant) stage.classList.add("no-anim");
+      if (s === 0) {
+        place(P.raw, g.c.raw, g.H, 1); place(P.cv, g.c.cv, g.H, 1); place(P.vert, cropRect(g.c.cv, tx), g.H, 0);
+      } else {
+        if (!instant && state === 0) {   // start the vertical exactly on the crop window, then let it travel
+          stage.classList.add("no-anim"); place(P.vert, cropRect(g.c.cv, tx), g.H, 0); void P.vert.offsetWidth; stage.classList.remove("no-anim");
+        }
+        place(P.raw, g.r.cv, g.H, 0); place(P.cv, g.r.cv, g.H, 1); place(P.vert, g.r.vert, g.H, 1);
+      }
+      if (instant) { void stage.offsetWidth; stage.classList.remove("no-anim"); }
+      state = s; box.classList.toggle("is-render", s === 1);
+      steps.forEach(function (b, i) { if (i === s) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    }
+    function paint() {
+      var t = m.currentTime || 0, d = m.duration || 17.67;
+      var s = t >= SWITCH ? 1 : 0;
+      if (s !== state) setState(s, false);
+      box.classList.toggle("is-pre", s === 0 && t > SWITCH - 1.4);
+      crop.style.left = (Math.max(0, Math.min(1 - CW, txAt(t) - CW / 2)) * 100).toFixed(2) + "%";
+      steps[0].style.setProperty("--p", Math.min(1, t / SWITCH).toFixed(3));
+      steps[1].style.setProperty("--p", Math.max(0, (t - SWITCH) / (d - SWITCH)).toFixed(3));
+      clock.textContent = "0:" + ("0" + Math.floor(t)).slice(-2) + " / 0:" + Math.floor(d);
+      if (!m.paused) V.slice(1).forEach(function (v) {
+        var target = Math.min(t, (v.duration || d) - 0.05);
+        if (Math.abs(v.currentTime - target) > 0.15) v.currentTime = target;
+      });
+    }
+    function loop() { paint(); raf = m.paused ? 0 : requestAnimationFrame(loop); }
+    function play() {
+      V.forEach(function (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); });
+      playBtn.setAttribute("aria-pressed", "true"); playBtn.setAttribute("aria-label", "Pause");
+      if (!raf) raf = requestAnimationFrame(loop);
+    }
+    function pause() { V.forEach(function (v) { v.pause(); }); playBtn.setAttribute("aria-pressed", "false"); playBtn.setAttribute("aria-label", "Play"); }
+    function seek(t) { V.forEach(function (v) { v.currentTime = Math.min(t, (v.duration || t + 1) - 0.05); }); paint(); }
+    playBtn.addEventListener("click", function () { if (m.paused) { userPaused = false; play(); } else { userPaused = true; pause(); } });
+    steps.forEach(function (b, i) { b.addEventListener("click", function () { seek(i ? SWITCH + 0.05 : 0); if (m.paused && !userPaused && !reduce) play(); }); });
+    m.addEventListener("seeked", paint);
+    m.addEventListener("loadedmetadata", paint);
+    window.addEventListener("resize", function () { setState(state < 0 ? 0 : state, true); });
+    setState(0, true); paint();
+    if (!reduce && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) {
+        inView = es[0].isIntersecting;
+        if (inView && !userPaused) play(); else if (!inView) pause();
+      }, { threshold: 0.35 }).observe(stage);
+    }
+  });
+
   var yr = document.getElementById("yr"); if (yr) yr.textContent = new Date().getFullYear();
 })();

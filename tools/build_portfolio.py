@@ -63,11 +63,14 @@ ARROW_SVG = ic("arrow")
 # Product identities: the Ano Desktop orb and the Web Studio logo are the originals; ScorPred's mark and the
 # Content Studio facial mesh were made for this portfolio (the mesh is branding, not face recognition).
 PMARK = {"scorpred": ("scorpred.svg", "ScorPred"), "ano-web-studio": ("web-studio.webp", "Ano Web Studio"),
-         "content-studio": ("content-studio.svg", "Ano Content Studio"), "ano-desktop": ("ano-orb.svg", "Ano Desktop")}
+         "content-studio": (None, "Ano Content Studio"), "ano-desktop": ("ano-orb.svg", "Ano Desktop")}
 
 
 def pmark(slug: str, size: int = 40, cls: str = "") -> str:
     f, _ = PMARK[slug]
+    if f is None:  # Content Studio: animated particle mesh drawn by face-mesh.js (branding, not face recognition)
+        return (f'<canvas class="pmark pm-face{" " + cls if cls else ""}" data-face-mesh width="{size}" height="{size}" '
+                f'aria-hidden="true" title="Ano Content Studio mark: an animated mesh, not face recognition"></canvas>')
     return f'<img class="pmark{" " + cls if cls else ""}" src="/assets/brand/{f}" alt="" width="{size}" height="{size}" decoding="async">'
 
 
@@ -445,10 +448,41 @@ def desk_video() -> str:
             '<source src="/assets/media/desk-flow.mp4" type="video/mp4"></video>')
 
 
-def cs_stage(eager: bool = False) -> str:
-    return ('<div class="cs-mesh"><canvas data-face-mesh role="img" aria-label="Ano Content Studio brand mark: an animated particle and line mesh of a head. Branding only, not face recognition."></canvas>'
-            '<div class="cs-mini">' + frv("fr-reframe.mp4", "Content Studio 9:16 reframe of a licensed basketball clip", "fr-reframe-poster.jpg", " data-loop") + '</div>'
-            '<span class="cs-note">Brand mark · not face recognition</span></div>')
+def cv_showcase() -> str:
+    """Hero for Content Studio: real pipeline output, original | processed side by side, then the 9:16 crop lifts out
+    of the processed frame into the final vertical render. Positions are driven by portfolio.js ([data-cvs])."""
+    r = FR["content_studio_reframe"]
+    tx = html.escape(json.dumps({"w": r["windows_s"], "tx": r["tx"]}), quote=True)
+    def v(name: str, label: str, poster: str) -> str:
+        return (f'<video muted loop playsinline preload="metadata" poster="/assets/media/{poster}" aria-label="{label}">'
+                f'<source src="/assets/media/{name}" type="video/mp4"></video>')
+    play = ('<svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>'
+            '<svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>')
+    return f"""<div class="cvs" data-cvs data-tx="{tx}">
+  <div class="cvs-stage">
+    <p class="cvs-title t0" aria-hidden="true"><b>01</b>Detection &amp; tracking<span>YOLO11s finds the players, ByteTrack keeps their IDs</span></p>
+    <p class="cvs-title t1" aria-hidden="true"><b>02</b>Reframe<span>the 9:16 crop lifts out into the final vertical render</span></p>
+    <figure class="cvs-pane" data-p="raw">{v("fr-raw.mp4", "Original footage: night pickup basketball game", "fr-raw-poster.jpg")}<figcaption><b>Original</b><span>16:9 source</span></figcaption></figure>
+    <figure class="cvs-pane" data-p="cv">{v("fr-cv.mp4", "Processed footage: YOLO11s player boxes with ByteTrack IDs and the ball trajectory", "fr-cv-poster.jpg")}<span class="cvs-crop" aria-hidden="true"></span><figcaption><b>Processed</b><span>YOLO11s · ByteTrack · ball track</span></figcaption></figure>
+    <figure class="cvs-pane cvs-vert" data-p="vert">{v("fr-reframe.mp4", "Final vertical render: Content Studio's 9:16 crop of the same clip", "fr-reframe-poster.jpg")}<figcaption><b>Final render</b><span>9:16</span></figcaption></figure>
+  </div>
+  <div class="cvs-bar">
+    <button class="fr-btn" type="button" data-cvs-play aria-pressed="false" aria-label="Play">{play}</button>
+    <ol class="cvs-steps"><li><button type="button" data-step="0">Detect &amp; track</button></li><li><button type="button" data-step="1">Reframe to 9:16</button></li></ol>
+    <span class="cvs-time" data-cvs-time>0:00</span>
+  </div>
+  <p class="source">Real pipeline output on a <a href="https://www.pexels.com/video/19570050/" rel="noopener">Pexels-licensed clip</a>, not NBA footage.
+  Boxes are YOLO11s detections with ByteTrack IDs; the orange trail is the ball where it was found; the cyan frame is the crop
+  Content Studio chose for each 3-second window. These are detections, not accuracy: measured accuracy is in the benchmark below.</p>
+</div>"""
+
+
+def cs_tile_visual() -> str:
+    def v(name: str, label: str, poster: str) -> str:
+        return (f'<video muted loop playsinline preload="none" data-loop poster="/assets/media/{poster}" aria-label="{label}">'
+                f'<source src="/assets/media/{name}" type="video/mp4"></video>')
+    return ('<div class="visual v-cs2"><div class="cs2-frame">' + v("fr-cv.mp4", "Player detection and tracking on a licensed basketball clip", "fr-cv-poster.jpg")
+            + '</div><div class="cs2-phone">' + v("fr-reframe.mp4", "The same clip reframed to 9:16", "fr-reframe-poster.jpg") + '</div></div>')
 
 
 # ================================================================== WEB STUDIO funnel
@@ -538,7 +572,7 @@ def case_study(p: dict, prev: dict, nxt: dict) -> str:
     facts = "".join(f"<div><span>{a}</span><b>{b}</b></div>" for a, b in p["facts"])
     body = f"""
 <div class="cs-hero"><div class="wrap">
-  <div class="cs-hero-grid">
+  <div class="cs-hero-grid{" is-wide" if p.get("wide_visual") else ""}">
     <div>
       <a class="crumb" href="/#projects">{ic("back")}<span>All projects</span></a>
       <span class="cs-brand">{pmark(p["slug"], 60)}<span class="eyebrow">{p["eyebrow"]}</span></span>
@@ -546,8 +580,9 @@ def case_study(p: dict, prev: dict, nxt: dict) -> str:
       <p class="lede">{p["lede"]}</p>
       {tags(p["tags"])}
     </div>
-    <div class="cs-visual" data-tilt>{p["visual"]}</div>
+    {"" if p.get("wide_visual") else f'<div class="cs-visual" data-tilt>{p["visual"]}</div>'}
   </div>
+  {f'<div class="cs-show">{p["visual"]}</div>' if p.get("wide_visual") else ""}
   <div class="facts-row">{facts}</div>
 </div></div>
 <div class="wrap cs-layout">
@@ -700,7 +735,8 @@ CONTENT = {
     "desc": "Ano Content Studio and Film Room: local video pipeline with faster-whisper, Qwen via Ollama, OpenCV reframing, YOLO11s + ByteTrack player tracking, ball trajectories and FFmpeg rendering.",
     "tags": ["Python", "YOLO11", "ByteTrack", "PyTorch", "OpenCV", "faster-whisper", "Ollama", "Qwen-VL", "FFmpeg", "pytest"],
     "facts": [("Role", "Sole engineer"), ("Type", "Independent project"), ("Runs on", "Laptop CPU · RTX 2060 for Film Room"), ("Repository", "Private")],
-    "visual": cs_stage(eager=True),
+    "visual": cv_showcase(),
+    "wide_visual": True,
     "titles": {"screens": "Computer vision on real footage"},
     "overview": "<p>Content Studio turns long-form video into short vertical clips. It downloads a source, transcribes it with faster-whisper, asks a local Qwen model (through Ollama) to rank moments, analyses each shot with OpenCV to decide where to crop, finds the music's beats for cut timing, and renders captioned 9:16 clips with FFmpeg.</p><p><strong>Film Room</strong> started inside Content Studio as a film-study pipeline and became its own repository. It detects players with YOLO11s, follows them with ByteTrack, tracks the ball, groups players by jersey color, reads the scoreboard with a local Qwen vision model and draws telestration (spotlights, arrows, shaded spaces) on short breakdown drafts.</p><p>Everything runs on local hardware with free models: no paid API is needed.</p>",
     "problem": "<p>Finding the best 30 seconds in an hour of footage and reframing a 16:9 broadcast into 9:16 without losing the action is slow manual editing. I wanted to see how far a fully local pipeline could automate it, and how to make it fail safely when the vision or language model is unsure.</p>",
@@ -875,7 +911,7 @@ def tile_visual(slug: str) -> str:
                 + '<div class="stat st2"><b data-count="314">314</b>AI design reviews</div>'
                 + "</div></div>")
     if slug == "content-studio":
-        return f'<div class="visual v-cs" data-tilt>{cs_stage()}</div>'
+        return cs_tile_visual()
     return ('<div class="visual v-desk" data-tilt><div class="rig">'
             + f'<div class="w1">{img("desk-chat.webp", "Ano Desktop answering a request", 380, 560)}</div>'
             + f'<div class="w2">{img("desk-fix.webp", "Ano Desktop asking before it runs a fix", 680, 800)}</div>'
