@@ -26,3 +26,10 @@
   to = "/404.html"
   status = 404
   force = true
+
+# Ano Lifts was removed from the portfolio; send old links to the portfolio home.
+[[redirects]]
+  from = "/portfolio/ano-lifts/*"
+  to = "/portfolio/"
+  status = 301
+  force = true

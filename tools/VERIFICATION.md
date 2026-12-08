@@ -48,9 +48,8 @@ The database itself, customer records and app URLs are not published.
 |---|---|---|
 | Ano Desktop | 1,777 tests; 8 QML files; local Ollama models by default | `def test_` count; file count |
 | Ano Content Studio | 0 unit tests (stated on site); no YOLO or ball tracking | repo search |
-| Ano Lifts | 19/19 tests passing | `pytest` run in the CIS375 project |
 
-**Total tests "3,400+"** = 518 + 1,119 + 1,777 + 19 = 3,433.
+**Total tests "3,400+"** = 518 + 1,119 + 1,777 = 3,414. (Ano Lifts was removed from the portfolio on 2026-12-08.)
 
 ## Credentials
 
@@ -63,4 +62,20 @@ AWS and Azure are shown only as learning goals.
 - All screenshots were taken from the owner's own apps. The Ano Web Studio
   dashboard crop shows aggregate counts only, with no business names or emails.
 - The headshot comes from the owner's Downloads folder. The owner must confirm it is approved for use.
-- No Content Studio renders are shown because its clips use third-party footage.
+- No Content Studio renders or footage are shown because its clips use third-party footage.
+- Ano Web Studio dashboard screenshots (`aws-pipeline`, `aws-leads`) are the real dashboard running on
+  demo data (placeholder businesses on `.example` domains). Before/after (`aws-before`, `aws-after`) and the
+  demo grid are the owner's generated demo sites.
+- Ano Desktop renders (`desk-*`) come from the app's own offscreen smoke test with an empty temporary memory
+  and test values; the settings key is a masked test value and the spending section is cropped out.
+
+## Interactive data (2026-12-08 upgrade)
+
+| Widget | Data file | Source |
+|---|---|---|
+| ScorPred reliability, league and ROI charts, validation timeline | `tools/data/scorpred_eval.json` | ScorPred model report (generated 2026-10-16): confidence buckets, per-league model vs market, bootstrap ROI intervals at three price sources |
+| Content Studio shot inspector | `tools/data/shotfeat.json` | Content Studio `data/work/shotfeat_src7.json` (342 shots) and `shotfeat_src11.json` (156 shots), the shot worker's real output. Rule text matches `studio/_shot_worker.py` and `is_wide()` in `studio/edit.py` (floor > 0.28 and nobody close) |
+| Web Studio funnel | numbers above | production database counts, 2026-12-07; drawn on a log scale |
+| Skills "used in" | build script `SKILLS` | each mapping checked against the projects' stacks |
+
+Technology and issuer logos: Simple Icons (CC0), `tools/logos/logos.json`. Playwright, Java, SQL and faster-whisper use text monograms.

@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8791"
 SHOTS = Path(sys.argv[2]) if len(sys.argv) > 2 else None
 PAGES = ["/portfolio/", "/portfolio/scorpred/", "/portfolio/ano-web-studio/", "/portfolio/content-studio/",
-         "/portfolio/ano-desktop/", "/portfolio/ano-lifts/"]
+         "/portfolio/ano-desktop/"]
 SIZES = {"desktop": (1440, 900), "tablet": (820, 1180), "phone": (390, 844)}
 IGNORE_CONSOLE = ("cloudflareinsights", "fonts.g")   # third-party noise on localhost / offline
 
@@ -29,7 +29,8 @@ def main() -> int:
         b = p.chromium.launch()
         for theme in ("light", "dark"):
             for size, (w, h) in SIZES.items():
-                ctx = b.new_context(viewport={"width": w, "height": h}, color_scheme=theme, accept_downloads=True)
+                ctx = b.new_context(viewport={"width": w, "height": h}, color_scheme="dark", accept_downloads=True)
+                ctx.add_init_script(f"localStorage.setItem('ah-theme', '{theme}')")
                 pg = ctx.new_page()
                 errors: list[str] = []
                 pg.on("console", lambda m: m.type == "error" and not any(s in m.text for s in IGNORE_CONSOLE) and errors.append(m.text))
@@ -53,7 +54,7 @@ def main() -> int:
                     if broken:
                         problems.append(f"{tag}: broken images {broken}")
                     applied = pg.evaluate("getComputedStyle(document.body).backgroundColor")
-                    dark = applied in ("rgb(11, 12, 15)",)
+                    dark = applied in ("rgb(10, 11, 14)",)
                     if dark != (theme == "dark"):
                         problems.append(f"{tag}: theme not applied (bg {applied})")
                     if SHOTS and path in ("/portfolio/", "/portfolio/ano-web-studio/", "/portfolio/scorpred/"):
@@ -104,6 +105,61 @@ def main() -> int:
         if "reviewer" not in pg.locator(".arch .detail h4").inner_text().lower():
             problems.append("diagram detail did not update on click")
         pg.keyboard.press("Tab")
+        # funnel, slider
+        pg.locator("[data-funnel]").scroll_into_view_if_needed(); pg.wait_for_timeout(1800)
+        if pg.evaluate("document.querySelector('[data-funnel] .fill').getBoundingClientRect().width") < 50:
+            problems.append("funnel bars did not fill")
+        pg.locator("[data-compare] input").fill("20")
+        if pg.evaluate("document.querySelector('[data-compare]').style.getPropertyValue('--pos')") != "20%":
+            problems.append("before/after slider did not move")
+        # ScorPred chart states
+        pg.goto(BASE + "/portfolio/scorpred/")
+        dot = "document.querySelector('[data-chart] circle.dot').getAttribute('cx')"
+        before = pg.evaluate(dot)
+        pg.locator("[data-chart] .seg button[data-state='1']").first.click(); pg.wait_for_timeout(900)
+        if pg.evaluate(dot) == before:
+            problems.append("reliability chart did not switch to raw")
+        pg.locator("[data-chart] >> nth=2").locator("button[data-state='2']").click(); pg.wait_for_timeout(200)
+        if "Pinnacle" not in pg.locator("[data-chart] >> nth=2").locator(".chart-tip").inner_text():
+            problems.append("ROI chart tip did not change")
+        # Content Studio inspector
+        pg.goto(BASE + "/portfolio/content-studio/")
+        insp = pg.locator("#screens [data-inspector]")
+        insp.scroll_into_view_if_needed()
+        insp.locator("[data-scrub]").fill("10")
+        if not insp.locator("[data-count-label]").inner_text().startswith("11 /"):
+            problems.append("inspector scrub did not move")
+        insp.locator("button[data-src='src7']").click()
+        if not insp.locator("[data-count-label]").inner_text().endswith("/ 342"):
+            problems.append("inspector source switch failed")
+        # Desktop router
+        pg.goto(BASE + "/portfolio/ano-desktop/")
+        pg.locator("[data-route]").nth(4).click()
+        if "Paid" not in pg.locator(".router .hop b").first.inner_text():
+            problems.append("router did not update")
+        # skills
+        pg.goto(BASE + "/portfolio/")
+        pg.locator(".skill", has_text="OpenCV").click()
+        if "Content Studio" not in pg.locator(".skill-panel").inner_text():
+            problems.append("skill panel did not show projects")
+        pg.locator("[data-filter='ano-desktop']").click()
+        if pg.locator(".skill.match").count() < 4:
+            problems.append("skill filter matched too few")
+        ctx.close()
+        # default is light even when the OS prefers dark, and nothing breaks with reduced motion
+        ctx = b.new_context(viewport={"width": 1440, "height": 900}, color_scheme="dark", reduced_motion="reduce")
+        pg = ctx.new_page()
+        errs: list[str] = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        for path in PAGES:
+            pg.goto(BASE + path, wait_until="networkidle")
+            if pg.evaluate("document.documentElement.dataset.theme"):
+                problems.append(f"{path}: not light by default")
+            hidden = pg.evaluate("[...document.querySelectorAll('.reveal')].filter(e => getComputedStyle(e).opacity !== '1').length")
+            if hidden:
+                problems.append(f"{path}: {hidden} reveal blocks hidden with reduced motion")
+        if errs:
+            problems.append(f"reduced motion errors {errs[:3]}")
         ctx.close()
         b.close()
 
