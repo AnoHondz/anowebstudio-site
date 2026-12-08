@@ -62,7 +62,7 @@ AWS and Azure are shown only as learning goals.
 
 - All screenshots were taken from the owner's own apps. The Ano Web Studio
   dashboard crop shows aggregate counts only, with no business names or emails.
-- The headshot comes from the owner's Downloads folder. The owner must confirm it is approved for use.
+- The headshot is "Professional Black-Tie Headshot.png" from the owner's Downloads folder (560 px webp). The owner must confirm it is approved for use.
 - NBA footage removed (2026-12-08): the earlier `cs-*` stills and `media/cs-loop.mp4` came from official NBA videos with
   permission "unknown", which fails the owner's "only footage approved for public sharing" rule. Deleted from the site.
 - Film Room demo (`media/fr-*`, data `tools/data/filmroom_demo.json`): source is Pexels video 19570050
