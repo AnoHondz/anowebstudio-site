@@ -60,6 +60,16 @@ def ic(name: str) -> str:
 
 ARROW_SVG = ic("arrow")
 
+# Product identities: the Ano Desktop orb and the Web Studio logo are the originals; ScorPred's mark and the
+# Content Studio facial mesh were made for this portfolio (the mesh is branding, not face recognition).
+PMARK = {"scorpred": ("scorpred.svg", "ScorPred"), "ano-web-studio": ("web-studio.webp", "Ano Web Studio"),
+         "content-studio": ("content-studio.svg", "Ano Content Studio"), "ano-desktop": ("ano-orb.svg", "Ano Desktop")}
+
+
+def pmark(slug: str, size: int = 40, cls: str = "") -> str:
+    f, _ = PMARK[slug]
+    return f'<img class="pmark{" " + cls if cls else ""}" src="/assets/brand/{f}" alt="" width="{size}" height="{size}" decoding="async">'
+
 
 def logo(slug: str | None, mono: str = "") -> str:
     if slug and slug in LOGOS:
@@ -137,6 +147,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
   </div>
 </footer>
 <script src="/assets/portfolio.js"></script>
+<script src="/assets/face-mesh.js"></script>
 </body>
 </html>
 """
@@ -342,37 +353,90 @@ def scorpred_charts() -> str:
     return rel + lea + roi
 
 
-CV_EXAMPLES = [  # cut index in the rendered draft -> what the frames show (detections redrawn with the pipeline's own detectors)
-    (3, "Face first", "Haar finds four faces; the largest (the player, not the bench) sets the crop center at 0.49."),
-    (11, "Off-center subject", "The celebration is on the right of the broadcast frame, so the crop moves to 0.72 instead of cutting the center."),
-    (13, "No face: fall back", "No face on this frame, so the crop follows the person / motion measurement and slides to 0.84, the right edge."),
-    (0, "Small face, big moment", "A small face at the free-throw line sets the crop at 0.46, keeping the shooter and the ball in frame."),
+# Film Room perception run on licensed footage (tools/data/filmroom_demo.json, see VERIFICATION.md)
+FR = json.loads((DATA / "filmroom_demo.json").read_text(encoding="utf-8"))
+
+
+def fr_timeline_svg() -> str:
+    tl, n = FR["timeline"], len(FR["timeline"])
+    top = max(p for p, _ in tl) or 1
+    pts = " ".join(f"{i / (n - 1) * 1000:.1f},{30 - p / top * 26:.1f}" for i, (p, _) in enumerate(tl))
+    band, start = [], 0
+    for i in range(1, n + 1):
+        if i == n or tl[i][1] != tl[start][1]:
+            st = tl[start][1]
+            if st != "U":
+                op = "1" if st == "D" else ".45"
+                band.append(f'<rect x="{start / n * 1000:.1f}" y="34" width="{max((i - start) / n * 1000, 1):.1f}" height="8" rx="2" fill="#f08c20" opacity="{op}"/>')
+            start = i
+    return (f'<svg viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true">'
+            f'<rect x="0" y="34" width="1000" height="8" rx="2" fill="var(--line)"/>{"".join(band)}'
+            f'<polyline points="0,30 {pts} 1000,30" fill="none" stroke="var(--accent)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>')
+
+
+def frv(name: str, label: str, poster: str | None = None, extra: str = "") -> str:
+    ps = f' poster="/assets/media/{poster}"' if poster else ""
+    return (f'<video muted loop playsinline preload="none"{ps} aria-label="{label}"{extra}>'
+            f'<source src="/assets/media/{name}" type="video/mp4"></video>')
+
+
+def filmroom_player() -> str:
+    c, t, v = FR["counts"], FR["timing"], FR["video"]
+    st = c["ball_states"]
+    seen = st.get("DETECTED", 0) + st.get("INTERPOLATED", 0)
+    metrics = [
+        ("Frames analysed", f'{t["detect_frames"]}', f'{v["duration_s"]:.1f} s at {v["fps"]:g} fps, 1080p'),
+        ("Player tracks", f'{c["tracks"]}', f'{c["tracks_10s_plus"]} followed for 10 s or more'),
+        ("Ball located", f'{seen / v["frames"]:.0%}', f'{st.get("DETECTED", 0)} detected + {st.get("INTERPOLATED", 0)} interpolated frames'),
+        ("Detector speed", f'{t["model_fps"]:.1f} fps', "YOLO11s, 1280 px, laptop CPU (fp32)"),
+    ]
+    dl = "".join(f"<div><dt>{a}</dt><dd>{b}<small>{s_}</small></dd></div>" for a, b, s_ in metrics)
+    play = ('<svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>'
+            '<svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>')
+    return f"""<div class="fr reveal" data-fr>
+  <div class="fr-head"><div><h3>Same clip, three outputs, one timeline</h3>
+    <p>The Film Room's perception stages, run on a licensed pickup-game clip. Boxes are YOLO11s person detections followed by ByteTrack;
+    the number is the track ID, the color is the jersey-color group the pipeline assigned. The orange dot and trail are the ball track
+    (filled = detected, ring = interpolated). On the right, Content Studio's 9:16 reframe of the same footage.</p></div></div>
+  <div class="fr-stage">
+    <figure>{frv("fr-raw.mp4", "Source clip: outdoor night pickup basketball game", "fr-raw-poster.jpg")}<figcaption><b>1 · Source</b> 16:9, as filmed</figcaption></figure>
+    <figure>{frv("fr-cv.mp4", "Perception output: player boxes with track IDs, jersey-color groups and the ball trajectory", "fr-cv-poster.jpg")}<figcaption><b>2 · Perception</b> detection, tracking, ball</figcaption></figure>
+    <figure class="fr-phone">{frv("fr-reframe.mp4", "Content Studio 9:16 reframe of the same clip", "fr-reframe-poster.jpg")}<figcaption><b>3 · Reframed</b> 9:16 crop</figcaption></figure>
+  </div>
+  <div class="fr-controls">
+    <button class="fr-btn" type="button" data-fr-play aria-pressed="false" aria-label="Play">{play}</button>
+    <div class="fr-track">{fr_timeline_svg()}<input type="range" min="0" max="1000" value="0" step="1" data-fr-range aria-label="Seek all three videos"><span class="fr-focus"></span></div>
+    <span class="fr-time" data-fr-time>0:00 / 0:{round(v["duration_s"]):02d}</span>
+    <button class="fr-btn" type="button" data-fr-speed aria-label="Playback speed">1×</button>
+  </div>
+  <ul class="fr-legend">
+    <li><i style="background:#3b82f6"></i>Jersey group A</li><li><i style="background:#22c55e"></i>Jersey group B</li>
+    <li><i style="background:#facc15"></i>Group labelled referee</li><li><i style="background:#aab2b8"></i>Not grouped</li>
+    <li><i style="background:#f08c20"></i>Ball: band shows frames where it was found</li><li><i style="background:var(--accent)"></i>Line: players tracked per frame</li>
+  </ul>
+  <dl class="fr-metrics">{dl}</dl>
+  <p class="source">Footage: <a href="https://www.pexels.com/video/19570050/" rel="noopener">Pexels video 19570050</a>, used under the Pexels licence.
+  The pipeline ran unchanged except for two settings for a non-NBA court: the shot was marked "live" by hand and the hardwood court gate was off,
+  which is why people on the benches are tracked too.
+  This clip has no hand labels, so the numbers above are counts, not accuracy. Accuracy is in the table below.</p>
+</div>"""
+
+
+BENCH = [  # Film Room Phase 1 results, measured on hand-labelled NBA frames (docs/phase_1_results.md in the private repo)
+    ("Player detection F1, 27 frames / 243 players", "0.69", "0.82", ""),
+    ("Ball recall on frames where it is visible (precision 1.00)", "0.48", "0.76", ""),
+    ("Team grouping accuracy, labelled players", "", "0.91", ""),
+    ("Player recall ≥ 0.85 on both clips", "", "0.57 – 0.89", "miss"),
+    ("Camera-cut F1 ≥ 0.95", "0.53 / 0.55", "unchanged", "miss"),
 ]
-FOOTAGE_NOTE = ("Game footage © NBA and its broadcast partners. Short stills and a 6-second muted excerpt are shown only to illustrate "
-                "the pipeline's analysis; the clip is an unpublished draft.")
 
 
-def cv_compare() -> str:
-    btns = "".join(f'<button type="button" data-cv="{i}" aria-pressed="{"true" if i == 0 else "false"}">{t}</button>'
-                   for i, (_, t, _) in enumerate(CV_EXAMPLES))
-    rows = "".join(
-        f'<div class="cv-row"{"" if i == 0 else " hidden"} data-cv-row="{i}">'
-        f'<figure><div class="frame">{img(f"cs-raw-{k}.webp", "Raw broadcast frame", 960, 540)}</div><figcaption>1 · Raw 16:9 source</figcaption></figure>'
-        f'<figure><div class="frame">{img(f"cs-cv-{k}.webp", "The same frame with floor mask, face and person detections and the chosen 9:16 crop", 960, 540)}</div><figcaption>2 · What the vision step sees</figcaption></figure>'
-        f'<figure><div class="frame">{img(f"cs-out-{k}.webp", "The rendered 9:16 output frame", 432, 768)}</div><figcaption>3 · Rendered 9:16</figcaption></figure>'
-        f'<p class="cv-why">{why}</p></div>'
-        for i, (k, _, why) in enumerate(CV_EXAMPLES))
-    return (f'<div class="chart cvx reveal" data-cvx><div class="chart-head"><div><h3>Raw → computer vision → output</h3>'
-            f'<p>Real frames from two official NBA Jalen Brunson highlight videos. Orange tint = pixels classed as hardwood floor; green = Haar face detections; '
-            f'blue = HOG person detections; white box = the 9:16 crop recorded for this cut (the median of two sampled frames).</p></div>'
-            f'<div class="seg" role="group" aria-label="Example">{btns}</div></div>{rows}'
-            f'<p class="source">{FOOTAGE_NOTE}</p></div>')
-
-
-def loop_video(cls: str = "") -> str:
-    return (f'<video class="phone-vid {cls}" muted loop playsinline preload="none" data-loop poster="/assets/img/cs-loop-poster.webp" '
-            f'width="360" height="640" aria-label="Muted 6-second excerpt of a rendered 9:16 highlight clip">'
-            f'<source src="/assets/media/cs-loop.mp4" type="video/mp4"></video>')
+def bench_table() -> str:
+    rows = "".join(f'<tr><td>{a}</td><td class="n">{b or "–"}</td><td class="n{" miss" if m else ""}">{c_}</td></tr>' for a, b, c_, m in BENCH)
+    return (f'<div class="chart reveal"><div class="chart-head"><div><h3>How accurate it is: Film Room Phase 1 benchmark</h3>'
+            f'<p>Measured against frames I labelled by hand from two NBA clips, with a held-out set. Three of six engineering targets '
+            f'were not met, and the write-up says so. The footage itself is broadcast video, not licensed for publication, so it is not shown here.</p></div></div>'
+            f'<table class="bench"><thead><tr><th>Measure</th><th>Baseline</th><th>Final</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
 def desk_video() -> str:
@@ -382,8 +446,9 @@ def desk_video() -> str:
 
 
 def cs_stage(eager: bool = False) -> str:
-    return (f'<div class="rig cs-stage"><div class="shot-frame cs-back">{img("cs-cv-11.webp", "Broadcast frame with the vision overlays and chosen crop", 960, 540, eager=eager)}</div>'
-            f'<div class="cs-phone">{loop_video()}</div></div>')
+    return ('<div class="cs-mesh"><canvas data-face-mesh role="img" aria-label="Ano Content Studio brand mark: an animated particle and line mesh of a head. Branding only, not face recognition."></canvas>'
+            '<div class="cs-mini">' + frv("fr-reframe.mp4", "Content Studio 9:16 reframe of a licensed basketball clip", "fr-reframe-poster.jpg", " data-loop") + '</div>'
+            '<span class="cs-note">Brand mark · not face recognition</span></div>')
 
 
 # ================================================================== WEB STUDIO funnel
@@ -415,14 +480,14 @@ def gallery() -> str:
         mimg = f'<img class="pan" src="/assets/img/demos/{d["slug"]}-m.webp" alt="" width="{d["m"][0]}" height="{d["m"][1]}" loading="lazy" decoding="async">'
         cards.append(
             f'<article class="demo reveal">'
-            f'<button type="button" class="demo-open" data-demo="{i}" aria-label="Open the full-page preview of the {attr(d["name"])} website demo">'
+            f'<button type="button" class="demo-open" data-demo="{i}" aria-label="Open the full-page preview of the {html.escape(d["name"])} website demo">'
             f'<span class="demo-stage"><span class="browser"><span class="bar"><i></i><i></i><i></i><span>{d["name"]} · website demo</span></span>'
             f'<span class="screen" data-pan>{dimg}</span></span>'
             f'<span class="phone"><span class="screen" data-pan>{mimg}</span></span></span>'
             f'<span class="demo-hint">{ic("expand")}View full page</span></button>'
             f'<div class="demo-meta"><p class="kicker">{d["category"]} · {d["theme"]} theme</p><h3>{d["name"]}</h3><p>{d["approach"]}</p>'
             f'<ul class="demo-facts"><li><b>Type</b>{d["display"]} + {d["body"]}</li><li><b>Palette</b><span class="sw">{sw}</span></li>'
-            f'<li><b>Signature</b>{d["touch"]}</li></ul></div></article>')
+            + (f'<li><b>Signature</b>{d["touch"]}</li>' if d["touch"] and d["touch"] != "none" else "") + '</ul></div></article>')
     data = [{"name": d["name"], "category": d["category"], "d": f'/assets/img/demos/{d["slug"]}-d.webp',
              "m": f'/assets/img/demos/{d["slug"]}-m.webp', "dw": d["d"], "mw": d["m"]} for d in DEMOS]
     return ('<div class="demo-gallery">'
@@ -476,7 +541,7 @@ def case_study(p: dict, prev: dict, nxt: dict) -> str:
   <div class="cs-hero-grid">
     <div>
       <a class="crumb" href="/#projects">{ic("back")}<span>All projects</span></a>
-      <span class="eyebrow">{p["eyebrow"]}</span>
+      <span class="cs-brand">{pmark(p["slug"], 60)}<span class="eyebrow">{p["eyebrow"]}</span></span>
       <h1 style="view-transition-name:t-{p['slug']}">{p["name"]}</h1>
       <p class="lede">{p["lede"]}</p>
       {tags(p["tags"])}
@@ -489,8 +554,8 @@ def case_study(p: dict, prev: dict, nxt: dict) -> str:
   <nav class="toc" aria-label="On this page"><ol>{toc}</ol></nav>
   <article class="cs-body">{secs}
     <div class="next">
-      <a href="/{prev["slug"]}/"><span>← Previous</span><b>{prev["name"]}</b></a>
-      <a href="/{nxt["slug"]}/"><span>Next →</span><b>{nxt["name"]}</b></a>
+      <a href="/{prev["slug"]}/"><span>← Previous</span><b>{pmark(prev["slug"], 28)}{prev["name"]}</b></a>
+      <a href="/{nxt["slug"]}/"><span>Next →</span><b>{pmark(nxt["slug"], 28)}{nxt["name"]}</b></a>
     </div>
   </article>
 </div>{p.get("extra", "")}"""
@@ -631,22 +696,23 @@ AWS = {
 
 CONTENT = {
     "slug": "content-studio", "name": "Ano Content Studio", "eyebrow": "Case study 03 · Video intelligence",
-    "lede": "A local video pipeline that transcribes long videos, uses a local language model to find the best moments, analyzes each shot with computer vision and renders captioned vertical clips, with automated quality checks.",
-    "desc": "Ano Content Studio: local video pipeline using faster-whisper, a local Qwen model via Ollama, OpenCV shot analysis and FFmpeg rendering with automated QC.",
-    "tags": ["Python", "OpenCV", "faster-whisper", "Ollama", "Qwen", "FFmpeg", "yt-dlp", "NumPy"],
-    "facts": [("Role", "Sole engineer"), ("Type", "Independent project"), ("Runs on", "CPU-only laptop, fully local"), ("Repository", "Private")],
+    "lede": "A local video pipeline that finds the best moments in long videos and renders captioned vertical clips, plus Film Room, its sports-analysis branch: YOLO11 player detection, ByteTrack tracking, ball trajectories and a local vision model, measured against hand-labelled frames.",
+    "desc": "Ano Content Studio and Film Room: local video pipeline with faster-whisper, Qwen via Ollama, OpenCV reframing, YOLO11s + ByteTrack player tracking, ball trajectories and FFmpeg rendering.",
+    "tags": ["Python", "YOLO11", "ByteTrack", "PyTorch", "OpenCV", "faster-whisper", "Ollama", "Qwen-VL", "FFmpeg", "pytest"],
+    "facts": [("Role", "Sole engineer"), ("Type", "Independent project"), ("Runs on", "Laptop CPU · RTX 2060 for Film Room"), ("Repository", "Private")],
     "visual": cs_stage(eager=True),
-    "titles": {"screens": "Real footage, analysed"},
-    "overview": "<p>Content Studio turns long-form video into short vertical clips. It downloads a source, transcribes it with faster-whisper, asks a local Qwen model (through Ollama) to rank moments, analyses each shot with OpenCV to decide where to crop, finds the music's beats for cut timing, and renders captioned 9:16 clips with FFmpeg.</p><p>Everything runs on a CPU-only laptop with free, local models: no paid API is needed to run it.</p>",
+    "titles": {"screens": "Computer vision on real footage"},
+    "overview": "<p>Content Studio turns long-form video into short vertical clips. It downloads a source, transcribes it with faster-whisper, asks a local Qwen model (through Ollama) to rank moments, analyses each shot with OpenCV to decide where to crop, finds the music's beats for cut timing, and renders captioned 9:16 clips with FFmpeg.</p><p><strong>Film Room</strong> started inside Content Studio as a film-study pipeline and became its own repository. It detects players with YOLO11s, follows them with ByteTrack, tracks the ball, groups players by jersey color, reads the scoreboard with a local Qwen vision model and draws telestration (spotlights, arrows, shaded spaces) on short breakdown drafts.</p><p>Everything runs on local hardware with free models: no paid API is needed.</p>",
     "problem": "<p>Finding the best 30 seconds in an hour of footage and reframing a 16:9 broadcast into 9:16 without losing the action is slow manual editing. I wanted to see how far a fully local pipeline could automate it, and how to make it fail safely when the vision or language model is unsure.</p>",
     "objectives": ul(["Transcribe long sources locally with word-level timestamps.",
                       "Rank candidate moments with a local LLM, with a deterministic fallback when it's unavailable.",
                       "Reframe 16:9 footage to 9:16 by detecting faces, people and motion, not by cropping the center.",
                       "Block bad renders automatically before they reach a human."]),
-    "solution": "<p>A Python CLI orchestrates worker processes. The transcription worker runs faster-whisper; the moment finder sends transcript windows to Qwen through Ollama's local API and falls back to a speech-density heuristic if the model is down. The shot worker makes a small 640×360 proxy, samples two frames per shot and measures how much of the frame is hardwood floor (wide broadcast shots), the largest face (Haar cascades), the tallest person (OpenCV's HOG people detector), team colors and motion, then chooses the crop center.</p><p>A shot counts as <strong>wide</strong> when more than 28% of the frame is floor and nobody is close to the camera. Wide shots are skipped on the first pass; if one is needed, the full 16:9 frame is placed over a blurred 9:16 background instead of being cropped. A beat worker computes an onset envelope from spectral flux and estimates tempo by autocorrelation, so cuts land on the beat. FFmpeg renders the clip with word-by-word captions.</p>",
+    "solution": "<p>A Python CLI orchestrates worker processes. The transcription worker runs faster-whisper; the moment finder sends transcript windows to Qwen through Ollama's local API and falls back to a speech-density heuristic if the model is down. The shot worker makes a small 640×360 proxy, samples two frames per shot and measures how much of the frame is hardwood floor (wide broadcast shots), the largest face (Haar cascades), the tallest person (OpenCV's HOG people detector), team colors and motion, then chooses the crop center.</p><p>A shot counts as <strong>wide</strong> when more than 28% of the frame is floor and nobody is close to the camera. Wide shots are skipped on the first pass; if one is needed, the full 16:9 frame is placed over a blurred 9:16 background instead of being cropped. A beat worker computes an onset envelope from spectral flux and estimates tempo by autocorrelation, so cuts land on the beat. FFmpeg renders the clip with word-by-word captions.</p><p><strong>Film Room perception</strong> runs as staged jobs with cached, content-addressed artifacts: ingest, a structural camera-cut detector, a detection cache (YOLO11s at 1280 px; RF-DETR-S boxes fill gaps in the ball trajectory), ByteTrack, an orange-blob ball tracker that links candidates into trajectories and labels every frame <em>detected</em>, <em>interpolated</em> or <em>unknown</em>, and k-means jersey-color grouping. A local <code>qwen3-vl:2b</code> model reads the scoreboard and clock; because small vision models lean toward one answer, each yes/no question is asked twice, worded both ways, and only a consistent answer counts.</p>",
     "stack": stack([("Language", "Python 3.12"), ("Speech", "faster-whisper (local)"), ("Language model", "Qwen via Ollama (local)"),
                     ("Vision", "OpenCV Haar cascades, HOG people detector, frame differencing"), ("Audio", "NumPy spectral-flux onsets, autocorrelation tempo"),
-                    ("Media", "FFmpeg, yt-dlp, ffprobe")]),
+                    ("Detection & tracking", "YOLO11s (Ultralytics), ByteTrack (supervision), RF-DETR-S ball assist, PyTorch"),
+                    ("Vision-language", "qwen3-vl:2b via Ollama (local)"), ("Media", "FFmpeg, PyAV, yt-dlp, ffprobe"), ("Quality", "pytest, 677 offline tests (Film Room)")]),
     "architecture": arch("Content Studio processing pipeline", [[
         ("01", "Source", "Downloads only the requested section of a source video, tagged with a permission level (own, campaign, allowed or unknown).", ["yt-dlp", "Permissions"]),
         ("02", "Transcribe", "faster-whisper produces word-level timestamps on CPU (about 7–8 minutes per 8 minutes of audio).", ["faster-whisper"]),
@@ -655,27 +721,31 @@ CONTENT = {
         ("05", "Render", "Beat-aligned cuts, word-by-word captions and a hook title, rendered with FFmpeg.", ["FFmpeg", "Beat tracking"]),
         ("06", "Quality check", "ffprobe and FFmpeg filters block wrong size or codec, missing or silent audio, black frames and wrong length. Unknown-permission sources stay drafts.", ["ffprobe", "blackdetect", "volumedetect"], True),
     ]]),
-    "screens": cv_compare()
-               + '<figure class="reveal cs-loop-fig"><div class="cs-loop-wrap">' + loop_video() + '</div><figcaption>The rendered clip: beat-timed cuts, shot-aware 9:16 crops and captions (muted 6-second excerpt). It passed the automatic QC report: 1080×1920, H.264/AAC, 20.0 s, no black frames.</figcaption></figure>',
+    "screens": filmroom_player() + bench_table()
+               + '<p class="source">Not shown: the Film Room\'s telestration and narrated breakdown drafts, and Content Studio\'s captioned highlight renders. All were produced from NBA broadcast footage that is not licensed for publication, so they stay private.</p>',
     "challenges": ul(["<strong>Uncertain detections.</strong> Single-frame face detections are noisy, so the crop uses the median across samples, which ignores one-frame false positives, and falls back from face to person to motion.",
                       "<strong>Model availability.</strong> The local LLM can be slow or offline, so every model call has a deterministic fallback.",
                       "<strong>Platform limits.</strong> Windows Application Control blocked a fresh speech-library install, so transcription runs in an isolated worker process using an allowed environment.",
-                      "<strong>CPU-only.</strong> Downloading and transcribing only the requested section, and analysing a low-resolution proxy, keeps a laptop run practical."]),
-    "testing": "<p>Quality assurance is automated at the output: every render passes a QC report (resolution, codecs, audio level, black-frame detection, duration) saved beside the video. Failed renders are marked failed, and anything from a source without clear permission stays a draft. There is no unit-test suite yet, which is the next thing I'd add.</p>",
+                      "<strong>CPU-only.</strong> Downloading and transcribing only the requested section, and analysing a low-resolution proxy, keeps a laptop run practical.",
+                      "<strong>Small, hidden ball.</strong> In a half-court set the ball is small, in a player's hands and often behind a body. Blob trajectories alone missed it, so detector boxes are accepted only where the ball could physically have travelled from its last known position.",
+                      "<strong>Players at the sideline.</strong> The court gate that removes fans also removed players whose feet sit on the edge of the visible floor; widening it let in more coaches than players, so the miss is reported rather than tuned away."]),
+    "testing": "<p>Content Studio checks every render with a QC report (resolution, codecs, audio level, black-frame detection, duration) saved beside the video; anything from a source without clear permission stays a draft. It has no unit-test suite yet.</p><p>Film Room has <strong>677 offline pytest tests</strong> (1 skipped) covering schemas, the artifact store, job transitions, perception, events and the review gate, and a benchmark harness that scores every perception change against hand-labelled frames, with a held-out set that is never tuned on.</p>",
     "results": ul(["End-to-end local pipeline from URL to finished vertical clip with captions.",
                    f"Shot-aware reframing for basketball broadcast footage: {sum(r['wide'] for v in SHOTS.values() for r in v)} of {sum(len(v) for v in SHOTS.values())} measured shots were classified as wide in the two sources above.",
-                   "Automatic QC report for every render; nothing is posted automatically."]),
-    "limits": ul(["Haar cascades and HOG are fast but less accurate than modern deep detectors; they miss faces at sharp angles.",
-                  "There is no object detector such as YOLO, no ball tracking and no player identification.",
+                   "Automatic QC report for every render; nothing is posted automatically.",
+                   "Film Room: player detection F1 raised from 0.69 to 0.82 and ball recall from 0.48 to 0.76 (precision 1.00) on hand-labelled NBA frames; YOLO11s with ByteTrack ran at 24.4 fps on 1080p video on an RTX 2060."]),
+    "limits": ul(["Content Studio's reframing still uses Haar cascades and HOG, which miss faces at sharp angles.",
+                  "Film Room met three of its six perception targets: player recall, player precision and camera-cut F1 are below target, and there is no court calibration or player identification.",
+                  "Its autonomous film analyst writes a study for 2 possessions in 10 and declines the rest; on an unseen game it produced none.",
                   "Moment ranking reflects the LLM's judgment, not measured audience response.",
-                  "No automated unit tests yet."]),
-    "lessons": ul(["Always design the fallback path before relying on a model.",
+                  "Content Studio itself has no unit tests yet (Film Room has 677)."]),
+    "lessons": ul(["Measure against hand labels, including a held-out set, before believing a vision change helped.",
+                   "Always design the fallback path before relying on a model.",
                    "Simple classical vision, aggregated over many frames, goes a long way for framing decisions.",
                    "Respecting content permissions has to be built into the pipeline, not left to the end."]),
-    "next": ul(["Replace Haar/HOG with a modern detector (for example YOLO) and add ball tracking for sports footage.",
-                "Add unit tests around crop selection and QC thresholds.",
-                "Use a local vision-language model to describe shots, not just measure them."]),
-    "repo": "<p>The repository is private. Code walkthroughs are available on request.</p>",
+    "next": ul(["Use Film Room's YOLO11 tracks for Content Studio's reframing instead of Haar/HOG.", "Court keypoint calibration so positions can be drawn on a court diagram.",
+                "Add unit tests to Content Studio around crop selection and QC thresholds."]),
+    "repo": "<p>Both repositories are private. Code walkthroughs are available on request.</p>",
 }
 
 DESKTOP = {
@@ -815,7 +885,7 @@ def tile_visual(slug: str) -> str:
 SUMMARIES = {
     "scorpred": "Soccer, NBA and NFL analytics: a calibrated Random Forest validated on 1,518 held-out matches and tested against bookmaker odds, plus PropMadness for player props.",
     "ano-web-studio": "Multi-agent automation that discovers businesses, audits their websites, generates a unique demo site for each and gates outreach behind an AI reviewer.",
-    "content-studio": "Local video pipeline: Whisper transcription, a local LLM to rank moments, OpenCV shot analysis for 9:16 reframing, FFmpeg rendering and automated QC.",
+    "content-studio": "Local video pipeline that turns long videos into captioned 9:16 clips, and Film Room: YOLO11 player detection, ByteTrack tracking and ball trajectories, benchmarked on hand-labelled frames.",
     "ano-desktop": "PySide6/QML desktop assistant: local models by default, provider switching, persistent memory and tools that ask before they act.",
 }
 TILE_CLS = {"scorpred": "t-score", "ano-web-studio": "t-aws", "content-studio": "t-content", "ano-desktop": "t-desk"}
@@ -824,7 +894,7 @@ TILE_CLS = {"scorpred": "t-score", "ano-web-studio": "t-aws", "content-studio": 
 def home() -> str:
     tiles = "".join(f"""<a class="tile {TILE_CLS[p['slug']]} reveal" href="/{p['slug']}/" style="--d:{i * 0.06:.2f}s">
   <div class="copy">
-    <span class="kicker"><span class="n">0{i + 1}</span>{p['eyebrow'].split('·')[1].strip()}</span>
+    <span class="tile-id">{pmark(p['slug'], 44)}<span class="kicker"><span class="n">0{i + 1}</span>{p['eyebrow'].split('·')[1].strip()}</span></span>
     <h3 style="view-transition-name:t-{p['slug']}">{p['name']}</h3>
     <p>{SUMMARIES[p['slug']]}</p>
     {tags(p['tags'][:5])}
@@ -872,7 +942,7 @@ def home() -> str:
     <div class="metric"><b data-count="11200" data-suffix="+">11,200+</b><span>businesses discovered by Ano Web Studio's lead finder</span><small>11,207 records</small></div>
     <div class="metric"><b data-count="11100" data-suffix="+">11,100+</b><span>websites audited against 19 evidence-backed rules</span><small>11,137 sites</small></div>
     <div class="metric"><b data-count="200" data-suffix="+">200+</b><span>unique responsive demo websites generated and QA-tested</span><small>216 demos · 441 versions</small></div>
-    <div class="metric"><b data-count="3400" data-suffix="+">3,400+</b><span>automated tests across these projects</span><small>pytest + Playwright</small></div>
+    <div class="metric"><b data-count="4000" data-suffix="+">4,000+</b><span>automated tests across these projects</span><small>pytest + Playwright</small></div>
   </div>
   <p class="source">Also: 5,157 qualified leads · 314 AI design reviews with 191 automatic rebuilds · ScorPred ECE 0.0216 on a 1,518-match holdout.</p>
 </div></section>

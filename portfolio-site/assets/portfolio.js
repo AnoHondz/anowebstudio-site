@@ -223,15 +223,6 @@
   });
 
   /* ---------------------------------------------------------- real-footage comparison and muted loops (Content Studio) */
-  $$("[data-cvx]").forEach(function (box) {
-    var btns = $$("[data-cv]", box), rows = $$("[data-cv-row]", box);
-    btns.forEach(function (b) {
-      b.addEventListener("click", function () {
-        btns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-        rows.forEach(function (r) { r.hidden = r.dataset.cvRow !== b.dataset.cv; });
-      });
-    });
-  });
   $$("video[data-loop]").forEach(function (v) {
     if (RM || !io) return;  // reduced motion: the poster frame stays
     new IntersectionObserver(function (en) {
@@ -339,6 +330,61 @@
     box.addEventListener("click", function (e) { if (e.target === box) close(); });
     box.addEventListener("close", function () { document.documentElement.classList.remove("box-open"); if (opener) opener.focus(); });
   }
+
+
+  // Film Room player: source, perception output and 9:16 reframe, kept in sync, with one timeline
+  $$("[data-fr]").forEach(function (box) {
+    var vids = $$("video", box), m = vids[0], playBtn = $("[data-fr-play]", box), speed = $("[data-fr-speed]", box);
+    var range = $("[data-fr-range]", box), clock = $("[data-fr-time]", box), track = $(".fr-track", box);
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches, raf = 0, userPaused = false;
+    function t2s(t) { t = Math.max(0, t || 0); return Math.floor(t / 60) + ":" + ("0" + Math.floor(t % 60)).slice(-2); }
+    function paint() {
+      var d = m.duration || 17.7, t = m.currentTime || 0;
+      track.style.setProperty("--p", (t / d * 100).toFixed(2) + "%");
+      if (document.activeElement !== range) range.value = Math.round(t / d * 1000);
+      clock.textContent = t2s(t) + " / " + t2s(d);
+      vids.slice(1).forEach(function (v) {
+        var target = Math.min(t, (v.duration || d) - 0.05);
+        if (Math.abs(v.currentTime - target) > 0.12) v.currentTime = target;
+      });
+    }
+    function loop() { paint(); raf = m.paused ? 0 : requestAnimationFrame(loop); }
+    function play() {
+      vids.forEach(function (v) { v.preload = "auto"; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
+      playBtn.setAttribute("aria-pressed", "true"); playBtn.setAttribute("aria-label", "Pause");
+      if (!raf) raf = requestAnimationFrame(loop);
+    }
+    function pause() {
+      vids.forEach(function (v) { v.pause(); });
+      playBtn.setAttribute("aria-pressed", "false"); playBtn.setAttribute("aria-label", "Play");
+      paint();
+    }
+    playBtn.addEventListener("click", function () { if (m.paused) { userPaused = false; play(); } else { userPaused = true; pause(); } });
+    speed.addEventListener("click", function () {
+      var r = m.playbackRate === 1 ? 0.5 : (m.playbackRate === 0.5 ? 0.25 : 1);
+      vids.forEach(function (v) { v.playbackRate = r; });
+      speed.textContent = r + "×";
+    });
+    range.addEventListener("input", function () {
+      var t = range.value / 1000 * (m.duration || 17.7);
+      vids.forEach(function (v) { v.preload = "auto"; v.currentTime = Math.min(t, (v.duration || t) - 0.05); });
+      paint();
+    });
+    m.addEventListener("loadedmetadata", paint);
+    m.addEventListener("seeked", paint);
+    box.addEventListener("keydown", function (e) {
+      if (e.target === range) return;
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        var step = (e.key === "ArrowRight" ? 1 : -1) / 24;  // one frame
+        pause(); vids.forEach(function (v) { v.currentTime = Math.max(0, v.currentTime + step); }); paint(); e.preventDefault();
+      }
+    });
+    if (!reduce && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) {
+        if (en[0].isIntersecting) { if (!userPaused && m.paused) play(); } else if (!m.paused) pause();
+      }, { threshold: 0.45 }).observe(box);
+    }
+  });
 
   var yr = document.getElementById("yr"); if (yr) yr.textContent = new Date().getFullYear();
 })();

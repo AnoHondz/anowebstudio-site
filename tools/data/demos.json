@@ -72,27 +72,27 @@
   ]
  },
  {
-  "slug": "rio-skincare",
-  "name": "Rio Skincare",
-  "category": "Skincare spa",
-  "approach": "Built from the spa's own brand colors, type and photos: a quiet, light layout with an editorial serif and warm neutrals, so the treatments and the calm of the room lead.",
-  "display": "Fraunces",
-  "body": "Inter",
+  "slug": "simply-velvet-luxury-spa",
+  "name": "Simply Velvet Luxury Spa",
+  "category": "Day spa",
+  "approach": "A one-person luxury spa needs a quiet, readable phone-first page with a plain hero, a purple text wordmark and real details only.",
+  "display": "Josefin Sans",
+  "body": "Nunito Sans",
   "colors": {
-   "bg": "#f9f7f6",
-   "ink": "#111111",
-   "accent": "#928c85",
-   "accent2": "#ca4e19"
+   "bg": "#fbf7f2",
+   "ink": "#ffffff",
+   "accent": "#2a607a",
+   "accent2": "#c9a46a"
   },
   "theme": "light",
-  "touch": "bubbles",
+  "touch": "none",
   "d": [
    1200,
-   6377
+   7691
   ],
   "m": [
    480,
-   9697
+   9060
   ]
  },
  {

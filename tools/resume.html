@@ -35,7 +35,7 @@
   <div class="skills">
     <p><b>Languages:</b> Python, TypeScript, JavaScript, SQL, HTML/CSS; Java (coursework)</p>
     <p><b>Frameworks:</b> React, FastAPI, Flask, SQLAlchemy, PySide6/QML, Tailwind CSS; Next.js (coursework)</p>
-    <p><b>AI &amp; ML:</b> scikit-learn, OpenCV, Whisper (faster-whisper), Ollama/local LLMs, Claude API, OpenAI API</p>
+    <p><b>AI &amp; ML:</b> scikit-learn, PyTorch, YOLO11 (Ultralytics), OpenCV, Whisper (faster-whisper), Ollama/local LLMs, Claude API, OpenAI API</p>
     <p><b>Data &amp; Tools:</b> SQLite, pandas, NumPy, Git/GitHub, pytest, Playwright, FFmpeg; PostgreSQL and MySQL (coursework)</p>
   </div>
 
@@ -58,10 +58,11 @@
     </ul>
   </div>
   <div class="proj">
-    <p class="head">Ano Content Studio — AI Video Intelligence <span>| Python, OpenCV, faster-whisper, Ollama, FFmpeg</span></p>
+    <p class="head">Ano Content Studio &amp; Film Room — AI Video Intelligence <span>| Python, YOLO11, ByteTrack, OpenCV, Ollama, FFmpeg</span></p>
     <ul>
       <li>Developed a fully local pipeline that turns long videos into captioned 9:16 clips: Whisper transcription, local-LLM moment ranking with a fallback, and beat-timed cuts.</li>
       <li>Built OpenCV shot analysis (face, person, floor and motion detection) that chooses each crop; measured 498 shots across two sources, with automatic render quality checks.</li>
+      <li>Built Film Room perception (YOLO11s, ByteTrack, ball trajectories, jersey-color grouping); raised player-detection F1 from 0.69 to 0.82 and ball recall from 0.48 to 0.76 on hand-labelled frames; 677 pytest tests.</li>
     </ul>
   </div>
   <div class="proj">

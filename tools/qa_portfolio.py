@@ -138,14 +138,21 @@ def main() -> int:
         if "Pinnacle" not in pg.locator("[data-chart] >> nth=2").locator(".chart-tip").inner_text():
             problems.append("ROI chart tip did not change")
         pg.goto(BASE + "/content-studio/")
-        cv = pg.locator("[data-cvx]")
-        cv.locator("button[data-cv='2']").click()
-        if pg.locator("[data-cv-row='2']").is_hidden() or pg.locator("[data-cv-row='0']").is_visible():
-            problems.append("raw/CV/output example switch failed")
-        vid = pg.locator("#screens video[data-loop]")
-        vid.scroll_into_view_if_needed(); pg.wait_for_timeout(1500)
-        if pg.evaluate("(() => { const v = document.querySelector('#screens video[data-loop]'); return v.paused || v.currentTime === 0; })()"):
-            problems.append("muted loop did not play")
+        fr = pg.locator("[data-fr]")
+        fr.scroll_into_view_if_needed(); pg.wait_for_timeout(2500)
+        times = pg.evaluate("[...document.querySelectorAll('[data-fr] video')].map(v => v.currentTime)")
+        if len(times) != 3 or min(times) == 0 or max(times) - min(times) > 0.3:
+            problems.append(f"Film Room videos not playing in sync {times}")
+        fr.locator("[data-fr-play]").click(); pg.wait_for_timeout(300)
+        if not pg.evaluate("[...document.querySelectorAll('[data-fr] video')].every(v => v.paused)"):
+            problems.append("Film Room pause failed")
+        pg.evaluate("(() => { const r = document.querySelector('[data-fr-range]'); r.value = r.max / 2; r.dispatchEvent(new Event('input', {bubbles: true})); })()")
+        pg.wait_for_timeout(500)
+        t = pg.evaluate("document.querySelector('[data-fr] video').currentTime")
+        if not (7 < t < 10.5):
+            problems.append(f"Film Room seek failed ({t:.2f}s)")
+        if pg.locator("canvas[data-face-mesh]").count() != 1:
+            problems.append("face mesh canvas missing")
         # Desktop router
         pg.goto(BASE + "/ano-desktop/")
         pg.locator("[data-route]").nth(4).click()

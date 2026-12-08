@@ -47,9 +47,10 @@ The database itself, customer records and app URLs are not published.
 | Project | Claim | Source |
 |---|---|---|
 | Ano Desktop | 1,777 tests; 8 QML files; local Ollama models by default | `def test_` count; file count |
-| Ano Content Studio | 0 unit tests (stated on site); no YOLO or ball tracking | repo search |
+| Ano Content Studio | 0 unit tests (stated on site) | repo search |
+| Film Room (private repo `millytroost-hoops`, main @ e4ff396) | 677 tests passed, 1 skipped | re-run on this laptop 2026-12-08 (`pytest`, 8 min 16 s, CPU); also recorded in its `docs/media_network.md` |
 
-**Total tests "3,400+"** = 518 + 1,120 + 1,777 = 3,415. (Ano Lifts was removed from the portfolio on 2026-12-08.)
+**Total tests "4,000+"** = 518 + 1,120 + 1,777 + 677 = 4,092. (Ano Lifts was removed from the portfolio on 2026-12-08.)
 
 ## Credentials
 
@@ -62,18 +63,42 @@ AWS and Azure are shown only as learning goals.
 - All screenshots were taken from the owner's own apps. The Ano Web Studio
   dashboard crop shows aggregate counts only, with no business names or emails.
 - The headshot comes from the owner's Downloads folder. The owner must confirm it is approved for use.
-- No Content Studio footage: shown at the owner's request (2026-12-08). Four raw/CV/output still sets and a 6-second muted 360x640 excerpt (`cs-*`, `media/cs-loop.mp4`) from the unpublished draft `bully-brunson/drafts/handles-seed1` and its sources b24qrpnnE5A and Cy-J2WS5CAU (official NBA videos, permission "unknown" in the studio DB). Overlays redrawn with the pipeline's own Haar/HOG/floor detectors; crop boxes use each cut's recorded tx. Credited on the page.
+- NBA footage removed (2026-12-08): the earlier `cs-*` stills and `media/cs-loop.mp4` came from official NBA videos with
+  permission "unknown", which fails the owner's "only footage approved for public sharing" rule. Deleted from the site.
+- Film Room demo (`media/fr-*`, data `tools/data/filmroom_demo.json`): source is Pexels video 19570050
+  (https://www.pexels.com/video/19570050/, Pexels licence, already on disk in `Documents/milly-stock-basketball/clips`),
+  scaled to 1920x1080. Run on 2026-12-08 on this laptop's CPU with the private Film Room repo's own stage functions
+  (`ingest_video`, `detect_shots`, `build_cache` with YOLO11s at 1280 px, `track_players` with ByteTrack, `track_ball`,
+  `group_tracks`). Installed for this, in a throwaway scratch venv: torch 2.15 (CPU), ultralytics 8.4.230, supervision 0.25.1,
+  PyAV; the free `yolo11s.pt` weights were downloaded from Ultralytics' GitHub releases (owner approved). Settings that
+  differ from the NBA configuration, all stated on the page: shot typed LIVE by hand (the classifier said CUTAWAY: it only
+  knows hardwood), court gate "none", ball mode "fused". Results: 424 frames, 37 tracks (7 longer than 10 s), ball
+  DETECTED 69 / INTERPOLATED 5 / UNKNOWN 350, YOLO 1.03 fps on CPU. `fr-cv.mp4` is drawn only from that output (boxes,
+  track ids renumbered 1..37 in order of appearance, groups, ball observations). No accuracy is claimed for this clip.
+- Content Studio reframe (`media/fr-reframe.mp4`): its own `studio/_shot_worker.py` run on the same clip in six 3 s windows
+  (tx 0.558, 0.411, 0.396, 0.658, 0.399, 0.324; no faces found, so person/motion decide), cropped with the expression and
+  grade from `studio/edit.py` `_frame(tx)` at 540x960. No captions or music.
+- Film Room accuracy table: `docs/phase_1_results.md` in the private repo (27 labelled NBA frames, 243 players, dev and
+  held-out sets). RTX 2060 speed (24.4 fps, detect + ByteTrack, 1080p fp16): `baseline/d_drive/ENV.md`. Analyst "2 in 10":
+  `docs/autonomous_analyst.md`. Telestration and narrated drafts exist but use unlicensed NBA footage, so none is shown.
+- The Film Room's videos, model weights and renders live on the other PC's `D:\NBA-Film-Room` (not on this laptop);
+  only the repository (code, docs, labels) is on GitHub.
 - Website demo gallery (`img/demos/*`, data in `tools/data/demos.json`), captured 2026-12-08 with Playwright from the
   live system's latest version of each demo: all 19 demos with an "approve" verdict from the AI reviewer were captured
   at 1440 px desktop and 390 px phone (2x), after fonts and images loaded, with scroll animations completed and
   `content-visibility` forced visible so every section paints. Rejected for incomplete or mismatched sections:
   Small Jobs Handyman, Full Force Gymnastics, Inspired Interiors (and others not needed for six). Chosen for completeness and
-  category spread: Rio Skincare, The Dive Shop, Copper Hall RVA, Ipanema Cafe, Axselle Auto Service, Greener Creations.
+  category spread: The Dive Shop, Copper Hall RVA, Ipanema Cafe, Simply Velvet Luxury Spa, Axselle Auto Service, Greener Creations.
+  Rio Skincare was swapped out on re-check: its live page shows a garbled address ("2240 5001 West Village...").
   Design notes (type, palette, signature, rationale) come from each demo's own `DESIGN.md`. Labelled on the page as
   unsolicited demos, not client work. The older before/after slider and the tilted demo collage were removed.
 - The Content Studio shot inspector (a schematic court replay) was removed on 2026-12-08 at the owner's request.
-  No YOLO, player tracking, ball tracking or tactical-annotation output exists in any local repository
-  (searched Content Studio, MillyHoops, milly-stock-basketball; the "film room" video in Downloads is a labelled schematic).
+  The real YOLO/tracking pipeline was later found in the private GitHub repo `millytroost-hoops` (not cloned on this
+  laptop before; there is no D: drive here).
+- Product marks (`assets/brand/`): `ano-orb.svg` is the original Ano orb SVG from `Ano/ano/assets/Ano-Live-Orb.html`
+  (giggle mouth removed; float, swirl and blink kept as CSS); `web-studio.webp` is the official `ano-webstudio.png`;
+  `scorpred.svg` is new (green probability ring + rising line); `content-studio.svg` and `assets/face-mesh.js` draw a
+  procedural head mesh inspired by the owner's reference image. Branding only, labelled "not face recognition".
 - Ano Web Studio dashboard screenshots (`aws-pipeline`, `aws-leads`) are the real dashboard running on
   demo data (placeholder businesses on `.example` domains). Before/after (`aws-before`, `aws-after`) and the
   demo grid are the owner's generated demo sites.
@@ -89,7 +114,7 @@ AWS and Azure are shown only as learning goals.
 | Widget | Data file | Source |
 |---|---|---|
 | ScorPred reliability, league and ROI charts, validation timeline | `tools/data/scorpred_eval.json` | ScorPred model report (generated 2026-10-16): confidence buckets, per-league model vs market, bootstrap ROI intervals at three price sources |
-| Content Studio shot inspector | `tools/data/shotfeat.json` | Content Studio `data/work/shotfeat_src7.json` (342 shots) and `shotfeat_src11.json` (156 shots), the shot worker's real output. Rule text matches `studio/_shot_worker.py` and `is_wide()` in `studio/edit.py` (floor > 0.28 and nobody close) |
+| Content Studio shot stats (results line) | `tools/data/shotfeat.json` | Content Studio `data/work/shotfeat_src7.json` (342 shots) and `shotfeat_src11.json` (156 shots), the shot worker's real output. Rule text matches `studio/_shot_worker.py` and `is_wide()` in `studio/edit.py` (floor > 0.28 and nobody close) |
 | Web Studio funnel | numbers above | production database counts, 2026-12-07; drawn on a log scale |
 | Skills "used in" | build script `SKILLS` | each mapping checked against the projects' stacks |
 
