@@ -132,6 +132,14 @@ def main() -> int:
         insp.locator("button[data-src='src7']").click()
         if not insp.locator("[data-count-label]").inner_text().endswith("/ 342"):
             problems.append("inspector source switch failed")
+        cv = pg.locator("[data-cvx]")
+        cv.locator("button[data-cv='2']").click()
+        if pg.locator("[data-cv-row='2']").is_hidden() or pg.locator("[data-cv-row='0']").is_visible():
+            problems.append("raw/CV/output example switch failed")
+        vid = pg.locator("#screens video[data-loop]")
+        vid.scroll_into_view_if_needed(); pg.wait_for_timeout(1500)
+        if pg.evaluate("(() => { const v = document.querySelector('#screens video[data-loop]'); return v.paused || v.currentTime === 0; })()"):
+            problems.append("muted loop did not play")
         # Desktop router
         pg.goto(BASE + "/portfolio/ano-desktop/")
         pg.locator("[data-route]").nth(4).click()

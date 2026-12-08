@@ -62,7 +62,7 @@ AWS and Azure are shown only as learning goals.
 - All screenshots were taken from the owner's own apps. The Ano Web Studio
   dashboard crop shows aggregate counts only, with no business names or emails.
 - The headshot comes from the owner's Downloads folder. The owner must confirm it is approved for use.
-- No Content Studio renders or footage are shown because its clips use third-party footage.
+- No Content Studio footage: shown at the owner's request (2026-12-08). Four raw/CV/output still sets and a 6-second muted 360x640 excerpt (`cs-*`, `media/cs-loop.mp4`) from the unpublished draft `bully-brunson/drafts/handles-seed1` and its sources b24qrpnnE5A and Cy-J2WS5CAU (official NBA videos, permission "unknown" in the studio DB). Overlays redrawn with the pipeline's own Haar/HOG/floor detectors; crop boxes use each cut's recorded tx. Credited on the page.
 - Ano Web Studio dashboard screenshots (`aws-pipeline`, `aws-leads`) are the real dashboard running on
   demo data (placeholder businesses on `.example` domains). Before/after (`aws-before`, `aws-after`) and the
   demo grid are the owner's generated demo sites.

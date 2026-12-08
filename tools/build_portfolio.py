@@ -352,7 +352,7 @@ def inspector(src: str, compact: bool = False, uid: str = "a") -> str:
     sources = [("src11", f"Source A · {len(SHOTS['shotfeat_src11'])} shots"), ("src7", f"Source B · {len(SHOTS['shotfeat_src7'])} shots")]
     srcbtns = "".join(f'<button type="button" data-src="{k}" aria-pressed="{"true" if i == 0 else "false"}">{t}</button>' for i, (k, t) in enumerate(sources))
     return (f'<div class="chart inspector reveal" data-inspector data-src="src11" data-auto>'
-            f'<div class="chart-head"><div><h3>Shot inspector</h3><p>Every shot the pipeline measured in two basketball sources, replayed on a schematic court. '
+            f'<div class="chart-head"><div><h3>Shot inspector</h3><p>Every shot the pipeline measured in two official NBA Jalen Brunson highlight videos (498 shots), replayed on a schematic court. '
             f'The bars are the worker\'s real numbers; the white box is the 9:16 crop it chose.</p></div>'
             f'<div class="seg" role="group" aria-label="Source">{srcbtns}</div></div>'
             f'{frame}<div class="insp-meters">{meters}</div>'
@@ -367,6 +367,44 @@ def shot_json(only: str | None = None) -> str:
     keep = ("floor", "face", "person", "knicks", "motion", "tx", "wide")
     data = {k.replace("shotfeat_", ""): [[r[f] if f != "wide" else int(r[f]) for f in keep] for r in v] for k, v in SHOTS.items() if not only or k.endswith(only)}
     return f'<script type="application/json" id="shot-data">{json.dumps(data, separators=(",", ":"))}</script>'
+
+
+CV_EXAMPLES = [  # cut index in the rendered draft -> what the frames show (detections redrawn with the pipeline's own detectors)
+    (3, "Face first", "Haar finds four faces; the largest (the player, not the bench) sets the crop centre at 0.49."),
+    (11, "Off-centre subject", "The celebration is on the right of the broadcast frame, so the crop moves to 0.72 instead of cutting the centre."),
+    (13, "No face: fall back", "No face on this frame, so the crop follows the person / motion measurement and slides to 0.84, the right edge."),
+    (0, "Small face, big moment", "A small face at the free-throw line sets the crop at 0.46, keeping the shooter and the ball in frame."),
+]
+FOOTAGE_NOTE = ("Game footage © NBA and its broadcast partners. Short stills and a 6-second muted excerpt are shown only to illustrate "
+                "the pipeline's analysis; the clip is an unpublished draft.")
+
+
+def cv_compare() -> str:
+    btns = "".join(f'<button type="button" data-cv="{i}" aria-pressed="{"true" if i == 0 else "false"}">{t}</button>'
+                   for i, (_, t, _) in enumerate(CV_EXAMPLES))
+    rows = "".join(
+        f'<div class="cv-row"{"" if i == 0 else " hidden"} data-cv-row="{i}">'
+        f'<figure><div class="frame">{img(f"cs-raw-{k}.webp", "Raw broadcast frame", 960, 540)}</div><figcaption>1 · Raw 16:9 source</figcaption></figure>'
+        f'<figure><div class="frame">{img(f"cs-cv-{k}.webp", "The same frame with floor mask, face and person detections and the chosen 9:16 crop", 960, 540)}</div><figcaption>2 · What the vision step sees</figcaption></figure>'
+        f'<figure><div class="frame">{img(f"cs-out-{k}.webp", "The rendered 9:16 output frame", 432, 768)}</div><figcaption>3 · Rendered 9:16</figcaption></figure>'
+        f'<p class="cv-why">{why}</p></div>'
+        for i, (k, _, why) in enumerate(CV_EXAMPLES))
+    return (f'<div class="chart cvx reveal" data-cvx><div class="chart-head"><div><h3>Raw → computer vision → output</h3>'
+            f'<p>Real frames from two official NBA Jalen Brunson highlight videos. Orange tint = pixels classed as hardwood floor; green = Haar face detections; '
+            f'blue = HOG person detections; white box = the 9:16 crop recorded for this cut (the median of two sampled frames).</p></div>'
+            f'<div class="seg" role="group" aria-label="Example">{btns}</div></div>{rows}'
+            f'<p class="source">{FOOTAGE_NOTE}</p></div>')
+
+
+def loop_video(cls: str = "") -> str:
+    return (f'<video class="phone-vid {cls}" muted loop playsinline preload="none" data-loop poster="/portfolio/assets/img/cs-loop-poster.webp" '
+            f'width="360" height="640" aria-label="Muted 6-second excerpt of a rendered 9:16 highlight clip">'
+            f'<source src="/portfolio/assets/media/cs-loop.mp4" type="video/mp4"></video>')
+
+
+def cs_stage(eager: bool = False) -> str:
+    return (f'<div class="rig cs-stage"><div class="shot-frame cs-back">{img("cs-cv-11.webp", "Broadcast frame with the vision overlays and chosen crop", 960, 540, eager=eager)}</div>'
+            f'<div class="cs-phone">{loop_video()}</div></div>')
 
 
 # ================================================================== WEB STUDIO funnel
@@ -593,16 +631,16 @@ CONTENT = {
     "desc": "Ano Content Studio: local video pipeline using faster-whisper, a local Qwen model via Ollama, OpenCV shot analysis and FFmpeg rendering with automated QC.",
     "tags": ["Python", "OpenCV", "faster-whisper", "Ollama", "Qwen", "FFmpeg", "yt-dlp", "NumPy"],
     "facts": [("Role", "Sole engineer"), ("Type", "Independent project"), ("Runs on", "CPU-only laptop, fully local"), ("Repository", "Private")],
-    "visual": inspector("src11", compact=True),
+    "visual": cs_stage(eager=True),
     "extra": shot_json(),
-    "titles": {"screens": "Shot analysis, interactive"},
+    "titles": {"screens": "Real footage, analysed"},
     "overview": "<p>Content Studio turns long-form video into short vertical clips. It downloads a source, transcribes it with faster-whisper, asks a local Qwen model (through Ollama) to rank moments, analyses each shot with OpenCV to decide where to crop, finds the music's beats for cut timing, and renders captioned 9:16 clips with FFmpeg.</p><p>Everything runs on a CPU-only laptop with free, local models: no paid API is needed to run it.</p>",
     "problem": "<p>Finding the best 30 seconds in an hour of footage and reframing a 16:9 broadcast into 9:16 without losing the action is slow manual editing. I wanted to see how far a fully local pipeline could automate it, and how to make it fail safely when the vision or language model is unsure.</p>",
     "objectives": ul(["Transcribe long sources locally with word-level timestamps.",
                       "Rank candidate moments with a local LLM, with a deterministic fallback when it's unavailable.",
                       "Reframe 16:9 footage to 9:16 by detecting faces, people and motion, not by cropping the centre.",
                       "Block bad renders automatically before they reach a human."]),
-    "solution": "<p>A Python CLI orchestrates worker processes. The transcription worker runs faster-whisper; the moment finder sends transcript windows to Qwen through Ollama's local API and falls back to a speech-density heuristic if the model is down. The shot worker makes a small 640×360 proxy, samples three frames per shot and measures how much of the frame is hardwood floor (wide broadcast shots), the largest face (Haar cascades), the tallest person (OpenCV's HOG people detector), team colours and motion, then chooses the crop centre.</p><p>A shot counts as <strong>wide</strong> when more than 28% of the frame is floor and nobody is close to the camera. Wide shots are skipped on the first pass; if one is needed, the full 16:9 frame is placed over a blurred 9:16 background instead of being cropped. A beat worker computes an onset envelope from spectral flux and estimates tempo by autocorrelation, so cuts land on the beat. FFmpeg renders the clip with word-by-word captions.</p>",
+    "solution": "<p>A Python CLI orchestrates worker processes. The transcription worker runs faster-whisper; the moment finder sends transcript windows to Qwen through Ollama's local API and falls back to a speech-density heuristic if the model is down. The shot worker makes a small 640×360 proxy, samples two frames per shot and measures how much of the frame is hardwood floor (wide broadcast shots), the largest face (Haar cascades), the tallest person (OpenCV's HOG people detector), team colours and motion, then chooses the crop centre.</p><p>A shot counts as <strong>wide</strong> when more than 28% of the frame is floor and nobody is close to the camera. Wide shots are skipped on the first pass; if one is needed, the full 16:9 frame is placed over a blurred 9:16 background instead of being cropped. A beat worker computes an onset envelope from spectral flux and estimates tempo by autocorrelation, so cuts land on the beat. FFmpeg renders the clip with word-by-word captions.</p>",
     "stack": stack([("Language", "Python 3.12"), ("Speech", "faster-whisper (local)"), ("Language model", "Qwen via Ollama (local)"),
                     ("Vision", "OpenCV Haar cascades, HOG people detector, frame differencing"), ("Audio", "NumPy spectral-flux onsets, autocorrelation tempo"),
                     ("Media", "FFmpeg, yt-dlp, ffprobe")]),
@@ -610,13 +648,13 @@ CONTENT = {
         ("01", "Source", "Downloads only the requested section of a source video, tagged with a permission level (own, campaign, allowed or unknown).", ["yt-dlp", "Permissions"]),
         ("02", "Transcribe", "faster-whisper produces word-level timestamps on CPU (about 7–8 minutes per 8 minutes of audio).", ["faster-whisper"]),
         ("03", "Find moments", "A local Qwen model ranks transcript windows; if Ollama is unavailable, a speech-density heuristic takes over.", ["Ollama", "Qwen", "Fallback"]),
-        ("04", "Shot analysis", "Samples three frames per shot: floor share, biggest face, tallest person, team colour, motion. Picks a 9:16 crop centre: face first, then person, then motion centroid, using the median across samples.", ["OpenCV", "Haar", "HOG"]),
+        ("04", "Shot analysis", "Samples two frames per shot: floor share, biggest face, tallest person, team colour, motion. Picks a 9:16 crop centre: face first, then person, then motion centroid, using the median of the two samples.", ["OpenCV", "Haar", "HOG"]),
         ("05", "Render", "Beat-aligned cuts, word-by-word captions and a hook title, rendered with FFmpeg.", ["FFmpeg", "Beat tracking"]),
         ("06", "Quality check", "ffprobe and FFmpeg filters block wrong size or codec, missing or silent audio, black frames and wrong length. Unknown-permission sources stay drafts.", ["ffprobe", "blackdetect", "volumedetect"], True),
     ]]),
-    "screens": inspector("src11", uid="cs")
-               + '<div class="callout"><b>Why no video?</b> Every clip this pipeline has rendered so far was cut from other people\'s broadcast and creator footage, which isn\'t mine to republish. Instead, the inspector replays the shot worker\'s real output: '
-               + f'{len(SHOTS["shotfeat_src11"]) + len(SHOTS["shotfeat_src7"])} measured shots from two sources, drawn on a schematic court. Raw-versus-processed video demos will be added once I have footage I own or am licensed to show; I can also demo it live.</div>',
+    "screens": cv_compare()
+               + '<figure class="reveal cs-loop-fig"><div class="cs-loop-wrap">' + loop_video() + '</div><figcaption>The rendered clip: beat-timed cuts, shot-aware 9:16 crops and captions (muted 6-second excerpt). It passed the automatic QC report: 1080×1920, H.264/AAC, 20.0 s, no black frames.</figcaption></figure>'
+               + inspector("src11", uid="cs"),
     "challenges": ul(["<strong>Uncertain detections.</strong> Single-frame face detections are noisy, so the crop uses the median across samples, which ignores one-frame false positives, and falls back from face to person to motion.",
                       "<strong>Model availability.</strong> The local LLM can be slow or offline, so every model call has a deterministic fallback.",
                       "<strong>Platform limits.</strong> Windows Application Control blocked a fresh speech-library install, so transcription runs in an isolated worker process using an allowed environment.",
@@ -765,7 +803,7 @@ def tile_visual(slug: str) -> str:
                 + '<div class="stat st2"><b data-count="313">313</b>AI design reviews</div>'
                 + "</div></div>")
     if slug == "content-studio":
-        return f'<div class="visual">{inspector("src11", compact=True)}</div>'
+        return f'<div class="visual v-cs" data-tilt>{cs_stage()}</div>'
     return ('<div class="visual v-desk" data-tilt><div class="rig">'
             + f'<div class="w1">{img("desk-main.webp", "Ano Desktop main window, local only", 680, 800)}</div>'
             + f'<div class="w2">{img("desk-fix.webp", "Ano Desktop asking before it runs a fix", 680, 800)}</div>'
