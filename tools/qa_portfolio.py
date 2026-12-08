@@ -1,10 +1,10 @@
-"""Playwright QA for /portfolio: every page at desktop, tablet and phone sizes in light and dark themes.
+"""Playwright QA for /portfolio: every page at desktop, tablet and phone sizes in the dark theme (the site is dark only).
 
     python -m http.server 8795      (in portfolio-site/)
     python tools/qa_portfolio.py [base_url] [shots_dir]
 
 Checks: HTTP status, console errors, horizontal overflow, broken images, internal links and anchors,
-the résumé download, theme toggle and diagram interaction. Exit code 1 if anything fails.
+the résumé download and diagram interaction. Exit code 1 if anything fails.
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def main() -> int:
     checked_links: dict[str, int] = {}
     with sync_playwright() as p:
         b = p.chromium.launch()
-        for theme in ("light", "dark"):
+        for theme in ("dark",):
             for size, (w, h) in SIZES.items():
                 ctx = b.new_context(viewport={"width": w, "height": h}, color_scheme="dark", accept_downloads=True)
                 ctx.add_init_script(f"localStorage.setItem('ah-theme', '{theme}')")
@@ -64,7 +64,7 @@ def main() -> int:
                     if errors:
                         problems.append(f"{tag}: console {errors[:3]}")
                     # internal links and anchors (once per page)
-                    if size == "desktop" and theme == "light":
+                    if size == "desktop":
                         hrefs = pg.evaluate("[...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href'))")
                         for href in hrefs:
                             if href.startswith(("mailto:", "http")) and not href.startswith(BASE):
@@ -81,16 +81,12 @@ def main() -> int:
                                     problems.append(f"{tag}: missing anchor #{u.fragment}")
                 ctx.close()
 
-        # interactions: theme toggle persists, diagram nodes update, résumé downloads
+        # interactions: dark even when the OS prefers light, diagram nodes update, résumé downloads
         ctx = b.new_context(viewport={"width": 1440, "height": 900}, color_scheme="light", accept_downloads=True)
         pg = ctx.new_page()
         pg.goto(BASE + "/")
-        pg.click("[data-theme-toggle]")
-        if pg.evaluate("document.documentElement.dataset.theme") != "dark":
-            problems.append("theme toggle did not switch to dark")
-        pg.reload()
-        if pg.evaluate("document.documentElement.dataset.theme") != "dark":
-            problems.append("theme choice not remembered")
+        if pg.evaluate("document.documentElement.dataset.theme") != "dark" or pg.locator("[data-theme-toggle]").count():
+            problems.append("site is not dark only")
         with pg.expect_download() as d:
             pg.click("a.btn[download] >> nth=1")
         dl = d.value
@@ -189,15 +185,15 @@ def main() -> int:
         if pg.locator(".skill.match").count() < 4:
             problems.append("skill filter matched too few")
         ctx.close()
-        # default is light even when the OS prefers dark, and nothing breaks with reduced motion
+        # every page is dark, and nothing breaks with reduced motion
         ctx = b.new_context(viewport={"width": 1440, "height": 900}, color_scheme="dark", reduced_motion="reduce")
         pg = ctx.new_page()
         errs: list[str] = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         for path in PAGES:
             pg.goto(BASE + path, wait_until="networkidle")
-            if pg.evaluate("document.documentElement.dataset.theme"):
-                problems.append(f"{path}: not light by default")
+            if pg.evaluate("document.documentElement.dataset.theme") != "dark":
+                problems.append(f"{path}: not dark")
             hidden = pg.evaluate("[...document.querySelectorAll('.reveal')].filter(e => getComputedStyle(e).opacity !== '1').length")
             if hidden:
                 problems.append(f"{path}: {hidden} reveal blocks hidden with reduced motion")
@@ -206,7 +202,7 @@ def main() -> int:
         ctx.close()
         b.close()
 
-    print(f"checked {len(PAGES)} pages x {len(SIZES)} sizes x 2 themes, {len(checked_links)} unique internal URLs")
+    print(f"checked {len(PAGES)} pages x {len(SIZES)} sizes x dark theme, {len(checked_links)} unique internal URLs")
     for pr in problems:
         print("FAIL", pr)
     print("OK" if not problems else f"{len(problems)} problem(s)")

@@ -103,7 +103,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
                 ("/#contact", "Contact")]
     nav_html = "".join(f'<li><a href="{h}"{" aria-current=\"page\"" if t == nav else ""}>{t}</a></li>' for h, t in navlinks)
     return f"""<!doctype html>
-<html lang="en" class="no-js">
+<html lang="en" class="no-js" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -121,9 +121,8 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f6f6f3">
-<meta name="color-scheme" content="light dark">
-<script src="/assets/theme.js"></script>
+<meta name="theme-color" content="#0a0b0e">
+<meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -137,7 +136,6 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
     <a class="brand" href="/"><span class="dot" aria-hidden="true">AH</span>{NAME}</a>
     <nav aria-label="Portfolio"><ul class="nav">{nav_html}</ul></nav>
     <a class="btn" href="{RESUME}" download>{ic("download")}<span>Résumé</span></a>
-    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme"><span class="theme-moon">{ic("moon")}</span><span class="theme-sun">{ic("sun")}</span></button>
   </div>
 </header>
 <main id="main">

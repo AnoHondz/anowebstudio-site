@@ -1,6 +1,6 @@
 /* Width-matched fallback (0.6em advance, like JetBrains Mono) so the web-font swap doesn't reflow tag rows. */
 @font-face { font-family: "Mono Fallback"; src: local("Courier New"), local("Menlo"), local("DejaVu Sans Mono"), local("Roboto Mono"), local("Droid Sans Mono"); }
-/* Anotida Hondonga, engineering portfolio. Light-first; dark only when chosen (data-theme="dark"). */
+/* Anotida Hondonga, engineering portfolio. Dark only: the generator sets data-theme="dark" on <html>. */
 
 :root {
   --bg: #f6f6f3; --bg-2: #eeeeea; --card: #ffffff; --card-2: #fbfbf9;

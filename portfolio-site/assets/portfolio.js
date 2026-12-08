@@ -8,18 +8,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  /* ---------------------------------------------------------- theme (light default, dark only when chosen) */
-  var toggle = $("[data-theme-toggle]");
-  function setTheme(dark) {
-    if (dark) doc.dataset.theme = "dark"; else delete doc.dataset.theme;
-    try { localStorage.setItem("ah-theme", dark ? "dark" : "light"); } catch (e) {}
-    var m = $('meta[name="theme-color"]'); if (m) m.content = dark ? "#0a0b0e" : "#f6f6f3";
-    if (toggle) toggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-  }
-  if (toggle) {
-    toggle.setAttribute("aria-label", doc.dataset.theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
-    toggle.addEventListener("click", function () { setTheme(doc.dataset.theme !== "dark"); });
-  }
+  /* the site is dark only: data-theme="dark" is set on <html> by the generator */
 
   /* ---------------------------------------------------------- header */
   var top = $(".top");
