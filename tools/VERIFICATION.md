@@ -33,6 +33,15 @@ The database itself, customer records and app URLs are not published.
 | Simulated ROI | −3.9% (95% CI −9.2% to +1.4%): **no demonstrated edge** |
 | Tests | 1,119 pytest functions, 10 Playwright e2e specs |
 
+### PropMadness (NBA player props inside ScorPred, private monorepo)
+
+- Screenshots: live local app, 8 December 2026 board (Spurs @ Grizzlies), Victor Wembanyama points.
+  Cropped to exclude the player photo and the app's header.
+- "ScorPred's % mostly copies the sportsbook price (same AUC, slightly worse accuracy)": audit note in
+  `services/propmadness_projection.py`, which also documents the price-blind projection
+  (minutes x per-minute rate x opponent factor, negative-binomial dispersion fitted on earlier games).
+- No claim is made that the projection beats the market.
+
 ## Other projects (private repos; counted from source)
 
 | Project | Claim | Source |

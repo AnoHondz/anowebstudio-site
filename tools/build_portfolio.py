@@ -209,7 +209,7 @@ SCORPRED = {
                       "Calibrate probabilities and measure them with Brier score, log loss and expected calibration error.",
                       "Compare the model with closing bookmaker odds instead of only with a naive baseline.",
                       "Record predictions atomically and lock them at kickoff, so the track record can be audited."]),
-    "solution": "<p>A Flask API serves slates, analysis and history to a React 19 + TypeScript single-page app. Data clients for football-data, ESPN and nflverse feed a feature store; the soccer model is a <strong>60-feature Random Forest with sigmoid calibration</strong>, trained on one window, calibrated on the next and tested on the last, with dates kept together and preprocessing fitted on training data only.</p><p>Dashboard recommendations come from a weighted rule engine; the calibrated model is exposed through a separate inference layer, and the app labels which one produced each number. A weekly release workflow retrains and tests the production model before publishing it.</p>",
+    "solution": "<p>A Flask API serves slates, analysis and history to a React 19 + TypeScript single-page app. Data clients for football-data, ESPN and nflverse feed a feature store; the soccer model is a <strong>60-feature Random Forest with sigmoid calibration</strong>, trained on one window, calibrated on the next and tested on the last, with dates kept together and preprocessing fitted on training data only.</p><p>Dashboard recommendations come from a weighted rule engine; the calibrated model is exposed through a separate inference layer, and the app labels which one produced each number. A weekly release workflow retrains and tests the production model before publishing it.</p><p><strong>PropMadness</strong> is ScorPred's NBA player-props workspace. For every player line on the night's board it shows the last 20 games against the line, hit rates over 5/10/15/30 games and the season, what tonight's opponent allows to that position (per 36 minutes, ranked of 30), minutes trends, home/away and rest splits, and every alternative line with its price and ScorPred's probability. It is built from a cached index of ESPN box scores, so the analysis loads without extra API calls.</p>",
     "stack": stack([("Backend", "Python, Flask, SQLAlchemy, REST JSON APIs"), ("Machine learning", "scikit-learn Random Forest, sigmoid calibration, pandas"),
                     ("Frontend", "React 19, TypeScript, Vite, Tailwind CSS"), ("Data", "football-data.co.uk, ESPN, nflverse"),
                     ("Security", "Authenticated mutations, CSRF protection, rate limits"), ("Quality", "pytest (1,100+ tests), Playwright end-to-end specs")]),
@@ -221,12 +221,14 @@ SCORPRED = {
         ("05", "Serve", "Flask API returns slates with BET / CONSIDER / SKIP, evidence and score ranges. Picks are written atomically and frozen at kickoff.", ["Flask", "REST", "CSRF"]),
         ("06", "Dashboard", "React app with league and date filters, shareable analysis URLs and a track-record view that only counts picks recorded before kickoff.", ["React", "TypeScript", "Tailwind"]),
     ]]),
-    "screens": fig("scorpred-soccer.webp", "ScorPred soccer predictions page with fixtures and BET, CONSIDER and SKIP counts", 1440, 900, "Soccer slate: decisions are counted per day, and fixtures without enough data stay listed as SKIP.")
-               + '<div class="gallery two">' + fig("scorpred-insights.webp", "ScorPred insights and model performance page", 1440, 900, "Insights: each sport is compared only with its own measures.")
-               + fig("scorpred-nba.webp", "ScorPred NBA game plan page", 1440, 900, "NBA game plan with team form and matchup notes.") + "</div>",
+    "screens": fig("pm-chart.webp", "PropMadness player view: Victor Wembanyama's last 20 games against a 30.5-point line, with Memphis's defence ranks against forwards", 1390, 715, "PropMadness player view on the 8 December 2026 board: last 20 games against the line (green cleared, red missed) and how the opponent defends the position.")
+               + fig("pm-lines.webp", "PropMadness line breakdown with odds, ScorPred probability, last-10 chart, hit rates, matchup and the case for and against", 1390, 1230, "Line breakdown: the book's price next to ScorPred's probability, recent form, hit rates, matchup, and a written case for and against the bet.")
+               + '<div class="gallery wide-narrow">' + fig("pm-gamelog.webp", "PropMadness game log, season splits and head-to-head history", 1390, 980, "Game log, season splits and every recent meeting with tonight's opponent.")
+               + fig("pm-phone.webp", "PropMadness player view on a phone", 520, 1037, "The same analysis on a phone.") + "</div>",
     "challenges": ul(["<strong>Leakage.</strong> Early experiments mixed future matches into rolling features. Fixing the windows and grouping by date lowered accuracy but made the numbers real.",
                       "<strong>Draws.</strong> The calibrated model never picked a draw as its top class in the test window. That is reported as a limitation rather than hidden by threshold tricks.",
                       "<strong>Unreliable providers.</strong> Public sports APIs change and rate-limit. Each client now raises explicit errors with timeouts and retries, and the UI shows missing data as missing.",
+                      "<strong>A probability that just echoed the market.</strong> An audit of the player-prop numbers found ScorPred's percentage mostly tracked the sportsbook's own price (same AUC, slightly lower accuracy), so it couldn't spot a mispriced line. I added an independent projection that never sees a price: projected minutes × per-minute rate × opponent factor, with a negative-binomial spread fitted per stat on earlier games and computed only from games before each date, so it can be backtested honestly.",
                       "<strong>Audit trail.</strong> Locked, atomic writes were needed so a recorded prediction can't be edited after kickoff."]),
     "testing": "<p>The backend suite has <strong>1,100+ pytest tests</strong> that isolate their database and history, block live network requests and disable background jobs. The frontend has <strong>10 Playwright end-to-end specs</strong> covering navigation, prediction layout, the prediction lifecycle and readiness states, run against a Vite dev server.</p>",
     "results": "<p>Evaluation generated on 2026-10-16 from a historical dataset ending 2026-04-19:</p>"
@@ -240,7 +242,8 @@ SCORPRED = {
     "limits": ul(["Results are historical holdout numbers, not live returns or current-season validation.",
                   "Dashboard recommendations use the weighted rule engine; the model's offline accuracy doesn't automatically apply to them.",
                   "NFL coverage is experimental scenario modelling with no validated probabilities.",
-                  "Draw prediction remains weak."]),
+                  "Draw prediction remains weak.",
+                  "PropMadness's price-blind projection is new; it is not yet shown to beat the closing line, and the app presents it as analysis, not a recommendation to bet."]),
     "lessons": ul(["Comparing against the market, not just a baseline, is the honest test for a sports model.",
                    "Calibration metrics (Brier, ECE) tell you more about a probability model than accuracy does.",
                    "Designing the UI to show missing data as missing is a product decision as much as an engineering one."]),
@@ -445,14 +448,14 @@ PROJECTS = [SCORPRED, AWS, CONTENT, DESKTOP, LIFTS]
 def home() -> str:
     cards = []
     shots = {
-        "scorpred": img("scorpred-soccer.webp", "ScorPred soccer predictions dashboard", 1440, 900),
+        "scorpred": img("pm-card.webp", "PropMadness player analysis: points in the last 20 games against tonight's line", 1079, 592),
         "ano-web-studio": img("aws-demos.webp", "Grid of generated demo website designs", 1400, 938),
         "content-studio": '<div class="diagram-thumb">' + mini_flow(["Transcribe", "Rank moments", "Shot analysis", "Render", "QC"]) + "</div>",
         "ano-desktop": '<div class="diagram-thumb">' + mini_flow(["QML UI", "Router", "Memory", "Tools", "Budget"]) + "</div>",
         "ano-lifts": img("lifts-dashboard.webp", "Ano Lifts today screen on a phone", 420, 909),
     }
     summaries = {
-        "scorpred": "Soccer, NBA and NFL analytics with a calibrated Random Forest, chronological validation and a match-by-match comparison with bookmaker odds.",
+        "scorpred": "Soccer, NBA and NFL analytics: a calibrated Random Forest tested against bookmaker odds, plus PropMadness, a player-prop workspace built on 20-game form, matchup and minutes data.",
         "ano-web-studio": "Multi-agent automation that discovers businesses, audits their websites, generates a unique demo site for each and gates outreach behind an AI reviewer.",
         "content-studio": "Local video pipeline: Whisper transcription, a local LLM to rank moments, OpenCV shot analysis for 9:16 reframing, FFmpeg rendering and automated QC.",
         "ano-desktop": "PySide6/QML desktop assistant with local models by default, permission-checked tools, persistent memory and capped, opt-in paid AI.",

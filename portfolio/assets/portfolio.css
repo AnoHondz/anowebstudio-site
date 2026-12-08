@@ -229,7 +229,8 @@ figcaption { font-size: 13.5px; color: var(--ink-3); margin-top: 10px; }
 .gallery figure { margin: 0; }
 .gallery.two { grid-template-columns: 1fr 1fr; }
 .gallery.three { grid-template-columns: repeat(3, 1fr); }
-@media (max-width: 760px) { .gallery { grid-template-columns: 1fr 1fr; } .gallery.two, .gallery.three { grid-template-columns: 1fr; } }
+.gallery.wide-narrow { grid-template-columns: 1.9fr 1fr; align-items: start; }
+@media (max-width: 760px) { .gallery { grid-template-columns: 1fr 1fr; } .gallery.two, .gallery.three, .gallery.wide-narrow { grid-template-columns: 1fr; } }
 
 table.data { width: 100%; max-width: 720px; border-collapse: collapse; margin-top: 18px; font-size: 15px; }
 table.data th, table.data td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
