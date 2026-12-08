@@ -64,12 +64,21 @@
       var base = box.matches("[data-stage]") ? [8, -16] : box.classList.contains("cs-visual") ? [6, -12]
         : box.classList.contains("desk-stage") ? [8, -8] : [0, 0];
       var host = box.closest(".tile") || box;
+      var cur = [0, 0], tgt = [0, 0], raf = 0, active = false;
+      function frame() {
+        cur[0] += (tgt[0] - cur[0]) * 0.1; cur[1] += (tgt[1] - cur[1]) * 0.1;
+        rig.style.transform = "rotateX(" + (base[0] - cur[1] * 8).toFixed(2) + "deg) rotateY(" + (base[1] + cur[0] * 10).toFixed(2) + "deg)";
+        box.style.setProperty("--mx", cur[0].toFixed(3)); box.style.setProperty("--my", cur[1].toFixed(3));
+        if (active || Math.abs(tgt[0] - cur[0]) > 0.002 || Math.abs(tgt[1] - cur[1]) > 0.002) raf = requestAnimationFrame(frame);
+        else { raf = 0; if (!active) { rig.style.transform = ""; box.classList.remove("tilting"); } }
+      }
       host.addEventListener("pointermove", function (e) {
         var r = box.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        rig.style.transform = "rotateX(" + (base[0] - y * 8).toFixed(2) + "deg) rotateY(" + (base[1] + x * 10).toFixed(2) + "deg)";
+        tgt = [Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5)), Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5))];
+        active = true; box.classList.add("tilting");
+        if (!raf) raf = requestAnimationFrame(frame);
       });
-      host.addEventListener("pointerleave", function () { rig.style.transform = ""; });
+      host.addEventListener("pointerleave", function () { active = false; tgt = [0, 0]; if (!raf) raf = requestAnimationFrame(frame); });
     });
   }
 
@@ -183,7 +192,7 @@
         var basis = face > 0 ? "the largest face" : person > 0 ? "the tallest person (" + pc(person) + " of frame height)" : "the motion centroid (no face or person found)";
         why.innerHTML = wide
           ? "<b>Wide shot.</b> " + pc(floor) + " of the frame is floor and nobody is close to the camera, so it is skipped on the first pass. If it is needed, the full 16:9 frame is placed over a blurred 9:16 background instead of being cropped."
-          : "<b>Crop centred at " + pc(tx) + " across</b>, on " + basis + ". Rule: face first, then person, then motion, using the median of two sampled frames.";
+          : "<b>Crop centered at " + pc(tx) + " across</b>, on " + basis + ". Rule: face first, then person, then motion, using the median of two sampled frames.";
       }
     }
     function tick() { show(idx + 1); }

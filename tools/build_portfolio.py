@@ -344,7 +344,7 @@ def inspector(src: str, compact: bool = False, uid: str = "a") -> str:
     """Real per-shot measurements from Content Studio's shot worker, replayed on a schematic court (no footage)."""
     meters = "".join(f'<div class="meter" data-m="{k}"><span>{t}</span><b>–</b><i></i></div>'
                      for k, t in [("floor", "Floor share"), ("face", "Largest face"), ("person", "Tallest person"),
-                                  ("motion", "Motion"), ("knicks", "Team colour")])
+                                  ("motion", "Motion"), ("knicks", "Team color")])
     frame = (f'<div class="insp-frame" aria-hidden="true"><div class="crowd"></div><div class="court"></div>'
              f'<div class="subject"></div><div class="crop"></div><span class="tag">shot 1</span></div>')
     if compact:
@@ -370,8 +370,8 @@ def shot_json(only: str | None = None) -> str:
 
 
 CV_EXAMPLES = [  # cut index in the rendered draft -> what the frames show (detections redrawn with the pipeline's own detectors)
-    (3, "Face first", "Haar finds four faces; the largest (the player, not the bench) sets the crop centre at 0.49."),
-    (11, "Off-centre subject", "The celebration is on the right of the broadcast frame, so the crop moves to 0.72 instead of cutting the centre."),
+    (3, "Face first", "Haar finds four faces; the largest (the player, not the bench) sets the crop center at 0.49."),
+    (11, "Off-center subject", "The celebration is on the right of the broadcast frame, so the crop moves to 0.72 instead of cutting the center."),
     (13, "No face: fall back", "No face on this frame, so the crop follows the person / motion measurement and slides to 0.84, the right edge."),
     (0, "Small face, big moment", "A small face at the free-throw line sets the crop at 0.46, keeping the shooter and the ball in frame."),
 ]
@@ -402,6 +402,12 @@ def loop_video(cls: str = "") -> str:
             f'<source src="/portfolio/assets/media/cs-loop.mp4" type="video/mp4"></video>')
 
 
+def desk_video() -> str:
+    return ('<video class="desk-vid" muted loop playsinline preload="none" data-loop poster="/portfolio/assets/img/desk-flow-poster.webp" '
+            'width="360" height="540" aria-label="Muted 7-second screen recording: Ano is asked to fix a stopped service, shows the command and asks permission, then reports the result after Run fix">'
+            '<source src="/portfolio/assets/media/desk-flow.mp4" type="video/mp4"></video>')
+
+
 def cs_stage(eager: bool = False) -> str:
     return (f'<div class="rig cs-stage"><div class="shot-frame cs-back">{img("cs-cv-11.webp", "Broadcast frame with the vision overlays and chosen crop", 960, 540, eager=eager)}</div>'
             f'<div class="cs-phone">{loop_video()}</div></div>')
@@ -409,8 +415,8 @@ def cs_stage(eager: bool = False) -> str:
 
 # ================================================================== WEB STUDIO funnel
 FUNNEL = [("Discovered", "open data + licence records", 11207, False), ("Audited", "19 rules, 19,976 findings", 11137, False),
-          ("Qualified", "scored opportunity", 5157, False), ("Demo sites", "unique businesses, 440 versions", 216, False),
-          ("AI reviews", "incl. re-reviews after rebuilds", 313, True), ("Approved first time", "the rest went back with notes", 21, True)]
+          ("Qualified", "scored opportunity", 5157, False), ("Demo sites", "unique businesses, 441 versions", 216, False),
+          ("AI reviews", "182 demos, incl. re-reviews after rebuilds", 314, True), ("Approved", "the rest went back with notes", 21, True)]
 
 
 def funnel() -> str:
@@ -421,7 +427,7 @@ def funnel() -> str:
         f'<span class="val" data-count="{v}">{v:,}</span></div>'
         for i, (n, s, v, g) in enumerate(FUNNEL))
     return (f'<div class="funnel reveal" data-funnel role="group" aria-label="Pipeline throughput">'
-            f'<div class="arch-label"><span>Pipeline throughput, production database</span><span>log scale · counted 2026-12-07</span></div>{rows}</div>')
+            f'<div class="arch-label"><span>Pipeline throughput, production database</span><span>log scale · counted 2026-12-08</span></div>{rows}</div>')
 
 
 def compare() -> str:
@@ -545,7 +551,7 @@ SCORPRED = {
                       "<strong>Unreliable providers.</strong> Public sports APIs change and rate-limit. Each client now raises explicit errors with timeouts and retries, and the UI shows missing data as missing.",
                       "<strong>A probability that just echoed the market.</strong> An audit of the player-prop numbers found ScorPred's percentage mostly tracked the sportsbook's own price (same AUC, slightly lower accuracy), so it couldn't spot a mispriced line. I added an independent projection that never sees a price: projected minutes × per-minute rate × opponent factor, with a negative-binomial spread fitted per stat on earlier games and computed only from games before each date, so it can be backtested honestly.",
                       "<strong>Audit trail.</strong> Locked, atomic writes were needed so a recorded prediction can't be edited after kickoff."]),
-    "testing": "<p>The backend suite has <strong>1,100+ pytest tests</strong> that isolate their database and history, block live network requests and disable background jobs. The frontend has <strong>10 Playwright end-to-end specs</strong> covering navigation, prediction layout, the prediction lifecycle and readiness states, run against a Vite dev server.</p>",
+    "testing": "<p>The backend suite has <strong>1,100+ pytest tests</strong> that isolate their database and history, block live network requests and disable background jobs. The frontend has <strong>11 Playwright end-to-end specs</strong> covering navigation, prediction layout, the prediction lifecycle and readiness states, run against a Vite dev server.</p>",
     "results": f"<p>Evaluation generated on 2026-10-16 from a historical dataset ending {EVAL['windows']['test']['end']}. The charts are drawn from the model report's own numbers.</p>"
                + results([(pct(EVAL["calibrated"]["accuracy"]), f"test accuracy on 1,518 matches, vs {pct(EVAL['baseline'])} always picking the most common result"),
                           (f"{EVAL['calibrated']['ece']:.4f}", "expected calibration error after sigmoid calibration (raw forest 0.0322)"),
@@ -601,23 +607,23 @@ AWS = {
                + fig("aws-leads.webp", "Ano Web Studio dashboard: lead list with audit scores and status", 1600, 1000, "Lead view: audit score, findings and where each business is in the pipeline (demo data).")
                + compare()
                + '<figure class="reveal"><div class="wall"><div class="plane">' + img("aws-demos.webp", "Grid of eight different generated demo website designs", 1400, 938)
-               + '</div></div><figcaption>Generated demos: each business gets its own layout, type and colour direction instead of a template.</figcaption></figure>',
+               + '</div></div><figcaption>Generated demos: each business gets its own layout, type and color direction instead of a template.</figcaption></figure>',
     "challenges": ul(["<strong>Never fabricate.</strong> Early drafts quoted audit findings that weren't true on the live site. The reviewer now verifies each finding against a screenshot, and the sales agent only quotes confirmed ones.",
                       "<strong>Unique designs at low cost.</strong> Template output looked generic. A brand-reading step and an art-director model now plan each site, while deterministic code does the rendering.",
                       "<strong>Safe automation.</strong> Removing the human review step meant building guardrails first: a permission gate on every side effect, budget checks before paid calls, daily send limits and a send-time check that blocks any business whose demo failed review.",
                       "<strong>Running on a laptop.</strong> Long builds and audits had to share a laptop. A memory-aware job queue, a watchdog and restart ordering keep the server responsive."]),
     "testing": "<p><strong>500+ pytest tests</strong> run against local fixture websites with no network access: permission gates, approval binding, budget limits, email wording, the host guard, the reviewer's approve and fix paths, and site rendering for every engine. Every generated demo also passes automated Playwright QA at two screen sizes before the reviewer sees it.</p>",
     "results": results([("11,207", "businesses discovered across 71 cities and 13 categories"), ("11,137", "websites audited, 19,976 evidence-backed findings"),
-                        ("5,157", "leads qualified by the scoring model"), ("216", "unique demo websites generated (440 versions)"),
-                        ("313", "AI reviews; 292 sent back with fixes"), ("191", "demos rebuilt automatically after review")])
-               + '<p class="source">Counted from the production database on 2026-12-07.</p>'
-               + '<div class="callout ok"><b>The reviewer is strict on purpose.</b> It approved 21 of 313 demos on first review and returned the rest with specific notes. That catches problems before an email is sent, at about one cent per review.</div>',
+                        ("5,157", "leads qualified by the scoring model"), ("216", "unique demo websites generated (441 versions)"),
+                        ("314", "AI reviews; 293 sent back with fixes"), ("191", "demos rebuilt automatically after review")])
+               + '<p class="source">Counted from the production database on 2026-12-08.</p>'
+               + '<div class="callout ok"><b>The reviewer is strict on purpose.</b> Of 314 reviews across 182 demos, 21 were approvals, and only 11 demos passed on their first review. Everything else went back with specific notes. That catches problems before an email is sent, at about one cent per review.</div>',
     "limits": ul(["Discovery so far covers one metro area (the Richmond, Virginia region); the system itself isn't tied to a location.",
                   "Website audits check technical and usability signals, not business outcomes.",
                   "The reviewer is itself a model and can be wrong; uncertain findings are marked \"can't tell\" and never quoted.",
                   "Conversion results from outreach are still early and are not reported here."]),
     "lessons": ul(["Guardrails have to exist before you remove a human from the loop, not after.",
-                   "Let models make judgement calls and let deterministic code do the rendering, checking and sending.",
+                   "Let models make judgment calls and let deterministic code do the rendering, checking and sending.",
                    "Recording evidence for every automated claim makes the whole system easier to trust and debug."]),
     "next": ul(["Expand discovery to more regions with the same pipeline.",
                 "Measure which design directions get replies, and feed that back into the art director.",
@@ -627,7 +633,7 @@ AWS = {
 
 CONTENT = {
     "slug": "content-studio", "name": "Ano Content Studio", "eyebrow": "Case study 03 · Video intelligence",
-    "lede": "A local video pipeline that transcribes long videos, uses a local language model to find the best moments, analyses each shot with computer vision and renders captioned vertical clips, with automated quality checks.",
+    "lede": "A local video pipeline that transcribes long videos, uses a local language model to find the best moments, analyzes each shot with computer vision and renders captioned vertical clips, with automated quality checks.",
     "desc": "Ano Content Studio: local video pipeline using faster-whisper, a local Qwen model via Ollama, OpenCV shot analysis and FFmpeg rendering with automated QC.",
     "tags": ["Python", "OpenCV", "faster-whisper", "Ollama", "Qwen", "FFmpeg", "yt-dlp", "NumPy"],
     "facts": [("Role", "Sole engineer"), ("Type", "Independent project"), ("Runs on", "CPU-only laptop, fully local"), ("Repository", "Private")],
@@ -638,9 +644,9 @@ CONTENT = {
     "problem": "<p>Finding the best 30 seconds in an hour of footage and reframing a 16:9 broadcast into 9:16 without losing the action is slow manual editing. I wanted to see how far a fully local pipeline could automate it, and how to make it fail safely when the vision or language model is unsure.</p>",
     "objectives": ul(["Transcribe long sources locally with word-level timestamps.",
                       "Rank candidate moments with a local LLM, with a deterministic fallback when it's unavailable.",
-                      "Reframe 16:9 footage to 9:16 by detecting faces, people and motion, not by cropping the centre.",
+                      "Reframe 16:9 footage to 9:16 by detecting faces, people and motion, not by cropping the center.",
                       "Block bad renders automatically before they reach a human."]),
-    "solution": "<p>A Python CLI orchestrates worker processes. The transcription worker runs faster-whisper; the moment finder sends transcript windows to Qwen through Ollama's local API and falls back to a speech-density heuristic if the model is down. The shot worker makes a small 640×360 proxy, samples two frames per shot and measures how much of the frame is hardwood floor (wide broadcast shots), the largest face (Haar cascades), the tallest person (OpenCV's HOG people detector), team colours and motion, then chooses the crop centre.</p><p>A shot counts as <strong>wide</strong> when more than 28% of the frame is floor and nobody is close to the camera. Wide shots are skipped on the first pass; if one is needed, the full 16:9 frame is placed over a blurred 9:16 background instead of being cropped. A beat worker computes an onset envelope from spectral flux and estimates tempo by autocorrelation, so cuts land on the beat. FFmpeg renders the clip with word-by-word captions.</p>",
+    "solution": "<p>A Python CLI orchestrates worker processes. The transcription worker runs faster-whisper; the moment finder sends transcript windows to Qwen through Ollama's local API and falls back to a speech-density heuristic if the model is down. The shot worker makes a small 640×360 proxy, samples two frames per shot and measures how much of the frame is hardwood floor (wide broadcast shots), the largest face (Haar cascades), the tallest person (OpenCV's HOG people detector), team colors and motion, then chooses the crop center.</p><p>A shot counts as <strong>wide</strong> when more than 28% of the frame is floor and nobody is close to the camera. Wide shots are skipped on the first pass; if one is needed, the full 16:9 frame is placed over a blurred 9:16 background instead of being cropped. A beat worker computes an onset envelope from spectral flux and estimates tempo by autocorrelation, so cuts land on the beat. FFmpeg renders the clip with word-by-word captions.</p>",
     "stack": stack([("Language", "Python 3.12"), ("Speech", "faster-whisper (local)"), ("Language model", "Qwen via Ollama (local)"),
                     ("Vision", "OpenCV Haar cascades, HOG people detector, frame differencing"), ("Audio", "NumPy spectral-flux onsets, autocorrelation tempo"),
                     ("Media", "FFmpeg, yt-dlp, ffprobe")]),
@@ -648,7 +654,7 @@ CONTENT = {
         ("01", "Source", "Downloads only the requested section of a source video, tagged with a permission level (own, campaign, allowed or unknown).", ["yt-dlp", "Permissions"]),
         ("02", "Transcribe", "faster-whisper produces word-level timestamps on CPU (about 7–8 minutes per 8 minutes of audio).", ["faster-whisper"]),
         ("03", "Find moments", "A local Qwen model ranks transcript windows; if Ollama is unavailable, a speech-density heuristic takes over.", ["Ollama", "Qwen", "Fallback"]),
-        ("04", "Shot analysis", "Samples two frames per shot: floor share, biggest face, tallest person, team colour, motion. Picks a 9:16 crop centre: face first, then person, then motion centroid, using the median of the two samples.", ["OpenCV", "Haar", "HOG"]),
+        ("04", "Shot analysis", "Samples two frames per shot: floor share, biggest face, tallest person, team color, motion. Picks a 9:16 crop center: face first, then person, then motion centroid, using the median of the two samples.", ["OpenCV", "Haar", "HOG"]),
         ("05", "Render", "Beat-aligned cuts, word-by-word captions and a hook title, rendered with FFmpeg.", ["FFmpeg", "Beat tracking"]),
         ("06", "Quality check", "ffprobe and FFmpeg filters block wrong size or codec, missing or silent audio, black frames and wrong length. Unknown-permission sources stay drafts.", ["ffprobe", "blackdetect", "volumedetect"], True),
     ]]),
@@ -665,7 +671,7 @@ CONTENT = {
                    "Automatic QC report for every render; nothing is posted automatically."]),
     "limits": ul(["Haar cascades and HOG are fast but less accurate than modern deep detectors; they miss faces at sharp angles.",
                   "There is no object detector such as YOLO, no ball tracking and no player identification.",
-                  "Moment ranking reflects the LLM's judgement, not measured audience response.",
+                  "Moment ranking reflects the LLM's judgment, not measured audience response.",
                   "No automated unit tests yet."]),
     "lessons": ul(["Always design the fallback path before relying on a model.",
                    "Simple classical vision, aggregated over many frames, goes a long way for framing decisions.",
@@ -682,7 +688,7 @@ DESKTOP = {
     "desc": "Ano Desktop: PySide6/QML desktop AI assistant with local Ollama models, tool orchestration, persistent memory, permission-gated automation and 1,700+ tests.",
     "tags": ["Python", "PySide6", "QML", "Ollama", "OpenAI API", "Claude API", "SQLite", "pytest"],
     "facts": [("Role", "Sole engineer"), ("Type", "Independent project"), ("Platform", "Windows desktop"), ("Repository", "Private")],
-    "visual": '<div class="rig"><div class="pair">' + img("desk-main.webp", "Ano Desktop main window, offline and local only", 680, 800, eager=True)
+    "visual": '<div class="rig"><div class="pair">' + img("desk-chat.webp", "Ano Desktop answering a calendar question and offering to restart a stopped service", 380, 560, eager=True)
               + img("desk-fix.webp", "Ano Desktop asking permission before running a fix", 680, 800, eager=True) + "</div></div>",
     "titles": {},
     "overview": "<p>Ano Desktop is a personal AI assistant that lives on the Windows desktop. Ordinary conversation runs on small local models through Ollama; actions like opening apps, reading files, browsing or drafting documents go through a tool layer with permission checks; and paid models (OpenAI, Claude) are only used when explicitly requested, under hard spending caps.</p>",
@@ -702,17 +708,17 @@ DESKTOP = {
         ("05", "Paid models", "Only with an explicit prefix or setting. Limits per call, per task, per day and in total, logged in a spending ledger.", ["OpenAI", "Claude", "Budget"]),
     ]]) + router(),
     "screens": '<div class="desk-stage reveal" data-tilt><div class="rig">'
-               + '<figure class="d1">' + img("desk-main.webp", "Main window: offline, local only; approve each step, Esc stops", 680, 800) + "<figcaption>Local by default</figcaption></figure>"
-               + '<figure class="d2">' + img("desk-fix.webp", "Permission prompt: Fix this? Restart the Example service. Run fix", 680, 800) + "<figcaption>Asks before acting</figcaption></figure>"
-               + '<figure class="d3">' + img("desk-screen.webp", "Saved conversation marked Saved on this device", 680, 800) + "<figcaption>Memory saved on this device</figcaption></figure>"
+               + '<figure class="d1">' + img("desk-chat.webp", "Ano answers a calendar question, then explains a stopped service and offers a fix", 380, 560) + "<figcaption>1 · Understands the request</figcaption></figure>"
+               + '<figure class="d2">' + desk_video() + "<figcaption>2 · Shows the command, waits for Run fix</figcaption></figure>"
+               + '<figure class="d3">' + img("desk-result.webp", "After approval: Fix Restart the Example service finished, Status: Running", 380, 560) + "<figcaption>3 · Reports the result</figcaption></figure>"
                + "</div></div>"
                + fig("desk-settings.webp", "AI settings: provider switch between Claude, OpenAI and Local, model choices and a price list", 1100, 894,
                      "AI settings: switch provider between Claude, OpenAI and local models. The key shown is a masked test value.")
-               + '<p class="source">Rendered offscreen by the app\'s own smoke test, with an empty temporary memory and test values, so no personal data appears.</p>',
+               + '<p class="source">Recorded offscreen with the app\'s own UI test harness: the real QML interface, permission dialog and fix runner, driven with sample messages and a test service, an empty temporary memory and test values. No personal data appears, and no live model was called for these frames.</p>',
     "challenges": ul(["<strong>Slow CPU inference.</strong> Local models on a laptop CPU are slow, so the router keeps short prompts, sends only relevant tools, and gives each call a bounded time allowance that Stop can always interrupt.",
                       "<strong>Safe actions.</strong> Tools that touch the system (startup apps, files, browser) only change what the assistant owns and report honestly when they can't confirm an effect.",
                       "<strong>Cost control.</strong> Paid fallbacks were removed from ordinary messages entirely; paid use is opt-in per task."]),
-    "testing": "<p><strong>1,700+ pytest tests</strong> cover routing, tool permissions, budget limits, memory, cancellation and UI-facing behaviour.</p>",
+    "testing": "<p><strong>1,700+ pytest tests</strong> cover routing, tool permissions, budget limits, memory, cancellation and UI-facing behavior.</p>",
     "results": "<p>Implemented and in daily use:</p><ul class=\"status-list\">"
                + "".join(f'<li><span class="pill done">Done</span><span>{t}</span></li>' for t in [
                    "PySide6 + QML desktop app with start-with-Windows option", "Local model routing through Ollama, including a vision model for screenshots",
@@ -800,12 +806,12 @@ def tile_visual(slug: str) -> str:
         return ('<div class="visual v-aws" data-tilt><div class="rig">'
                 + f'<div class="shot-frame s1">{img("aws-leads.webp", "Ano Web Studio dashboard lead list (demo data)", 1600, 1000)}</div>'
                 + '<div class="stat st1"><b data-count="11137">11,137</b>websites audited</div>'
-                + '<div class="stat st2"><b data-count="313">313</b>AI design reviews</div>'
+                + '<div class="stat st2"><b data-count="314">314</b>AI design reviews</div>'
                 + "</div></div>")
     if slug == "content-studio":
         return f'<div class="visual v-cs" data-tilt>{cs_stage()}</div>'
     return ('<div class="visual v-desk" data-tilt><div class="rig">'
-            + f'<div class="w1">{img("desk-main.webp", "Ano Desktop main window, local only", 680, 800)}</div>'
+            + f'<div class="w1">{img("desk-chat.webp", "Ano Desktop answering a request", 380, 560)}</div>'
             + f'<div class="w2">{img("desk-fix.webp", "Ano Desktop asking before it runs a fix", 680, 800)}</div>'
             + "</div></div>")
 
@@ -840,7 +846,7 @@ def home() -> str:
     </div>
     <h1>{NAME}</h1>
     <p class="role">Software Engineer &amp; <b>AI Systems Developer</b></p>
-    <p class="lede">I build intelligent software, backend systems and AI automation, then measure honestly whether it works.</p>
+    <p class="lede">I build backend systems, AI automation and data-driven tools, and I test and measure whether they actually work.</p>
     <div class="btns">
       <a class="btn btn-primary" href="#projects">View projects {ic("down")}</a>
       <a class="btn" href="{RESUME}" download>{ic("download")}Résumé</a>
@@ -856,7 +862,7 @@ def home() -> str:
     <div class="stage-rig">
       <div class="layer l1">{img("aws-pipeline.webp", "", 1600, 1000, eager=True)}</div>
       <div class="layer l2 float d2">{img("pm-card.webp", "", 1079, 592)}</div>
-      <div class="layer l3 float d3">{img("desk-main.webp", "", 680, 800)}</div>
+      <div class="layer l3 float d3">{img("desk-chat.webp", "", 380, 560)}</div>
       <div class="chip c1 float"><b>11,207</b>businesses discovered</div>
       <div class="chip c2 float d2"><b>0.0216</b>calibration error, 1,518 matches</div>
     </div>
@@ -865,14 +871,14 @@ def home() -> str:
 
 <section id="achievements" aria-labelledby="h-ach" style="padding-top:24px"><div class="wrap">
   <div class="sec-head"><div><span class="eyebrow">Engineering results</span><h2 id="h-ach">Measured, not estimated</h2></div>
-  <p>Numbers from my own systems' databases and test suites, counted on 7 December 2026.</p></div>
+  <p>Numbers from my own systems' databases and test suites, counted on 8 December 2026.</p></div>
   <div class="metrics reveal">
     <div class="metric"><b data-count="11200" data-suffix="+">11,200+</b><span>businesses discovered by Ano Web Studio's lead finder</span><small>11,207 records</small></div>
     <div class="metric"><b data-count="11100" data-suffix="+">11,100+</b><span>websites audited against 19 evidence-backed rules</span><small>11,137 sites</small></div>
-    <div class="metric"><b data-count="200" data-suffix="+">200+</b><span>unique responsive demo websites generated and QA-tested</span><small>216 demos · 440 versions</small></div>
+    <div class="metric"><b data-count="200" data-suffix="+">200+</b><span>unique responsive demo websites generated and QA-tested</span><small>216 demos · 441 versions</small></div>
     <div class="metric"><b data-count="3400" data-suffix="+">3,400+</b><span>automated tests across these projects</span><small>pytest + Playwright</small></div>
   </div>
-  <p class="source">Also: 5,157 qualified leads · 313 AI design reviews with 191 automatic rebuilds · ScorPred ECE 0.0216 on a 1,518-match holdout.</p>
+  <p class="source">Also: 5,157 qualified leads · 314 AI design reviews with 191 automatic rebuilds · ScorPred ECE 0.0216 on a 1,518-match holdout.</p>
 </div></section>
 
 <section id="projects" aria-labelledby="h-proj"><div class="wrap">
@@ -904,14 +910,14 @@ def home() -> str:
   <div class="text">
     <p>I'm an Information Technology undergraduate at Strayer University who learns best by building. Most of what I know about software engineering comes from projects I designed, shipped and had to keep running: a web studio's automation platform, a sports analytics app, a desktop assistant and a video pipeline.</p>
     <p>My approach is the same in each: define what \"correct\" means, write tests for it, measure the result honestly, and automate the parts that don't need a person. When a model is involved, I put deterministic checks and guardrails around it, and I report its limits as clearly as its results. ScorPred's write-up says plainly that it hasn't beaten the betting market.</p>
-    <p>I'm especially interested in intelligent software systems: how to make AI agents reliable, evaluable and safe enough to act on their own. I plan to pursue graduate study in AI after my degree, and I'm looking for engineering roles where I can learn from strong teams while contributing from day one.</p>
+    <p>I'm especially interested in intelligent software systems: how to make AI agents reliable, evaluable and safe enough to act on their own. I plan to pursue graduate study in AI after my degree, and I'm looking for engineering roles where I can learn from strong teams while contributing to real production work.</p>
   </div>
 </div></section>
 
 <section id="contact" class="contact" aria-labelledby="h-contact"><div class="wrap">
   <div class="contact-card reveal">
     <div><span class="eyebrow">Contact</span><h2 id="h-contact">Let's talk</h2>
-    <p>I'm open to software engineering and AI engineering roles, internships, research collaborations and graduate programmes. The fastest way to reach me is email.</p></div>
+    <p>I'm open to software engineering and AI engineering roles, internships, research collaborations and graduate programs. The fastest way to reach me is email.</p></div>
     <div class="links">
       <a href="mailto:{EMAIL}">{ic("mail")}<span>{EMAIL}</span></a>
       <a href="{LINKEDIN}" rel="me">{ic("linkedin")}<span>LinkedIn</span></a>

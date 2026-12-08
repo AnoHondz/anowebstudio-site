@@ -145,6 +145,28 @@ def main() -> int:
         pg.locator("[data-route]").nth(4).click()
         if "Paid" not in pg.locator(".router .hop b").first.inner_text():
             problems.append("router did not update")
+        dv = pg.locator("video.desk-vid")
+        dv.scroll_into_view_if_needed(); pg.wait_for_timeout(1500)
+        if pg.evaluate("(() => { const v = document.querySelector('video.desk-vid'); return v.paused || v.currentTime === 0; })()"):
+            problems.append("desktop recording did not play")
+        # anchored headings must land below the sticky header
+        for path in ["/portfolio/ano-desktop/", "/portfolio/scorpred/"]:
+            pg.goto(BASE + path)
+            for href in pg.eval_on_selector_all(".toc a", "els => els.map(e => e.getAttribute('href'))")[:6]:
+                pg.locator(f".toc a[href='{href}']").first.click(); pg.wait_for_timeout(900)
+                gap = pg.evaluate(f"""(() => {{ const h = document.querySelector('header').getBoundingClientRect().bottom;
+                    const t = document.getElementById('{href[1:]}'); const el = t.querySelector('h2,h3') || t;
+                    return el.getBoundingClientRect().top - h; }})()""")
+                if gap < 4:
+                    problems.append(f"{path}{href}: heading hidden under header ({gap:.0f}px)")
+        pg.goto(BASE + "/portfolio/")
+        for href in ["#projects", "#skills", "#about", "#contact"]:
+            pg.locator(f".nav a[href$='{href}']").first.click(); pg.wait_for_timeout(900)
+            gap = pg.evaluate(f"""(() => {{ const h = document.querySelector('header').getBoundingClientRect().bottom;
+                const el = document.querySelector('{href} h2') || document.querySelector('{href}');
+                return el.getBoundingClientRect().top - h; }})()""")
+            if gap < 4:
+                problems.append(f"home{href}: heading hidden under header ({gap:.0f}px)")
         # skills
         pg.goto(BASE + "/portfolio/")
         pg.locator(".skill", has_text="OpenCV").click()
