@@ -19,3 +19,10 @@
   for = "/work/*"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Portfolio build tools and notes live in /tools; they are source files, not pages.
+[[redirects]]
+  from = "/tools/*"
+  to = "/404.html"
+  status = 404
+  force = true
