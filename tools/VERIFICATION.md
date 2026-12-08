@@ -119,3 +119,10 @@ AWS and Azure are shown only as learning goals.
 | Skills "used in" | build script `SKILLS` | each mapping checked against the projects' stacks |
 
 Technology and issuer logos: Simple Icons (CC0), `tools/logos/logos.json`. Playwright, Java, SQL and faster-whisper use text monograms.
+
+## Credential links (checked 2026-12-08)
+
+- MongoDB, Building AI Agents with MongoDB: Credly badge 25d0b6ff…, issued to Anotida Hondonga, 28 Nov 2026. Linked.
+- Anthropic, Claude Code 101: Claude Academy verification 994fd79e…, issued 20 Nov 2026. Linked.
+- Google Cloud, Introduction to Generative AI: the LinkedIn link redirects to the Skills home page (profile ID looks malformed). Not linked; shown as Completed.
+- Udemy, Complete 2026 Python Bootcamp: not on LinkedIn and no local certificate file. Not linked; shown as Completed.

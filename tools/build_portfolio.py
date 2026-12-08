@@ -844,9 +844,9 @@ def skills_html() -> str:
             f'<div class="skill-panel" aria-live="polite"><span class="hint">Select a technology to see where I used it, or filter by project.</span></div>')
 
 
-CERTS = [  # (title, issuer, date, logo slug, verification URL or None). Add URLs when the owner provides them.
-    ("Building AI Agents with MongoDB", "MongoDB", "November 2026", "mongodb", None),
-    ("Claude Academy: Claude Code 101", "Anthropic", "November 2026", "anthropic", None),
+CERTS = [  # (title, issuer, date, logo slug, verification URL or None). URLs checked 2026-12-08 from the owner's LinkedIn; Google link there is broken, Udemy not listed.
+    ("Building AI Agents with MongoDB", "MongoDB", "November 2026", "mongodb", "https://www.credly.com/badges/25d0b6ff-bffe-4183-be6e-115e23138824"),
+    ("Claude Academy: Claude Code 101", "Anthropic", "November 2026", "anthropic", "https://academy.claude.com/verify/994fd79e9e37e29d3a4c167683860779"),
     ("Introduction to Generative AI", "Google Cloud Skills Boost", "November 2026", "googlecloud", None),
     ("Complete 2026 Python Bootcamp", "Udemy", "", "udemy", None),
 ]
