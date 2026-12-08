@@ -125,13 +125,8 @@ def main() -> int:
                 problems.append("full-page preview did not close on Escape")
         # ScorPred chart states
         pg.goto(BASE + "/scorpred/")
-        dot = "document.querySelector('[data-chart] circle.dot').getAttribute('cx')"
-        before = pg.evaluate(dot)
-        pg.locator("[data-chart] .seg button[data-state='1']").first.click(); pg.wait_for_timeout(900)
-        if pg.evaluate(dot) == before:
-            problems.append("reliability chart did not switch to raw")
-        pg.locator("[data-chart] >> nth=2").locator("button[data-state='2']").click(); pg.wait_for_timeout(200)
-        if "Pinnacle" not in pg.locator("[data-chart] >> nth=2").locator(".chart-tip").inner_text():
+        pg.locator("[data-chart] >> nth=1").locator("button[data-state='2']").click(); pg.wait_for_timeout(200)
+        if "Pinnacle" not in pg.locator("[data-chart] >> nth=1").locator(".chart-tip").inner_text():
             problems.append("ROI chart tip did not change")
         pg.goto(BASE + "/content-studio/")
         fr = pg.locator("[data-fr]")
