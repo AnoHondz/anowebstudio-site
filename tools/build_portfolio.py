@@ -221,37 +221,6 @@ def sgn(v: float, d: int = 1) -> str:
 
 
 # ================================================================== SCORPRED charts (from tools/data/scorpred_eval.json)
-def reliability_chart(mini: bool = False) -> str:
-    W, H = (300, 190) if mini else (640, 380)
-    L, R, T, B = (6, 6, 6, 6) if mini else (52, 18, 14, 44)
-    lo, hi = 0.30, 0.80
-    X = lambda v: L + (v - lo) / (hi - lo) * (W - L - R)
-    Y = lambda v: H - B - (v - lo) / (hi - lo) * (H - T - B)
-    states = ["calibrated", "raw"] if not mini else ["calibrated"]
-    buckets = [EVAL[s]["confidence_buckets"] for s in states]
-    out = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Reliability diagram: predicted confidence against observed accuracy on the 1,518-match test set">']
-    for i in range(6):
-        v = lo + i * 0.1
-        out.append(f'<line class="grid" x1="{L}" x2="{W - R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>')
-        if not mini:
-            out.append(f'<text class="lbl" x="{L - 8}" y="{Y(v) + 4:.1f}" text-anchor="end">{v * 100:.0f}%</text>')
-            out.append(f'<text class="lbl" x="{X(v):.1f}" y="{H - B + 18}" text-anchor="middle">{v * 100:.0f}%</text>')
-    if not mini:
-        out.append(f'<text class="lbl" x="{(L + W - R) / 2:.0f}" y="{H - 6}" text-anchor="middle">Predicted confidence (top pick)</text>')
-        out.append(f'<text class="lbl" transform="translate(12 {(T + H - B) / 2:.0f}) rotate(-90)" text-anchor="middle">Observed accuracy</text>')
-    out.append(f'<line class="ideal" x1="{X(lo):.1f}" y1="{Y(lo):.1f}" x2="{X(hi):.1f}" y2="{Y(hi):.1f}"/>')
-    pts = [" ".join(f"{X(b['confidence']):.1f},{Y(b['accuracy']):.1f}" for b in bs) for bs in buckets]
-    out.append(f'<polyline class="line" points="{pts[0]}" data-tw={attr({"points": pts})}/>')
-    for k in range(len(buckets[0])):
-        cx = [f"{X(bs[k]['confidence']):.1f}" for bs in buckets]
-        cy = [f"{Y(bs[k]['accuracy']):.1f}" for bs in buckets]
-        r = [f"{(2.5 if mini else 4) + math.sqrt(bs[k]['count']) / (6 if mini else 3.2):.1f}" for bs in buckets]
-        t = [f"{bs[k]['count']} matches · predicted {pct(bs[k]['confidence'])} · won {pct(bs[k]['accuracy'])}" for bs in buckets]
-        out.append(f'<circle class="dot" cx="{cx[0]}" cy="{cy[0]}" r="{r[0]}" data-tw={attr({"cx": cx, "cy": cy, "r": r})} data-tip={attr(t)}><title>{t[0]}</title></circle>')
-    out.append("</svg>")
-    return "".join(out)
-
-
 def league_chart() -> str:
     lg = dict(EVAL["leagues"])
     rows = [(n, lg[n]) for n in sorted(lg)] + [("All leagues", {"n": sum(v["n"] for v in lg.values()), **EVAL["market"]})]
@@ -330,13 +299,6 @@ def chart_block(title: str, desc: str, svg: str, states: list[str] | None, tips:
 
 
 def scorpred_charts() -> str:
-    c, r = EVAL["calibrated"], EVAL["raw"]
-    rel = chart_block("Calibration: does 60% mean 60%?",
-                      "Test-set matches grouped by the model's confidence in its top pick. Points on the dashed line are perfectly calibrated; bubble size is the number of matches.",
-                      reliability_chart(), ["Calibrated", "Raw forest"],
-                      [f"<b>Calibrated:</b> expected calibration error {c['ece']:.4f}, accuracy {pct(c['accuracy'])}, Brier {c['brier_score']:.4f}.",
-                       f"<b>Raw Random Forest:</b> ECE {r['ece']:.4f}, accuracy {pct(r['accuracy'])}. Its low-confidence picks won far less often than it claimed."],
-                      '<div class="chart-foot"><span><i></i>Model</span><span class="d"><i></i>Perfect calibration</span></div>')
     g = EVAL["market"]["gap"]
     lea = chart_block("Model vs bookmakers, league by league",
                       "Same 1,518 test matches. The bookmaker's probabilities are the average market price with its margin removed.",
@@ -351,7 +313,7 @@ def scorpred_charts() -> str:
                        "<b>Closing prices.</b> Still no edge, and \"value\" bets still lose significantly.",
                        "<b>Pinnacle, 912 matches with prices.</b> The top pick shows +2.6%, but the interval spans −4.3% to +10.4%: not evidence of an edge."],
                       '<div class="chart-foot"><span><i style="background:var(--bad)"></i>Interval entirely below zero</span><span><i style="background:var(--ink-4)"></i>Interval includes zero</span></div>')
-    return rel + lea + roi
+    return lea + roi
 
 
 # Film Room perception run on licensed footage (tools/data/filmroom_demo.json, see VERIFICATION.md)
@@ -625,7 +587,7 @@ SCORPRED = {
     "problem": "<p>Most sports \"prediction\" tools show confident percentages with no evidence of calibration, mix training and test data, and quietly re-grade picks after the fact. I wanted to find out what a carefully validated model can actually achieve against real bookmaker prices, and build a product that is honest about the answer.</p>",
     "objectives": ul(["Ingest public sports data reliably, with explicit provider errors, timeouts and retries.",
                       "Train and evaluate on separate chronological windows so no future information leaks into training.",
-                      "Calibrate probabilities and measure them with Brier score, log loss and expected calibration error.",
+                      "Calibrate probabilities and measure them with Brier score and log loss.",
                       "Compare the model with closing bookmaker odds instead of only with a naive baseline.",
                       "Record predictions atomically and lock them at kickoff, so the track record can be audited."]),
     "solution": "<p>A Flask API serves slates, analysis and history to a React 19 + TypeScript single-page app. Data clients for football-data, ESPN and nflverse feed a feature store; the soccer model is a <strong>60-feature Random Forest with sigmoid calibration</strong>, trained on one window, calibrated on the next and tested on the last, with dates kept together and preprocessing fitted on training data only.</p><p>Dashboard recommendations come from a weighted rule engine; the calibrated model is exposed through a separate inference layer, and the app labels which one produced each number. A weekly release workflow retrains and tests the production model before publishing it.</p><p><strong>PropMadness</strong> is ScorPred's NBA player-props workspace. For every player line on the night's board it shows the last 20 games against the line, hit rates over 5/10/15/30 games and the season, what tonight's opponent allows to that position (per 36 minutes, ranked of 30), minutes trends, home/away and rest splits, and every alternative line with its price and ScorPred's probability. It is built from a cached index of ESPN box scores, so the analysis loads without extra API calls.</p>",
@@ -636,7 +598,7 @@ SCORPRED = {
         ("01", "Ingest", "Public provider clients fetch schedules, results, standings and team form with explicit errors, request timeouts and retries. Unavailable data is reported, never filled in.", ["football-data", "ESPN", "nflverse", "requests"]),
         ("02", "Feature store", "Historical matches become rolling form, rest, home/away and strength features. Preprocessing is fitted on the training window only.", ["pandas", "SQLAlchemy", "SQLite"]),
         ("03", "Model", "A 60-feature Random Forest trained on 4,540 matches, then calibrated with a sigmoid on a later window of 1,528 matches.", ["scikit-learn", "Calibration"]),
-        ("04", "Validate", "Chronological holdout of 1,518 matches: accuracy, Brier score, expected calibration error and log loss, then a match-by-match comparison with bookmaker prices.", ["Backtesting", "Brier", "ECE"], True),
+        ("04", "Validate", "Chronological holdout of 1,518 matches: accuracy, Brier score and log loss, then a match-by-match comparison with bookmaker prices.", ["Backtesting", "Brier"], True),
         ("05", "Serve", "Flask API returns slates with BET / CONSIDER / SKIP, evidence and score ranges. Picks are written atomically and frozen at kickoff.", ["Flask", "REST", "CSRF"]),
         ("06", "Dashboard", "React app with league and date filters, shareable analysis URLs and a track-record view that only counts picks recorded before kickoff.", ["React", "TypeScript", "Tailwind"]),
     ]]) + timeline(),
@@ -652,7 +614,6 @@ SCORPRED = {
     "testing": "<p>The backend suite has <strong>1,100+ pytest tests</strong> that isolate their database and history, block live network requests and disable background jobs. The frontend has <strong>11 Playwright end-to-end specs</strong> covering navigation, prediction layout, the prediction lifecycle and readiness states, run against a Vite dev server.</p>",
     "results": f"<p>Evaluation generated on 2026-10-16 from a historical dataset ending {EVAL['windows']['test']['end']}. The charts are drawn from the model report's own numbers.</p>"
                + results([(pct(EVAL["calibrated"]["accuracy"]), f"test accuracy on 1,518 matches, vs {pct(EVAL['baseline'])} always picking the most common result"),
-                          (f"{EVAL['calibrated']['ece']:.4f}", "expected calibration error after sigmoid calibration (raw forest 0.0322)"),
                           (f"{EVAL['calibrated']['brier_score']:.4f}", "Brier score, 3-class average")])
                + scorpred_charts()
                + '<div class="callout warn"><b>No betting edge is established.</b> The model beats a naive baseline and is well calibrated, but its probabilities are worse than the market\'s in every league, and flat stakes on its picks lost money at average prices. Betting only where it disagrees with the market lost the most, which says its disagreements are mostly wrong.</div>',
@@ -662,7 +623,7 @@ SCORPRED = {
                   "Draw prediction remains weak.",
                   "PropMadness's price-blind projection is new; it is not yet shown to beat the closing line, and the app presents it as analysis, not a recommendation to bet."]),
     "lessons": ul(["Comparing against the market, not just a baseline, is the honest test for a sports model.",
-                   "Calibration metrics (Brier, ECE) tell you more about a probability model than accuracy does.",
+                   "Probability metrics like Brier score and log loss tell you more about a probability model than accuracy does.",
                    "Designing the UI to show missing data as missing is a product decision as much as an engineering one."]),
     "next": ul(["Walk-forward evaluation on the current season as data accumulates.",
                 "Better draw modelling, for example ordinal or Poisson-based score models.",
@@ -900,7 +861,6 @@ def tile_visual(slug: str) -> str:
     if slug == "scorpred":
         return ('<div class="visual v-score" data-tilt><div class="rig">'
                 + f'<div class="shot-frame s1">{img("pm-card.webp", "PropMadness: points in the last 20 games against tonight\'s line", 1079, 592)}</div>'
-                + f'<div class="mini"><div class="mini-card"><div class="h"><span>Calibration, 1,518 matches</span><b>ECE {EVAL["calibrated"]["ece"]:.4f}</b></div>{reliability_chart(mini=True)}</div></div>'
                 + "</div></div>")
     if slug == "ano-web-studio":
         return ('<div class="visual v-aws" data-tilt><div class="rig">'
@@ -964,7 +924,7 @@ def home() -> str:
       <div class="layer l2 float d2">{img("pm-card.webp", "", 1079, 592)}</div>
       <div class="layer l3 float d3">{img("desk-chat.webp", "", 380, 560)}</div>
       <div class="chip c1 float"><b>11,207</b>businesses discovered</div>
-      <div class="chip c2 float d2"><b>0.0216</b>calibration error, 1,518 matches</div>
+      <div class="chip c2 float d2"><b>4,000+</b>automated tests</div>
     </div>
   </div>
 </div></section>
@@ -978,7 +938,7 @@ def home() -> str:
     <div class="metric"><b data-count="200" data-suffix="+">200+</b><span>unique responsive demo websites generated and QA-tested</span><small>216 demos · 441 versions</small></div>
     <div class="metric"><b data-count="4000" data-suffix="+">4,000+</b><span>automated tests across these projects</span><small>pytest + Playwright</small></div>
   </div>
-  <p class="source">Also: 5,157 qualified leads · 314 AI design reviews with 191 automatic rebuilds · ScorPred ECE 0.0216 on a 1,518-match holdout.</p>
+  <p class="source">Also: 5,157 qualified leads · 314 AI design reviews with 191 automatic rebuilds.</p>
 </div></section>
 
 <section id="projects" aria-labelledby="h-proj"><div class="wrap">
