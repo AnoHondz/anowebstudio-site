@@ -584,7 +584,7 @@ SCORPRED = {
     "visual": rig(frame("pm-chart.webp", "PropMadness player view: last 20 games against tonight's points line", 1390, 715)),
     "titles": {"results": "Results and validation"},
     "overview": "<p>ScorPred collects schedules, results and team form for soccer, the NBA and the NFL, turns them into features, and shows each game as <strong>BET, CONSIDER or SKIP</strong> with the evidence behind it. A separate soccer machine-learning pipeline trains, calibrates and evaluates a probability model on strictly chronological data.</p><p>The project's rule is that the app never invents a number: when source data is missing, the game stays visible as SKIP with no probability, and picks are frozen at kickoff so results can't be rewritten afterwards.</p>",
-    "problem": "<p>Most sports \"prediction\" tools show confident percentages with no evidence of calibration, mix training and test data, and quietly re-grade picks after the fact. I wanted to find out what a carefully validated model can actually achieve against real bookmaker prices, and build a product that is honest about the answer.</p>",
+    "problem": "<p>Most sports \"prediction\" tools show confident percentages with no evidence of calibration, mix training and test data, and quietly re-grade picks after the fact. I wanted to find out what a carefully validated model can achieve against real bookmaker prices, and build a product that reports the answer.</p>",
     "objectives": ul(["Ingest public sports data reliably, with explicit provider errors, timeouts and retries.",
                       "Train and evaluate on separate chronological windows so no future information leaks into training.",
                       "Calibrate probabilities and measure them with Brier score and log loss.",
@@ -609,7 +609,7 @@ SCORPRED = {
     "challenges": ul(["<strong>Leakage.</strong> Early experiments mixed future matches into rolling features. Fixing the windows and grouping by date lowered accuracy but made the numbers real.",
                       "<strong>Draws.</strong> The calibrated model never picked a draw as its top class in the test window. That is reported as a limitation rather than hidden by threshold tricks.",
                       "<strong>Unreliable providers.</strong> Public sports APIs change and rate-limit. Each client now raises explicit errors with timeouts and retries, and the UI shows missing data as missing.",
-                      "<strong>A probability that just echoed the market.</strong> An audit of the player-prop numbers found ScorPred's percentage mostly tracked the sportsbook's own price (same AUC, slightly lower accuracy), so it couldn't spot a mispriced line. I added an independent projection that never sees a price: projected minutes × per-minute rate × opponent factor, with a negative-binomial spread fitted per stat on earlier games and computed only from games before each date, so it can be backtested honestly.",
+                      "<strong>A probability that just echoed the market.</strong> An audit of the player-prop numbers found ScorPred's percentage mostly tracked the sportsbook's own price (same AUC, slightly lower accuracy), so it couldn't spot a mispriced line. I added an independent projection that never sees a price: projected minutes × per-minute rate × opponent factor, with a negative-binomial spread fitted per stat on earlier games and computed only from games before each date, so backtests never see future games.",
                       "<strong>Audit trail.</strong> Locked, atomic writes were needed so a recorded prediction can't be edited after kickoff."]),
     "testing": "<p>The backend suite has <strong>1,100+ pytest tests</strong> that isolate their database and history, block live network requests and disable background jobs. The frontend has <strong>11 Playwright end-to-end specs</strong> covering navigation, prediction layout, the prediction lifecycle and readiness states, run against a Vite dev server.</p>",
     "results": f"<p>Evaluation generated on 2026-10-16 from a historical dataset ending {EVAL['windows']['test']['end']}. The charts are drawn from the model report's own numbers.</p>"
@@ -622,7 +622,7 @@ SCORPRED = {
                   "NFL coverage is experimental scenario modelling with no validated probabilities.",
                   "Draw prediction remains weak.",
                   "PropMadness's price-blind projection is new; it is not yet shown to beat the closing line, and the app presents it as analysis, not a recommendation to bet."]),
-    "lessons": ul(["Comparing against the market, not just a baseline, is the honest test for a sports model.",
+    "lessons": ul(["A sports model has to be compared against the market, not just a baseline.",
                    "Probability metrics like Brier score and log loss tell you more about a probability model than accuracy does.",
                    "Designing the UI to show missing data as missing is a product decision as much as an engineering one."]),
     "next": ul(["Walk-forward evaluation on the current season as data accumulates.",
@@ -753,7 +753,7 @@ DESKTOP = {
               + img("desk-fix.webp", "Ano Desktop asking permission before running a fix", 680, 800, eager=True) + "</div></div>",
     "titles": {},
     "overview": "<p>Ano Desktop is a personal AI assistant that lives on the Windows desktop. Ordinary conversation runs on small local models through Ollama; actions like opening apps, reading files, browsing or drafting documents go through a tool layer with permission checks; and paid models (OpenAI, Claude) are only used when explicitly requested, under hard spending caps.</p>",
-    "problem": "<p>Cloud assistants are expensive to run all day and can't safely act on a local machine. I wanted an assistant that is local and free by default, can actually use the computer's tools, and never takes an action or spends money without a clear permission path.</p>",
+    "problem": "<p>Cloud assistants are expensive to run all day and can't safely act on a local machine. I wanted an assistant that is local and free by default, can use the computer's tools, and never takes an action or spends money without a clear permission path.</p>",
     "objectives": ul(["Run everyday chat on local models with no per-message cost.",
                       "Give the model real tools without giving it unchecked control.",
                       "Remember useful context across sessions.",
@@ -777,7 +777,7 @@ DESKTOP = {
                      "AI settings: switch provider between Claude, OpenAI and local models. The key shown is a masked test value.")
                + '<p class="source">Recorded offscreen with the app\'s own UI test harness: the real QML interface, permission dialog and fix runner, driven with sample messages and a test service, an empty temporary memory and test values. No personal data appears, and no live model was called for these frames.</p>',
     "challenges": ul(["<strong>Slow CPU inference.</strong> Local models on a laptop CPU are slow, so the router keeps short prompts, sends only relevant tools, and gives each call a bounded time allowance that Stop can always interrupt.",
-                      "<strong>Safe actions.</strong> Tools that touch the system (startup apps, files, browser) only change what the assistant owns and report honestly when they can't confirm an effect.",
+                      "<strong>Safe actions.</strong> Tools that touch the system (startup apps, files, browser) only change what the assistant owns and report when they can't confirm an effect.",
                       "<strong>Cost control.</strong> Paid fallbacks were removed from ordinary messages entirely; paid use is opt-in per task."]),
     "testing": "<p><strong>1,700+ pytest tests</strong> cover routing, tool permissions, budget limits, memory, cancellation and UI-facing behavior.</p>",
     "results": "<p>Implemented and in daily use:</p><ul class=\"status-list\">"
@@ -906,7 +906,7 @@ def home() -> str:
     </div>
     <h1>{NAME}</h1>
     <p class="role">Software Engineer &amp; <b>AI Systems Developer</b></p>
-    <p class="lede">I build backend systems, AI automation and data-driven tools, and I test and measure whether they actually work.</p>
+    <p class="lede">I build backend systems, AI automation and data-driven tools, and I test and measure whether they work.</p>
     <div class="btns">
       <a class="btn btn-primary" href="#projects">View projects {ic("down")}</a>
       <a class="btn" href="{RESUME}" download>{ic("download")}Résumé</a>
@@ -969,7 +969,7 @@ def home() -> str:
   </div>
   <div class="text">
     <p>I'm an Information Technology undergraduate at Strayer University who learns best by building. Most of what I know about software engineering comes from projects I designed, shipped and had to keep running: a web studio's automation platform, a sports analytics app, a desktop assistant and a video pipeline.</p>
-    <p>My approach is the same in each: define what \"correct\" means, write tests for it, measure the result honestly, and automate the parts that don't need a person. When a model is involved, I put deterministic checks and guardrails around it, and I report its limits as clearly as its results. ScorPred's write-up says plainly that it hasn't beaten the betting market.</p>
+    <p>My approach is the same in each: define what \"correct\" means, write tests for it, measure the result, and automate the parts that don't need a person. When a model is involved, I put deterministic checks and guardrails around it, and I report its limits as clearly as its results. ScorPred's write-up says that it hasn't beaten the betting market.</p>
     <p>I'm especially interested in intelligent software systems: how to make AI agents reliable, evaluable and safe enough to act on their own. I plan to pursue graduate study in AI after my degree, and I'm looking for engineering roles where I can learn from strong teams while contributing to real production work.</p>
   </div>
 </div></section>
