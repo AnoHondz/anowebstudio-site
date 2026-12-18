@@ -1,17 +1,17 @@
 const $ = id => document.getElementById(id);
 const WORK = [
-  {id:'blizzard-research',name:'Blizzard Research',type:'Technology',note:'An age and research-use check set against an arctic landscape.'},
-  {id:'phone-depot',name:'Phone Depot',type:'Retail',note:'A bilingual storefront for comparing phones, plans and repairs.'},
-  {id:'okovanggoai',name:'Okovanggo AI',type:'Technology',note:'A studio homepage that introduces three AI platforms.'},
-  {id:'ciao-capri', name:'Ciao Capri', type:'Italian restaurant', note:'A warm Italian look built around their own storefront photo.'},
-  {id:'cultured-crowns', name:'Cultured Crowns Studio', type:'Beauty studio', note:'Explore hair, nail and lash services, check prices and book with a Richmond stylist.'},
-  {id:'edwards-catering', name:'Edwards Catering', type:'Family catering', note:'An elegant layout using their own event photos.'},
-  {id:'hot-house-yoga', name:'Hot House Yoga', type:'Hot yoga studio', note:'Bold type with one clear button: start your intro.'},
-  {id:'mynd', name:'MYND Conservatory', type:'Yoga and movement studio', note:'A calm, earthy design with an easy Book a class button.'},
-  {id:'onyx-skin', name:'Onyx Skin Oasis', type:'Skincare studio', note:'A soft, spa-like feel with Call and Book always close.'},
+  {id:'cultured-crowns', name:'Cultured Crowns Studio', type:'Beauty studio', group:'Beauty', note:'A lookbook leads visitors from hair, nails and lashes to pricing and online booking.'},
+  {id:'phone-depot',name:'Phone Depot',type:'Retail',group:'Retail', note:'A bilingual storefront puts phones, repair options and prepaid plans in one place.'},
+  {id:'blizzard-research',name:'Blizzard Research',type:'Technology',group:'Technology', note:'An age check and research agreement introduce the catalog against an arctic backdrop.'},
+  {id:'okovanggoai',name:'Okovanggo AI',type:'Technology',group:'Technology', note:'Three product pages give each AI platform its own introduction.'},
+  {id:'ciao-capri', name:'Ciao Capri', type:'Italian restaurant', group:'Food', note:'A storefront photo sets the scene with a direct link to call the restaurant.'},
+  {id:'edwards-catering', name:'Edwards Catering', type:'Family catering', group:'Food', note:'Event photography and a clear contact option help families plan a catered gathering.'},
+  {id:'hot-house-yoga', name:'Hot House Yoga', type:'Hot yoga studio', group:'Wellness', note:'An introductory offer gives first-time visitors a clear place to start.'},
+  {id:'mynd', name:'MYND Conservatory', type:'Yoga and movement studio', group:'Wellness', note:'A class booking link sits above the fold on a calm, earth-toned homepage.'},
+  {id:'onyx-skin', name:'Onyx Skin Oasis', type:'Skincare studio', group:'Beauty', note:'Clients can call or book a skincare appointment directly from the homepage.'},
 ];
 
-const groups = ['Technology','Retail','Technology','Food','Beauty','Food','Wellness','Wellness','Wellness'];
+const groups = WORK.map(w => w.group);
 const filters = document.querySelector('.filters');
 const grid = $('grid');
 let list = WORK;
@@ -60,7 +60,9 @@ let cur = 0, mode = 'desk';
 function show(i){
   cur = (i + projects.length) % projects.length; const w = projects[cur];
   document.getElementById('v-title').textContent = w.name;
-  document.getElementById('v-type').textContent = w.type;
+  $('v-type').textContent = w.type;
+  $('brief-text').textContent = w.note;
+  for (const id of ['v-next','v-prev']) $(id).hidden = projects.length < 2;
   vImg.src = `work/${w.id}-${mode === 'desk' ? 'page' : 'phonepage'}.webp`;
   vImg.alt = `${w.name} preview, ${mode === 'desk' ? 'computer' : 'phone'} view`;
   vBody.scrollTop = 0;
@@ -81,6 +83,15 @@ function openProject(items,i) {
 grid.onclick = e => {
   const target = e.target.closest('[data-id]');
   if (target) openProject(list,list.findIndex(w=>w.id===target.dataset.id));
+};
+$('inquire').onclick = () => {
+  const msg = document.querySelector('textarea[name="msg"]');
+  const reference = 'I like the ' + projects[cur].name + ' design. ';
+  if (!msg.value || msg.value === msg.dataset.reference) {
+    msg.value = reference;
+    msg.dataset.reference = reference;
+  }
+  dlg.close();
 };
 $('expand').onclick = () => openProject(WORK,featured);
 document.getElementById('v-desk').onclick = () => setMode('desk');

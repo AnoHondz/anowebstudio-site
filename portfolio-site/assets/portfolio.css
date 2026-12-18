@@ -1,21 +1,23 @@
 /* Width-matched fallback (0.6em advance, like JetBrains Mono) so the web-font swap doesn't reflow tag rows. */
 @font-face { font-family: "Mono Fallback"; src: local("Courier New"), local("Menlo"), local("DejaVu Sans Mono"), local("Roboto Mono"), local("Droid Sans Mono"); }
-/* Anotida Hondonga, engineering portfolio. Dark only: the generator sets data-theme="dark" on <html>. */
+/* Anotida Hondonga, engineering portfolio. Light "lab report" look: the generator sets data-theme="light" on <html>. */
 
 :root {
-  --bg: #f6f6f3; --bg-2: #eeeeea; --card: #ffffff; --card-2: #fbfbf9;
-  --ink: #0d0e11; --ink-2: #383c44; --ink-3: #4e525a; --ink-4: #686c75;
-  --line: #e3e3dd; --line-2: #d3d3cc;
-  --accent: #2456e3; --accent-ink: #ffffff; --accent-soft: #e9effd; --accent-line: #c9d7fb;
-  --ok: #12805c; --ok-soft: #e4f4ed; --bad: #c4314b; --bad-soft: #fbe8eb; --warn: #9a6a00;
-  --shadow-1: 0 1px 2px rgba(16,18,24,.05), 0 1px 1px rgba(16,18,24,.03);
-  --shadow-2: 0 2px 4px rgba(16,18,24,.04), 0 12px 32px -12px rgba(16,18,24,.16);
-  --shadow-3: 0 2px 6px rgba(16,18,24,.06), 0 30px 60px -20px rgba(16,18,24,.28), 0 18px 36px -18px rgba(16,18,24,.18);
-  --display: "Inter Tight", "Instrument Sans", system-ui, sans-serif;
+  /* Lab report direction: warm paper ramp, ink text, one "passed" green accent. */
+  --bg: #f7f4ee; --bg-2: #efe9df; --card: #fdfbf7; --card-2: #f9f6f0;
+  --ink: #1f1b16; --ink-2: #3f382f; --ink-3: #5e554a; --ink-4: #736a5e;
+  --line: rgba(31,27,22,.10); --line-2: rgba(31,27,22,.20);
+  --accent: #1a6b45; --accent-ink: #ffffff; --accent-soft: #e2ede4; --accent-line: #b7d2c0;
+  --ok: #1a6b45; --ok-soft: #e2ede4; --bad: #b3261e; --bad-soft: #f8e6e3; --warn: #8a5a00;
+  --shadow-1: 0 1px 2px rgba(31,27,22,.05);
+  --shadow-2: 0 1px 2px rgba(31,27,22,.05), 0 8px 24px rgba(31,27,22,.06);
+  --shadow-3: 0 2px 4px rgba(31,27,22,.06), 0 18px 40px -12px rgba(31,27,22,.18);
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --display: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", "Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --r: 14px; --r-lg: 22px; --wrap: 1180px;
-  --ease: cubic-bezier(.22,.8,.24,1);
+  --r: 12px; --r-lg: 16px; --wrap: 1180px;
+  --ease: cubic-bezier(.22,1,.36,1);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -712,3 +714,92 @@ img { height: auto; }
   .fr-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) { .fr-stage { grid-template-columns: 1fr; } }
+
+
+/* ================================================================ lab report direction
+   Visual pass based on unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+   Quiet paper chrome, serif headlines, sentence-case labels, no ambient motion. */
+h1, h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -.02em; }
+h3, h4 { font-weight: 600; letter-spacing: -.01em; }
+.hero h1 { font-size: clamp(40px, 5.6vw, 72px); letter-spacing: -.03em; line-height: 1.02; }
+.cs-hero h1 { font-size: clamp(40px, 5.4vw, 68px); letter-spacing: -.03em; line-height: 1.04; }
+.sec-head h2 { font-size: clamp(30px, 3.4vw, 40px); letter-spacing: -.02em; line-height: 1.12; }
+.contact-card h2 { font-size: clamp(32px, 3.8vw, 44px); letter-spacing: -.02em; }
+.tile h3 { letter-spacing: -.02em; }
+
+/* labels: sentence case, no tracking */
+.eyebrow, .tile .kicker, .mini-card .h, .meter span, .cred .done, .fact span, .facts-row span, .stack span, .pill,
+table.data th, .arch-label, .node.gate::after, .router .hop span, .demo-meta .kicker, .demo-facts b, .demo-box-head .kicker,
+.fr-metrics dt, .bench th { text-transform: none; letter-spacing: 0; }
+.eyebrow { color: var(--ink-4); font-weight: 400; font-size: 13px; margin-bottom: 12px; }
+.eyebrow::before { display: none; }
+.tile .kicker { color: var(--ink-4); }
+
+/* header: solid paper, no blur */
+.top { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* buttons: surface change on hover, no lift */
+.btn { height: 44px; padding: 0 18px; box-shadow: none; transition: background-color .15s var(--ease), border-color .15s var(--ease), transform .15s var(--ease); }
+.top .btn { height: 36px; padding: 0 14px; }
+.btn:hover { transform: none; box-shadow: none; background: var(--bg-2); border-color: var(--line-2); }
+.btn-primary:hover { background: #3a332b; border-color: #3a332b; }
+.btn:active { transform: scale(.98); }
+
+/* hero: no grid, quiet status line, one flat product composition */
+.hero::before { display: none; }
+.hero { padding: 64px 0 48px; }
+.status { padding: 0; border: 0; background: none; box-shadow: none; border-radius: 0; color: var(--ink-3); font-size: 14px; }
+.avatar { border: 1px solid var(--line-2); box-shadow: none; }
+.hero .role { font-family: var(--sans); letter-spacing: 0; color: var(--ink-2); }
+.hero .role b { color: inherit; font-weight: 500; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 20px; font-size: 14.5px; }
+.hero-links a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; transition: color .15s var(--ease), text-decoration-color .15s var(--ease); }
+.hero-links a:hover { color: var(--ink); text-decoration-color: var(--ink); }
+.hero-links svg { width: 16px; height: 16px; }
+.stage { perspective: none; height: auto; aspect-ratio: 16 / 11.4; }
+.stage-rig { transform: none !important; transition: none; }
+.stage .layer { transform: none !important; border-radius: 12px; border: 1px solid var(--line-2); box-shadow: var(--shadow-3); }
+.stage .l1 { width: 92%; left: 8%; top: 0; }
+.stage .l2 { width: 60%; left: 0; top: auto; bottom: 0; }
+.float { animation: none; }
+.wall .plane img { animation: none; }
+
+/* cards: hairline and paper, small radius steps */
+.tile, .cred, .metrics, .contact-card { box-shadow: none; }
+.contact-card { border-radius: 20px; }
+.tile:hover { transform: none; box-shadow: var(--shadow-2); border-color: var(--line-2); }
+.cred { transition: border-color .15s var(--ease); }
+.skill:hover, .skill[aria-pressed="true"] { transform: none; box-shadow: none; background: var(--bg-2); }
+.tags li { border-radius: 6px; background: var(--bg-2); border-color: transparent; color: var(--ink-2); font-weight: 400; }
+
+/* signature: a "passed" tick on every measured source line */
+.metric b { font-family: var(--sans); font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.metric small { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-3); }
+.metric small::before { content: ""; width: 9px; height: 5px; border-left: 1.5px solid var(--accent); border-bottom: 1.5px solid var(--accent); transform: translateY(-2px) rotate(-45deg); flex: none; }
+
+/* data bars: neutral steps, accent only on the held-out test window */
+.timeline .tr { background: #3f382f; } .timeline .ca { background: #736a5e; } .timeline .te { background: var(--accent); }
+.meta svg { flex: none; }
+.detail .tags li { background: var(--card); }
+
+/* Project navigation and case study hierarchy */
+#projects{padding-top:clamp(32px,5vw,68px)}
+.hero .role b,.tile .go{color:var(--accent)}
+.hero-links a,.foot a{padding-block:8px}
+.tile:focus-within{outline:3px solid var(--accent);outline-offset:4px}
+.tile .go{font-weight:600}
+.foot .wrap span:last-child{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px}
+@media(max-width:640px){
+ .hero .lede{font-size:16px;line-height:1.55;margin-bottom:22px}
+ .hero-links{gap:2px 16px;margin-top:12px}
+ .hero-links a{min-height:44px}
+ .sec-head{margin-bottom:24px}
+}
+@media(max-width:600px){
+ .demo{grid-template-columns:minmax(0,1fr)}
+ .demo-meta,.demo-open,.demo-facts li{min-width:0;overflow-wrap:anywhere}
+ .cs-body .next{display:grid;grid-template-columns:minmax(0,1fr)}
+ .cs-body .next a{min-width:0;width:100%;box-sizing:border-box}
+}
+@media(max-width:420px){.cs-body{overflow-wrap:anywhere}.cs-body .demo-facts{font-size:13px}.cs-body .demo-meta .kicker{line-height:1.4}}
+@media(max-width:420px){.demo-open{overflow:clip}.demo-open .browser{min-width:0}.cs-body section{max-width:100%}}

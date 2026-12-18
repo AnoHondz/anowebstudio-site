@@ -169,3 +169,25 @@ h1{font-size:clamp(38px,10.8vw,68px)}
 .v-tools button{min-height:36px;width:34px}
 .seg button{width:auto;font-size:12px}
 }
+
+.direct{margin-top:28px}
+.direct strong{display:block;font-size:21px;letter-spacing:-.6px;margin-bottom:12px}
+.direct a{display:flex;align-items:center;gap:10px;min-height:50px;overflow-wrap:anywhere;border-top:1px solid var(--line);font-size:15px;color:var(--ice)}
+.direct a:hover,.brief a:hover{text-decoration:underline}
+.direct span{flex:0 0 80px;color:var(--dim);font-size:13px}
+.foot nav{flex-wrap:wrap;gap:12px 24px}
+.brief{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 18px 14px;font-size:14px}
+.brief a{color:var(--ice);white-space:nowrap;font-weight:bold}
+dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+.v-body{min-height:0}
+.v-tools button[hidden]{display:none}
+.card strong span{transition:transform .2s}
+.card:hover strong span{transform:translate(2px,-2px)}
+@media(max-width:820px){
+  .brief{display:block;font-size:13px;padding:0 12px 10px}
+  .brief a{display:inline-block;padding:6px 0}
+  .direct a{font-size:14px}
+  .direct span{flex-basis:70px}
+  #nav.open{flex-wrap:wrap;gap:12px;font-size:14px}
+}
+@media(max-height:550px){.brief p{display:none}.v-head{flex-direction:row;align-items:center}.v-tools{width:auto}.v-head h3{font-size:16px}}

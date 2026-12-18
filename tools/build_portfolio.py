@@ -103,7 +103,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
                 ("/#contact", "Contact")]
     nav_html = "".join(f'<li><a href="{h}"{" aria-current=\"page\"" if t == nav else ""}>{t}</a></li>' for h, t in navlinks)
     return f"""<!doctype html>
-<html lang="en" class="no-js" data-theme="dark">
+<html lang="en" class="no-js" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -121,11 +121,11 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a0b0e">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f7f4ee">
+<meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/portfolio.css">
 <script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>
 </head>
@@ -144,7 +144,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 <footer class="foot">
   <div class="wrap">
     <span>© <span id="yr">2026</span> {NAME}</span>
-    <span><a href="{GITHUB}" rel="me">GitHub</a> · <a href="{LINKEDIN}" rel="me">LinkedIn</a> · <a href="mailto:{EMAIL}">Email</a> · <a href="{BUSINESS}">Ano Web Studio</a></span>
+    <span><a href="{GITHUB}" rel="me">GitHub</a> · <a href="{LINKEDIN}" rel="me">LinkedIn</a> · <a href="mailto:{EMAIL}">Email</a> · <a href="https://www.instagram.com/ano.hondz/" rel="me">Instagram</a> · <a href="{BUSINESS}">Ano Web Studio</a></span>
   </div>
 </footer>
 <script src="/assets/portfolio.js"></script>
@@ -157,7 +157,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 PERSON = {
     "@type": "Person", "name": NAME, "url": f"{SITE}/", "email": f"mailto:{EMAIL}",
     "jobTitle": "Software Engineer & AI Systems Developer", "image": f"{SITE}/assets/img/headshot.webp",
-    "sameAs": [GITHUB, LINKEDIN],
+    "sameAs": [GITHUB, LINKEDIN, "https://www.instagram.com/ano.hondz/"],
     "alumniOf": {"@type": "CollegeOrUniversity", "name": "Strayer University"},
     "knowsAbout": ["Python", "TypeScript", "React", "FastAPI", "Flask", "SQL", "Machine learning", "AI agents", "Computer vision"],
 }
@@ -877,10 +877,10 @@ def tile_visual(slug: str) -> str:
 
 
 SUMMARIES = {
-    "scorpred": "Soccer, NBA and NFL analytics: a calibrated Random Forest validated on 1,518 held-out matches and tested against bookmaker odds, plus PropMadness for player props.",
-    "ano-web-studio": "Multi-agent automation that discovers businesses, audits their websites, generates a unique demo site for each and gates outreach behind an AI reviewer.",
-    "content-studio": "Local video pipeline that turns long videos into captioned 9:16 clips, and Film Room: YOLO11 player detection, ByteTrack tracking and ball trajectories, benchmarked on hand-labelled frames.",
-    "ano-desktop": "PySide6/QML desktop assistant: local models by default, provider switching, persistent memory and tools that ask before they act.",
+    "scorpred": "I tested a soccer prediction model on 1,518 held-out matches and compared its forecasts with bookmaker odds. The tests showed no consistent betting edge.",
+    "ano-web-studio": "I built a pipeline that audits local businesses’ websites and generates responsive demos. It produced 216 distinct designs, with outreach held for approval.",
+    "content-studio": "I automated vertical video editing and built a basketball tracking system. On hand-labeled frames, player detection F1 rose from 0.69 to 0.82.",
+    "ano-desktop": "I built a desktop assistant that runs local models, remembers context and asks permission before taking actions. More than 1,700 tests cover its behavior.",
 }
 TILE_CLS = {"scorpred": "t-score", "ano-web-studio": "t-aws", "content-studio": "t-content", "ano-desktop": "t-desk"}
 
@@ -906,32 +906,38 @@ def home() -> str:
     </div>
     <h1>{NAME}</h1>
     <p class="role">Software Engineer &amp; <b>AI Systems Developer</b></p>
-    <p class="lede">I build backend systems, AI automation and data-driven tools, and I test and measure whether they work.</p>
+    <p class="lede">I build Python APIs and AI tools for small businesses and sports analysis. My projects range from auditing websites to tracking players on video.</p>
     <div class="btns">
       <a class="btn btn-primary" href="#projects">View projects {ic("down")}</a>
       <a class="btn" href="{RESUME}" download>{ic("download")}Résumé</a>
-      <a class="btn" href="{GITHUB}" rel="me">{ic("github")}GitHub</a>
-      <a class="btn" href="{LINKEDIN}" rel="me">{ic("linkedin")}LinkedIn</a>
+    </div>
+    <div class="hero-links">
+      <a href="{GITHUB}" rel="me">{ic("github")}GitHub</a>
+      <a href="{LINKEDIN}" rel="me">{ic("linkedin")}LinkedIn</a>
+      <a href="{BUSINESS}#work">Web design portfolio ↗</a>
     </div>
     <div class="meta">
       <span>{ic("cap")}B.S. Information Technology, Strayer University · expected March 2027</span>
       <span>{ic("globe")}US based · remote, hybrid or relocation</span>
     </div>
   </div>
-  <div class="stage" data-stage aria-hidden="true">
+  <div class="stage" aria-hidden="true">
     <div class="stage-rig">
       <div class="layer l1">{img("aws-pipeline.webp", "", 1600, 1000, eager=True)}</div>
-      <div class="layer l2 float d2">{img("pm-card.webp", "", 1079, 592)}</div>
-      <div class="layer l3 float d3">{img("desk-chat.webp", "", 380, 560)}</div>
-      <div class="chip c1 float"><b>11,207</b>businesses discovered</div>
-      <div class="chip c2 float d2"><b>4,000+</b>automated tests</div>
+      <div class="layer l2">{img("pm-card.webp", "", 1079, 592)}</div>
     </div>
   </div>
 </div></section>
 
+<section id="projects" aria-labelledby="h-proj"><div class="wrap">
+  <div class="sec-head"><div><span class="eyebrow">Selected work</span><h2 id="h-proj">Engineering projects</h2></div>
+  <p>Explore the architecture, test results and tradeoffs behind each project.</p></div>
+  <div class="bento">{tiles}</div>
+</div></section>
+
 <section id="achievements" aria-labelledby="h-ach" style="padding-top:24px"><div class="wrap">
-  <div class="sec-head"><div><span class="eyebrow">Engineering results</span><h2 id="h-ach">Measured, not estimated</h2></div>
-  <p>Numbers from my own systems' databases and test suites, counted on 8 December 2026.</p></div>
+  <div class="sec-head"><div><span class="eyebrow">Project metrics</span><h2 id="h-ach">Engineering in numbers</h2></div>
+  <p>From my project databases and test suites as of December 8, 2026.</p></div>
   <div class="metrics reveal">
     <div class="metric"><b data-count="11200" data-suffix="+">11,200+</b><span>businesses discovered by Ano Web Studio's lead finder</span><small>11,207 records</small></div>
     <div class="metric"><b data-count="11100" data-suffix="+">11,100+</b><span>websites audited against 19 evidence-backed rules</span><small>11,137 sites</small></div>
@@ -939,12 +945,6 @@ def home() -> str:
     <div class="metric"><b data-count="4000" data-suffix="+">4,000+</b><span>automated tests across these projects</span><small>pytest + Playwright</small></div>
   </div>
   <p class="source">Also: 5,157 qualified leads · 314 AI design reviews with 191 automatic rebuilds.</p>
-</div></section>
-
-<section id="projects" aria-labelledby="h-proj"><div class="wrap">
-  <div class="sec-head"><div><span class="eyebrow">Selected work</span><h2 id="h-proj">Projects</h2></div>
-  <p>Each case study covers the problem, architecture, testing, real results and what didn't work.</p></div>
-  <div class="bento">{tiles}</div>
 </div></section>
 
 <section id="skills" aria-labelledby="h-skills"><div class="wrap">
@@ -968,9 +968,9 @@ def home() -> str:
     <div class="fact"><span>Location</span><b>United States, open to remote, hybrid or relocation</b></div>
   </div>
   <div class="text">
-    <p>I'm an Information Technology undergraduate at Strayer University who learns best by building. Most of what I know about software engineering comes from projects I designed, shipped and had to keep running: a web studio's automation platform, a sports analytics app, a desktop assistant and a video pipeline.</p>
-    <p>My approach is the same in each: define what \"correct\" means, write tests for it, measure the result, and automate the parts that don't need a person. When a model is involved, I put deterministic checks and guardrails around it, and I report its limits as clearly as its results. ScorPred's write-up says that it hasn't beaten the betting market.</p>
-    <p>I'm especially interested in intelligent software systems: how to make AI agents reliable, evaluable and safe enough to act on their own. I plan to pursue graduate study in AI after my degree, and I'm looking for engineering roles where I can learn from strong teams while contributing to real production work.</p>
+    <p>I study Information Technology at Strayer University. Running Ano Web Studio taught me how much work happens before a customer sees a website. I built tools to find businesses, audit their sites and turn those findings into design previews.</p>
+    <p>Sport shapes my other projects. As a soccer midfielder, I’m interested in the decisions that happen before a shot. ScorPred lets me test predictions against match data. Film Room lets me study movement on video.</p>
+    <p>I’m looking for a software engineering role where I can build reliable backend services and test how well AI features work for real users.</p>
   </div>
 </div></section>
 
