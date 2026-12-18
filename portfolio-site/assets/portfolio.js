@@ -449,3 +449,36 @@
 
   var yr = document.getElementById("yr"); if (yr) yr.textContent = new Date().getFullYear();
 })();
+
+/* Compact navigation and the Film Room comparison. */
+(() => {
+  const menu = document.querySelector('.menu');
+  if (menu) {
+    const close = () => menu.setAttribute('aria-expanded', 'false');
+    menu.onclick = () => menu.setAttribute('aria-expanded', menu.getAttribute('aria-expanded') !== 'true');
+    document.addEventListener('click', e => { if (!menu.contains(e.target)) close(); });
+    document.addEventListener('focusin', e => { if (!e.target.closest('.top')) close(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+        close();
+        menu.focus();
+      }
+    });
+  }
+  const video = document.querySelector('.film video');
+  if (!video) return;
+  const modes = document.querySelectorAll('.modes button');
+  modes.forEach(button => button.onclick = () => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    const view = button.dataset.view;
+    const time = video.currentTime;
+    const resume = !video.paused;
+    modes.forEach(b => b.setAttribute('aria-pressed', b === button));
+    video.setAttribute('aria-label', view === 'raw' ? 'Original basketball footage' : 'Basketball footage with player IDs and ball tracking');
+    video.poster = '/assets/media/fr-' + view + '-poster.jpg';
+    video.src = '/assets/media/fr-' + view + '.mp4';
+    video.onloadedmetadata = () => { if (time) video.currentTime = Math.min(time, video.duration); };
+    if (resume) video.play().catch(() => {});
+    else if (time) video.load();
+  });
+})();
