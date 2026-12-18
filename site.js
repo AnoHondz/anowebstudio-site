@@ -1,8 +1,17 @@
 const $ = id => document.getElementById(id);
+const mobileHeight = {
+  "cultured-crowns": 20592,
+  "okovanggoai": 16077,
+  "phone-depot": 26964,
+  "ciao-capri": 16557,
+  "edwards-catering": 15825,
+  "hot-house-yoga": 25185,
+  "mynd": 24987,
+  "onyx-skin": 19794
+};
 const WORK = [
   {id:'cultured-crowns', name:'Cultured Crowns Studio', type:'Beauty studio', group:'Beauty', note:'A lookbook leads visitors from hair, nails and lashes to pricing and online booking.'},
   {id:'phone-depot',name:'Phone Depot',type:'Retail',group:'Retail', note:'A bilingual storefront puts phones, repair options and prepaid plans in one place.'},
-  {id:'blizzard-research',name:'Blizzard Research',type:'Technology',group:'Technology', note:'An age check and research agreement introduce the catalog against an arctic backdrop.'},
   {id:'okovanggoai',name:'Okovanggo AI',type:'Technology',group:'Technology', note:'Three product pages give each AI platform its own introduction.'},
   {id:'ciao-capri', name:'Ciao Capri', type:'Italian restaurant', group:'Food', note:'A storefront photo sets the scene with a direct link to call the restaurant.'},
   {id:'edwards-catering', name:'Edwards Catering', type:'Family catering', group:'Food', note:'Event photography and a clear contact option help families plan a catered gathering.'},
@@ -22,7 +31,7 @@ function filter(group) {
     <button class="card" data-id="${w.id}" aria-label="View ${w.name} preview">
       <span class="frame"><img src="work/${w.id}-hero.webp" width="1440" height="900" loading="lazy" alt=""></span>
       <span class="meta">${w.type}</span>
-      <strong>${w.name} <span>↗</span></strong>
+      <strong>${w.name} <span><svg class="ico" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></strong>
       <span class="desc">${w.note}</span>
     </button>`).join('');
 }
@@ -38,33 +47,58 @@ function feature(delta) {
   featured = (featured + delta + 3) % 3;
   const w = WORK[featured];
   $('hero-img').src = 'work/' + w.id + '-hero.webp';
-  $('hero-img').alt = w.name + ' preview';
+  $('hero-phone').src = 'work/' + w.id + '-phone.webp';
+  $('expand').setAttribute('aria-label','Open '+w.name+' preview');
   $('featured').textContent = w.name;
-  $('counter').textContent = '0' + (featured + 1) + ' / 03';
+  Array.from($('counter').children).forEach((dot, idx) => dot.classList.toggle('active', idx === featured));
 }
 $('back').onclick = () => feature(-1);
 $('next').onclick = () => feature(1);
 const menu = document.querySelector('.menu');
 function toggle(open) {
   menu.setAttribute('aria-expanded',open);
-  menu.textContent = open ? '×' : '☰';
   $('nav').classList.toggle('open',open);
 }
-menu.onclick = () => toggle(!$('nav').classList.contains('open'));
+menu.onclick = () => {
+  const open = !$('nav').classList.contains('open');
+  toggle(open);
+  if (open) $('nav').querySelector('a').focus({preventScroll:true});
+};
 document.querySelector('header').addEventListener('click',e=>{if(e.target.closest('a'))toggle(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape' && $('nav').classList.contains('open')){toggle(false);menu.focus()}});
 let projects = WORK;
 // ---- full-page viewer ----
-const dlg = document.getElementById('viewer'), vImg = document.getElementById('v-img'), vBody = document.getElementById('v-body');
+const dlg = document.getElementById('viewer'), pages = $('v-pages'), vBody = document.getElementById('v-body');
 let cur = 0, mode = 'desk';
 function show(i){
   cur = (i + projects.length) % projects.length; const w = projects[cur];
   document.getElementById('v-title').textContent = w.name;
-  $('v-type').textContent = w.type;
   $('brief-text').textContent = w.note;
   for (const id of ['v-next','v-prev']) $(id).hidden = projects.length < 2;
-  vImg.src = `work/${w.id}-${mode === 'desk' ? 'page' : 'phonepage'}.webp`;
-  vImg.alt = `${w.name} preview, ${mode === 'desk' ? 'computer' : 'phone'} view`;
+  const mobile = mode === 'mob';
+  const height = mobile ? mobileHeight[w.id] : 0;
+  const strips = mobile ? Math.ceil(height / 3168) : 1;
+  const images = Array.from({length: strips}, (_, index) => {
+    const img = new Image();
+    if (!index) img.id = 'v-img';
+    img.alt = index ? '' : w.name + (mobile ? ' phone preview' : ' desktop preview');
+    if (mobile) {
+      img.width = 1170;
+      img.height = Math.min(3168, height - index * 3168);
+      img.loading = index > 0 ? 'lazy' : 'eager';
+    }
+    img.decoding = 'async';
+    img.onerror = () => {
+      if (img.parentNode !== pages) return;
+      const fallback = new Image();
+      fallback.alt = w.name + ' preview';
+      fallback.src = 'work/' + w.id + (mobile ? '-phonepage.webp' : '-hero.webp');
+      pages.replaceChildren(fallback);
+    };
+    img.src = mobile ? 'work/mobile/' + w.id + '-' + index + '.webp' : 'work/' + w.id + '-page.webp';
+    return img;
+  });
+  pages.replaceChildren(...images);
   vBody.scrollTop = 0;
 }
 function setMode(m){
@@ -79,6 +113,7 @@ function openProject(items,i) {
   cur = i;
   setMode(matchMedia('(max-width:760px)').matches ? 'mob' : 'desk');
   dlg.showModal();
+  vBody.scrollTop = 0;
 }
 grid.onclick = e => {
   const target = e.target.closest('[data-id]');
@@ -93,7 +128,7 @@ $('inquire').onclick = () => {
   }
   dlg.close();
 };
-$('expand').onclick = () => openProject(WORK,featured);
+$('expand').onclick = () => openProject(WORK.slice(0,3),featured);
 document.getElementById('v-desk').onclick = () => setMode('desk');
 document.getElementById('v-mob').onclick = () => setMode('mob');
 document.getElementById('v-prev').onclick = () => show(cur - 1);
@@ -109,6 +144,10 @@ document.querySelectorAll('[data-plan]').forEach(a => a.addEventListener('click'
 // Contact form: sent to Netlify Forms (which emails it to you). If that isn't available, fall back to the email app.
 document.getElementById('form').addEventListener('submit', async e => {
   e.preventDefault();
+  if (location.protocol === 'file:') {
+    $('form-note').textContent = 'Local preview only. This form sends requests on the live site.';
+    return;
+  }
   const form = e.target, f = new FormData(form), btn = document.getElementById('send');
   btn.disabled = true; btn.textContent = 'Sending…';
   try {
@@ -120,7 +159,45 @@ document.getElementById('form').addEventListener('submit', async e => {
   } catch (err) {
     const body = `Name: ${f.get('name')}\nBusiness: ${f.get('business')}\nEmail: ${f.get('email')}\nCurrent website: ${f.get('site') || '-'}\nPhone: ${f.get('phone') || '-'}\nPlan: ${f.get('plan')}\n\n${f.get('msg') || ''}`;
     location.href = 'mailto:anotida.h@anowebstudio.com?subject=' + encodeURIComponent('Free preview: ' + f.get('business')) + '&body=' + encodeURIComponent(body);
-    btn.disabled = false; btn.textContent = 'Request my preview ↗';
+    btn.disabled = false; btn.textContent = 'Request my preview';
     $('form-note').textContent = 'We could not send the form. Send the draft in your email app or contact anotida.h@anowebstudio.com.';
   }
 });
+document.addEventListener('click', e => {
+  if (!e.target.closest('header')) toggle(false);
+});
+document.addEventListener('focusin', e => {
+  if (!e.target.closest('header')) toggle(false);
+});
+$('copy').onclick = async () => {
+  const address = document.querySelector('.direct .email').textContent.trim();
+  try {
+    await navigator.clipboard.writeText(address);
+    $('copied').textContent = 'Email copied';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(document.querySelector('.direct .email'));
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    $('copied').textContent = 'Email selected. Use Copy to save it.';
+  }
+};
+
+// Change projects on deliberate horizontal swipes, leaving vertical scrolling and pinch zoom native.
+function swipe(element, move) {
+  let start = null;
+  element.addEventListener('touchstart', e => {
+    start = e.touches.length === 1 ? e.touches[0] : null;
+  }, {passive:true});
+  element.addEventListener('touchcancel', () => start = null);
+  element.addEventListener('touchend', e => {
+    if (!start || e.touches.length || window.visualViewport?.scale > 1.01) return;
+    const dx = e.changedTouches[0].clientX - start.clientX;
+    const dy = e.changedTouches[0].clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
+  }, {passive:true});
+}
+swipe($('expand'), feature);
+swipe(vBody, delta => { if (projects.length > 1) show(cur + delta); });
