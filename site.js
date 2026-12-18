@@ -1,35 +1,64 @@
-/* anowebstudio.com page script (moved out of index.html so the Content-Security-Policy can block inline scripts) */
-// ---- the previews (HD screenshots in /work) ----
+const $ = id => document.getElementById(id);
 const WORK = [
+  {id:'blizzard-research',name:'Blizzard Research',type:'Technology',note:'An age and research-use check set against an arctic landscape.'},
+  {id:'phone-depot',name:'Phone Depot',type:'Retail',note:'A bilingual storefront for comparing phones, plans and repairs.'},
+  {id:'okovanggoai',name:'Okovanggo AI',type:'Technology',note:'A studio homepage that introduces three AI platforms.'},
   {id:'ciao-capri', name:'Ciao Capri', type:'Italian restaurant', note:'A warm Italian look built around their own storefront photo.'},
-  {id:'laser-car-wash', name:'Ye Olde Laser Car Wash', type:'24-hour car wash', note:'Prices and the unlimited plan right at the top.'},
+  {id:'cultured-crowns', name:'Cultured Crowns Studio', type:'Beauty studio', note:'Explore hair, nail and lash services, check prices and book with a Richmond stylist.'},
   {id:'edwards-catering', name:'Edwards Catering', type:'Family catering', note:'An elegant layout using their own event photos.'},
   {id:'hot-house-yoga', name:'Hot House Yoga', type:'Hot yoga studio', note:'Bold type with one clear button: start your intro.'},
   {id:'mynd', name:'MYND Conservatory', type:'Yoga and movement studio', note:'A calm, earthy design with an easy Book a class button.'},
   {id:'onyx-skin', name:'Onyx Skin Oasis', type:'Skincare studio', note:'A soft, spa-like feel with Call and Book always close.'},
 ];
-const grid = document.getElementById('grid');
-grid.innerHTML = WORK.map((w, i) => `
-  <article class="card reveal">
-    <button class="shot" data-i="${i}" aria-label="See the full ${w.name} preview">
-      <div class="browser"><div class="bar"><i></i><i></i><i></i></div>
-        <picture>
-          <source media="(max-width: 760px)" srcset="work/${w.id}-phone.webp" width="600" height="1298">
-          <img src="work/${w.id}-hero.webp" alt="${w.name} homepage preview" width="1920" height="1200" decoding="async">
-        </picture></div>
-      <span class="open">See full page ↗</span>
-    </button>
-    <div class="info">
-      <div><h3>${w.name}</h3><div class="type">${w.type}</div><p>${w.note}</p></div>
-      <button class="view" data-i="${i}">View full page →</button>
-    </div>
-  </article>`).join('');
 
+const groups = ['Technology','Retail','Technology','Food','Beauty','Food','Wellness','Wellness','Wellness'];
+const filters = document.querySelector('.filters');
+const grid = $('grid');
+let list = WORK;
+function filter(group) {
+  list = WORK.filter((w,i) => group === 'All' || groups[i] === group);
+  for (const el of filters.children) el.setAttribute('aria-pressed', el.textContent === group);
+  grid.innerHTML = list.map(w => `
+    <button class="card" data-id="${w.id}" aria-label="View ${w.name} preview">
+      <span class="frame"><img src="work/${w.id}-hero.webp" width="1440" height="900" loading="lazy" alt=""></span>
+      <span class="meta">${w.type}</span>
+      <strong>${w.name} <span>↗</span></strong>
+      <span class="desc">${w.note}</span>
+    </button>`).join('');
+}
+for (const name of ['All', ...new Set(groups)]) {
+  const button = document.createElement('button');
+  button.textContent = name;
+  button.onclick = () => filter(name);
+  filters.append(button);
+}
+filter('All');
+let featured = 0;
+function feature(delta) {
+  featured = (featured + delta + 3) % 3;
+  const w = WORK[featured];
+  $('hero-img').src = 'work/' + w.id + '-hero.webp';
+  $('hero-img').alt = w.name + ' preview';
+  $('featured').textContent = w.name;
+  $('counter').textContent = '0' + (featured + 1) + ' / 03';
+}
+$('back').onclick = () => feature(-1);
+$('next').onclick = () => feature(1);
+const menu = document.querySelector('.menu');
+function toggle(open) {
+  menu.setAttribute('aria-expanded',open);
+  menu.textContent = open ? '×' : '☰';
+  $('nav').classList.toggle('open',open);
+}
+menu.onclick = () => toggle(!$('nav').classList.contains('open'));
+document.querySelector('header').addEventListener('click',e=>{if(e.target.closest('a'))toggle(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && $('nav').classList.contains('open')){toggle(false);menu.focus()}});
+let projects = WORK;
 // ---- full-page viewer ----
 const dlg = document.getElementById('viewer'), vImg = document.getElementById('v-img'), vBody = document.getElementById('v-body');
-let cur = 0, mode = 'desk', lenis = null;
+let cur = 0, mode = 'desk';
 function show(i){
-  cur = (i + WORK.length) % WORK.length; const w = WORK[cur];
+  cur = (i + projects.length) % projects.length; const w = projects[cur];
   document.getElementById('v-title').textContent = w.name;
   document.getElementById('v-type').textContent = w.type;
   vImg.src = `work/${w.id}-${mode === 'desk' ? 'page' : 'phonepage'}.webp`;
@@ -42,35 +71,24 @@ function setMode(m){
   document.getElementById('v-mob').setAttribute('aria-pressed', m === 'mob');
   show(cur);
 }
-// phone or laptop? (small screen, or a touch screen that isn't tablet-wide)
-const isPhone = () => matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1024px) and (orientation: portrait)').matches;
-grid.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return;
-  setMode(isPhone() ? 'mob' : 'desk'); show(+b.dataset.i); dlg.showModal(); lenis && lenis.stop(); });
 
-// swipe rows on phones: little dots that follow the swipe
-document.querySelectorAll('[data-swipe]').forEach(row => {
-  const dots = document.createElement('div'); dots.className = 'dots'; dots.setAttribute('aria-hidden', 'true');
-  const items = [...row.children];
-  dots.innerHTML = items.map(() => '<i></i>').join('');
-  row.after(dots);
-  const mark = () => {
-    const mid = row.scrollLeft + row.clientWidth / 2;
-    let best = 0, d = 1e9;
-    items.forEach((it, i) => { const c = it.offsetLeft + it.offsetWidth / 2, dd = Math.abs(c - mid); if (dd < d) { d = dd; best = i; } });
-    [...dots.children].forEach((dot, i) => dot.classList.toggle('on', i === best));
-  };
-  row.addEventListener('scroll', () => requestAnimationFrame(mark), {passive: true});
-  // pricing starts on the most popular plan
-  const start = row.querySelector('[data-start]');
-  const go = () => { if (start && row.scrollWidth > row.clientWidth) row.scrollLeft = start.offsetLeft - (row.clientWidth - start.offsetWidth) / 2; mark(); };
-  addEventListener('load', go); go();
-});
+function openProject(items,i) {
+  projects = items;
+  cur = i;
+  setMode(matchMedia('(max-width:760px)').matches ? 'mob' : 'desk');
+  dlg.showModal();
+}
+grid.onclick = e => {
+  const target = e.target.closest('[data-id]');
+  if (target) openProject(list,list.findIndex(w=>w.id===target.dataset.id));
+};
+$('expand').onclick = () => openProject(WORK,featured);
 document.getElementById('v-desk').onclick = () => setMode('desk');
 document.getElementById('v-mob').onclick = () => setMode('mob');
 document.getElementById('v-prev').onclick = () => show(cur - 1);
 document.getElementById('v-next').onclick = () => show(cur + 1);
 document.getElementById('v-close').onclick = () => dlg.close();
-dlg.addEventListener('close', () => lenis && lenis.start());
+
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
 
@@ -91,36 +109,7 @@ document.getElementById('form').addEventListener('submit', async e => {
   } catch (err) {
     const body = `Name: ${f.get('name')}\nBusiness: ${f.get('business')}\nEmail: ${f.get('email')}\nCurrent website: ${f.get('site') || '-'}\nPhone: ${f.get('phone') || '-'}\nPlan: ${f.get('plan')}\n\n${f.get('msg') || ''}`;
     location.href = 'mailto:anotida.h@anowebstudio.com?subject=' + encodeURIComponent('Free preview: ' + f.get('business')) + '&body=' + encodeURIComponent(body);
-    btn.disabled = false; btn.textContent = 'Send and get my free preview';
+    btn.disabled = false; btn.textContent = 'Request my preview ↗';
+    $('form-note').textContent = 'We could not send the form. Send the draft in your email app or contact anotida.h@anowebstudio.com.';
   }
 });
-
-// ---- motion (skipped if the visitor prefers less motion) ----
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (window.gsap && window.ScrollTrigger && !reduce) {
-  gsap.registerPlugin(ScrollTrigger);
-  if (window.Lenis) {
-    lenis = new Lenis({lerp: 0.12});
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add(t => lenis.raf(t * 1000));
-    gsap.ticker.lagSmoothing(0);
-    document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-      const t = document.querySelector(a.getAttribute('href'));
-      if (t) { e.preventDefault(); lenis.scrollTo(t, {offset: a.getAttribute('href') === '#top' ? 0 : -76}); }
-    }));
-  }
-  // fade sections in as they come on screen (the browser's own visibility check, so it works with any scrolling)
-  const show = el => { if (el.dataset.shown) return; el.dataset.shown = 1; gsap.to(el, {opacity: 1, y: 0, duration: .8, ease: 'power3.out'}); };
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), {rootMargin: '0px 0px -8% 0px'});
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-  // safety net: nothing stays hidden, whatever happens
-  setTimeout(() => document.querySelectorAll('.reveal').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; }), 4000);
-  gsap.from('.s-c', {y: 80, opacity: 0, duration: 1.2, delay: .2, ease: 'power3.out'});
-  gsap.from('.s-l', {x: 60, opacity: 0, duration: 1.2, delay: .45, ease: 'power3.out'});
-  gsap.from('.s-r', {x: -60, opacity: 0, duration: 1.2, delay: .45, ease: 'power3.out'});
-  gsap.from('.stage .ph', {y: 60, opacity: 0, duration: 1.1, delay: .7, ease: 'power3.out'});
-  gsap.to('.s-l', {rotateY: 8, ease: 'none', scrollTrigger: {trigger: '.stage', start: 'top 80%', end: 'bottom top', scrub: true}});
-  gsap.to('.s-r', {rotateY: -8, ease: 'none', scrollTrigger: {trigger: '.stage', start: 'top 80%', end: 'bottom top', scrub: true}});
-} else {
-  document.documentElement.classList.remove('js');
-}
