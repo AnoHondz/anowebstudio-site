@@ -1,0 +1,73 @@
+/* Homepage */
+:root{--accent:#164bca;--ink:#12171e;--bg:#fff;--display:"Instrument Sans",Arial,sans-serif}
+body{background:white;color:var(--ink)}
+.wrap{max-width:1260px;width:92%;padding-inline:0}
+.top .wrap{height:76px}
+.top .brand img{border-radius:50%;object-fit:cover}
+.top .btn{color:var(--ink);background:none;box-shadow:none;border:0;border-radius:0;text-decoration:underline;text-underline-offset:5px}
+.intro-work,.reel{display:grid;grid-template-columns:1.52fr 1fr;gap:6%;align-items:center}
+.intro-work{padding-block:clamp(50px,5.6vw,88px)}
+.intro-work h1{margin:0;font:600 clamp(60px,8.6vw,116px)/.97 var(--display);letter-spacing:-.075em}
+.intro-work h1 span,.summary a:first-child,.record:hover h3{color:var(--accent)}
+.summary p{font:400 clamp(19px,1.58vw,24px)/1.45 var(--display);letter-spacing:-.024em;max-width:35ch;color:var(--ink)}
+.summary div{display:flex;gap:clamp(16px,2vw,32px);margin-top:22px;flex-wrap:wrap}
+.summary a,.notes a{font:600 16px/1.7 var(--display);text-decoration:none;border-bottom:1px solid}
+.summary a:hover,.notes a:hover{border-color:transparent}
+.screening{background:#10151a;color:white;padding:clamp(34px,4vw,64px) 0}
+.reel .film,.reel video{border:0;box-shadow:none;padding:0;border-radius:0;margin:0}
+.index-label,.asof,.record small{font:500 12px/1.65 "JetBrains Mono",monospace;color:#535e6b}
+.index-label{text-transform:uppercase;letter-spacing:.045em}
+.notes .index-label{color:#b2caff}
+.notes h2,.project-index h2{font:600 clamp(40px,4vw,62px)/1.06 var(--display);letter-spacing:-.055em;margin:18px 0;color:inherit}
+.notes p{max-width:39ch;font-size:17px;color:#c8cfd5;line-height:1.55}
+.notes a{color:white}
+.notes .modes{margin:24px 0;width:fit-content;background:transparent;border:1px solid #79818a;padding:0;border-radius:3px}
+.notes .modes button{min-height:44px;min-width:110px;border-radius:1px;font-size:14px}
+.notes :focus-visible{outline:3px solid #95bcff;outline-offset:4px}
+.project-index{padding-block:74px}
+.project-index h2{margin:0 0 42px}
+.record{display:grid;grid-template-columns:1fr 1.3fr 2fr 32px;gap:3%;padding:36px 0;border-top:1px solid #c7ccd2;text-decoration:none;color:inherit}
+.record h3{font:600 clamp(23px,2vw,31px)/1.16 var(--display);letter-spacing:-.045em;margin:0}
+.record p{font:400 17px/1.55 var(--display);color:#38424e;margin:0 0 12px}
+.record span:last-child{font:400 26px/1 Arial;text-align:right}
+.record:last-of-type{border-bottom:1px solid #c7ccd2}
+.asof{margin-top:16px}
+#skills,#about{background:#f5f6f8}
+#skills .eyebrow,#credentials .eyebrow{display:none}
+#skills .seg,#skills button,.contact-card,.fact,.cred{border-radius:4px;box-shadow:none}
+#contact .contact-card{background:#10151a;color:white;box-shadow:none;border:0;border-radius:0}
+#contact .contact-card :is(h2,p,.eyebrow){color:white}
+#contact .links a{background:transparent;border:0;border-radius:0;border-bottom:1px solid #46525b;padding-inline:0;box-shadow:none;color:white}
+#contact .links a:hover{color:#b2caff}
+#contact .links a:before{background-color:currentColor}
+.foot .wrap>span:first-child{display:block}
+@media(max-width:760px){.foot .wrap{display:grid;gap:12px}.foot .wrap>span{display:block;line-height:2}}
+@media(max-width:900px){
+ .intro-work,.reel{grid-template-columns:1fr 1fr;gap:4%}
+ .record{grid-template-columns:1fr 1.7fr 28px}
+ .record .index-label{grid-column:1/-1;margin-bottom:12px}
+}
+@media(max-width:760px){
+ .wrap{width:89%}
+ .top .wrap{height:66px;gap:8px;padding:0}
+ .top .brand img{width:32px;height:32px}
+ .top .brand{letter-spacing:-.04em;font-size:15px}
+ .top .btn{font-size:13px;padding:0}
+ .intro-work,.reel{grid-template-columns:100%;gap:24px}
+ .intro-work{padding-block:42px}
+ .intro-work h1{font-size:clamp(46px,15.6vw,88px)}
+ .summary p,.notes p{font-size:17px}
+ .summary div{margin-top:16px;gap:20px}
+ .summary a{font-size:14px}
+ .notes h2{margin:10px 0}
+ .notes .modes{margin:18px 0}
+ .project-index{padding-block:48px}
+ .project-index h2{font-size:36px;margin-bottom:24px}
+ .record{grid-template-columns:1fr 25px;gap:12px;padding:24px 0}
+ .record .index-label{margin:0}
+ .record div{grid-column:1/-1}
+ .record span:last-child{grid-area:2/2}
+ .record h3{font-size:26px}
+ .record p{font-size:16px}
+}
+@media(max-width:365px){.top .brand img{display:none}.summary div{gap:14px}}
