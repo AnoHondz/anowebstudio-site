@@ -30,31 +30,31 @@
 # Short public link for the engineering portfolio.
 [[redirects]]
   from = "/ano"
-  to = "https://portfolio.anowebstudio.com/"
+  to = "https://dev.anowebstudio.com/"
   status = 302
 
-# The portfolio moved to its own site, portfolio.anowebstudio.com (source in /portfolio-site).
+# The portfolio moved to its own site, dev.anowebstudio.com (source in /portfolio-site).
 # Deploy order: only merge these rules once the new subdomain serves the portfolio over HTTPS.
 [[redirects]]
   from = "/portfolio/ano-lifts/*"
-  to = "https://portfolio.anowebstudio.com/"
+  to = "https://dev.anowebstudio.com/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/portfolio"
-  to = "https://portfolio.anowebstudio.com/"
+  to = "https://dev.anowebstudio.com/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/portfolio/*"
-  to = "https://portfolio.anowebstudio.com/:splat"
+  to = "https://dev.anowebstudio.com/:splat"
   status = 301
   force = true
 
 [[redirects]]
   from = "/portfolio-site/*"
-  to = "https://portfolio.anowebstudio.com/:splat"
+  to = "https://dev.anowebstudio.com/:splat"
   status = 301
   force = true

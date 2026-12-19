@@ -1,4 +1,4 @@
-"""Builds the static portfolio site in /portfolio-site (served at portfolio.anowebstudio.com) from the content below (shared header, footer and metadata).
+"""Builds the static portfolio site in /portfolio-site (served at dev.anowebstudio.com) from the content below (shared header, footer and metadata).
 
     python tools/build_portfolio.py
 
@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "portfolio-site"
 DATA = Path(__file__).resolve().parent / "data"
-SITE = "https://portfolio.anowebstudio.com"
+SITE = "https://dev.anowebstudio.com"
 BUSINESS = "https://anowebstudio.com/"
 NAME = "Anotida Hondonga"
 EMAIL = "hondonga05@gmail.com"
