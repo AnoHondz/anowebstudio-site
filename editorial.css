@@ -1,0 +1,52 @@
+/* Studio typography and layout */
+:root{--ink:#172f29;--dim:#495951;--blue:#195343;--wash:#f2f3eb;--line:#d6dad1;--display:Inter,Arial,sans-serif}
+body,header{background:#fcfbf6}
+header{backdrop-filter:none}
+.logo{letter-spacing:-.06em;font-weight:650}
+.logo svg{width:30px;color:var(--blue)}
+.bar{height:78px}
+.bar .call{display:none}
+.btn,.bar .btn,.filters button,.menu,.caption button,.frame,.plans .plan,.extras>*,.contact-box,.proof,.chooser>div,.chooser button,.stage .try,.demo-tag,.experience,.options button,.badge{
+ border-radius:3px;box-shadow:none
+}
+.btn:hover,.filters button[aria-pressed=true],.caption button:hover,.sample-action:hover{background:var(--ink);border-color:var(--ink)}
+.outline,.btn-line{background:transparent;border-color:#8b9b93}
+.hero{grid-template-columns: .91fr 1.09fr;gap:5%;padding-block:clamp(60px,7.5vw,118px)}
+.hero h1,h2,.proof h3{font:400 clamp(50px,5.6vw,81px)/1.02 Georgia,serif;letter-spacing:-.055em}
+.hero h1{margin:24px 0}
+.hero em{font-style:italic;letter-spacing:-.058em}
+.hero em:after,.label:before,.stage:before,.stage .chrome,.stage .device,.stage .zoom{display:none}
+.pitch p{font-size:clamp(16px,1.26vw,19px);max-width:45ch}
+.pitch p a{text-decoration:underline;text-underline-offset:4px}
+.pitch .label,.label{font:600 11px/1.6 Inter,Arial,sans-serif;letter-spacing:.13em}
+.terms{flex-wrap:wrap}
+.stage{background:#e7e1d8;border-radius:0;aspect-ratio:1.6}
+.stage .desktop{inset:0;width:100%;border-radius:0;border:0;box-shadow:none}
+.stage .try{bottom:0;left:0;padding:16px 20px;background:#fcfbf6;color:var(--ink)}
+.stage:hover .try{color:white}
+.caption{margin-top:10px}
+.caption strong{font-size:16px;font-weight:550}
+.caption button,#next{border:0;background:none;color:var(--ink);box-shadow:none}
+.caption button:hover,#next:hover{background:#e4e8df}
+#counter{display:none}
+#work{background:white;border-block:1px solid var(--line);padding-top:64px}
+h2{font-size:clamp(40px,4.6vw,66px)}
+.proof{background:#153d32}
+.proof .label,.proof a,.proof p,.counts small{color:#e1ebe5}
+.proof h3{font-size:clamp(32px,3.3vw,48px)}
+.card .frame,.card .frame img,.card strong span{border-radius:2px;box-shadow:none}
+.card strong,.steps h3,.plan h3{font-weight:550}
+.plans .plan.recommended{border-color:var(--blue);box-shadow:none;background:var(--wash)}
+@media(max-width:820px){
+ .hero{grid-template-columns:100%;gap:36px;padding:44px 0 30px}
+ .hero h1{font-size:clamp(42px,11.9vw,74px);margin:16px 0}
+ .hero p{font-size:16px}
+ .bar{height:66px}
+ .logo svg{width:24px}
+ #work{padding-top:40px}
+ .caption{gap:3px}
+ .caption strong{font-size:15px}
+}
+@media(max-width:380px){.bar .logo{font-size:16px}.bar .btn{padding-inline:10px}.terms{gap:7px}}
+
+@media(max-width:365px){.hero h1{font-size:11.6vw}.pitch .label{font-size:9px}}
