@@ -1,4 +1,4 @@
-"""Playwright QA for /portfolio: every page at desktop, tablet and phone sizes in the dark theme (the site is dark only).
+"""Playwright QA for /portfolio: every page at desktop, tablet and phone sizes in the light theme (the site is light only).
 
     python -m http.server 8795      (in portfolio-site/)
     python tools/qa_portfolio.py [base_url] [shots_dir]
@@ -27,9 +27,9 @@ def main() -> int:
     checked_links: dict[str, int] = {}
     with sync_playwright() as p:
         b = p.chromium.launch()
-        for theme in ("dark",):
+        for theme in ("light",):
             for size, (w, h) in SIZES.items():
-                ctx = b.new_context(viewport={"width": w, "height": h}, color_scheme="dark", accept_downloads=True)
+                ctx = b.new_context(viewport={"width": w, "height": h}, color_scheme="light", accept_downloads=True)
                 ctx.add_init_script(f"localStorage.setItem('ah-theme', '{theme}')")
                 pg = ctx.new_page()
                 errors: list[str] = []
@@ -53,9 +53,16 @@ def main() -> int:
                         .then(a => a.filter(i => !i.naturalWidth).map(i => i.getAttribute('src')))""")
                     if broken:
                         problems.append(f"{tag}: broken images {broken}")
+                    if size == "phone" and path == "/scorpred/":
+                        for index, expected in enumerate([("54.2%",), ("912 bets", "650 bets", "+2.6%")]):
+                            chart = pg.locator("[data-chart]").nth(index)
+                            chart.locator("button[data-state]").last.click()
+                            table = chart.locator(".chart-readings")
+                            if not table.is_visible() or any(v not in table.inner_text() for v in expected):
+                                problems.append(f"{tag}: mobile table {index + 1} did not update")
                     applied = pg.evaluate("getComputedStyle(document.body).backgroundColor")
-                    dark = applied in ("rgb(10, 11, 14)",)
-                    if dark != (theme == "dark"):
+                    light = applied == "rgb(250, 249, 245)"  # profile.css --bg (#faf9f5)
+                    if light != (theme == "light"):
                         problems.append(f"{tag}: theme not applied (bg {applied})")
                     if SHOTS and path in ("/", "/ano-web-studio/", "/scorpred/"):
                         SHOTS.mkdir(parents=True, exist_ok=True)
@@ -81,14 +88,14 @@ def main() -> int:
                                     problems.append(f"{tag}: missing anchor #{u.fragment}")
                 ctx.close()
 
-        # interactions: dark even when the OS prefers light, diagram nodes update, résumé downloads
-        ctx = b.new_context(viewport={"width": 1440, "height": 900}, color_scheme="light", accept_downloads=True)
+        # interactions: light even when the OS prefers dark, diagram nodes update, résumé downloads
+        ctx = b.new_context(viewport={"width": 1440, "height": 900}, color_scheme="dark", accept_downloads=True)
         pg = ctx.new_page()
         pg.goto(BASE + "/")
-        if pg.evaluate("document.documentElement.dataset.theme") != "dark" or pg.locator("[data-theme-toggle]").count():
-            problems.append("site is not dark only")
+        if pg.evaluate("document.documentElement.dataset.theme") != "light" or pg.locator("[data-theme-toggle]").count():
+            problems.append("site is not light only")
         with pg.expect_download() as d:
-            pg.click("a.btn[download] >> nth=1")
+            pg.click("a.btn[download] >> nth=0")
         dl = d.value
         if not dl.suggested_filename.endswith(".pdf"):
             problems.append(f"résumé download name {dl.suggested_filename}")
@@ -97,8 +104,11 @@ def main() -> int:
             problems.append("résumé download is not a PDF")
         pg.goto(BASE + "/ano-web-studio/")
         nodes = pg.locator(".arch .node")
-        nodes.nth(5).click()
-        if "reviewer" not in pg.locator(".arch .detail h4").inner_text().lower():
+        selected = nodes.nth(5)
+        selected.click()
+        if (selected.get_attribute("aria-pressed") != "true" or
+                pg.locator(".arch .detail h4").text_content() != selected.locator(".t").text_content() or
+                pg.locator(".arch .detail p").text_content() != selected.get_attribute("data-detail")):
             problems.append("diagram detail did not update on click")
         pg.keyboard.press("Tab")
         # funnel, slider
@@ -130,7 +140,11 @@ def main() -> int:
             problems.append("ROI chart tip did not change")
         pg.goto(BASE + "/content-studio/")
         fr = pg.locator("[data-fr]")
-        fr.scroll_into_view_if_needed(); pg.wait_for_timeout(2500)
+        fr.scroll_into_view_if_needed()
+        if not fr.locator("video").evaluate_all("v => v.every(e => e.paused)"):
+            problems.append("Film Room autoplayed")
+        fr.locator("[data-fr-play]").click()
+        pg.wait_for_timeout(2500)
         times = pg.evaluate("[...document.querySelectorAll('[data-fr] video')].map(v => v.currentTime)")
         if len(times) != 3 or min(times) == 0 or max(times) - min(times) > 0.3:
             problems.append(f"Film Room videos not playing in sync {times}")
@@ -150,7 +164,11 @@ def main() -> int:
         if "Paid" not in pg.locator(".router .hop b").first.inner_text():
             problems.append("router did not update")
         dv = pg.locator("video.desk-vid")
-        dv.scroll_into_view_if_needed(); pg.wait_for_timeout(1500)
+        dv.scroll_into_view_if_needed()
+        if not dv.evaluate("v => v.paused && v.controls"):
+            problems.append("desktop recording should wait for the visitor to play it")
+        dv.evaluate("v => v.play()")
+        pg.wait_for_timeout(1500)
         if pg.evaluate("(() => { const v = document.querySelector('video.desk-vid'); return v.paused || v.currentTime === 0; })()"):
             problems.append("desktop recording did not play")
         # anchored headings must land below the sticky header
@@ -180,15 +198,15 @@ def main() -> int:
         if pg.locator(".skill.match").count() < 4:
             problems.append("skill filter matched too few")
         ctx.close()
-        # every page is dark, and nothing breaks with reduced motion
+        # every page is light, and nothing breaks with reduced motion
         ctx = b.new_context(viewport={"width": 1440, "height": 900}, color_scheme="dark", reduced_motion="reduce")
         pg = ctx.new_page()
         errs: list[str] = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         for path in PAGES:
             pg.goto(BASE + path, wait_until="networkidle")
-            if pg.evaluate("document.documentElement.dataset.theme") != "dark":
-                problems.append(f"{path}: not dark")
+            if pg.evaluate("document.documentElement.dataset.theme") != "light":
+                problems.append(f"{path}: not light")
             hidden = pg.evaluate("[...document.querySelectorAll('.reveal')].filter(e => getComputedStyle(e).opacity !== '1').length")
             if hidden:
                 problems.append(f"{path}: {hidden} reveal blocks hidden with reduced motion")
@@ -197,7 +215,7 @@ def main() -> int:
         ctx.close()
         b.close()
 
-    print(f"checked {len(PAGES)} pages x {len(SIZES)} sizes x dark theme, {len(checked_links)} unique internal URLs")
+    print(f"checked {len(PAGES)} pages x {len(SIZES)} sizes x light theme, {len(checked_links)} unique internal URLs")
     for pr in problems:
         print("FAIL", pr)
     print("OK" if not problems else f"{len(problems)} problem(s)")

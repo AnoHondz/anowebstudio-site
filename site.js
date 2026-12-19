@@ -20,55 +20,47 @@ const WORK = [
   {id:'onyx-skin', name:'Onyx Skin Oasis', type:'Skincare studio', group:'Beauty', note:'Clients can call or book a skincare appointment directly from the homepage.'},
 ];
 
-const groups = WORK.map(w => w.group);
-const filters = document.querySelector('.filters');
+
+const industry = $('industry');
 const grid = $('grid');
-let list = WORK;
-function filter(group) {
-  list = WORK.filter((w,i) => group === 'All' || groups[i] === group);
-  for (const el of filters.children) el.setAttribute('aria-pressed', el.textContent === group);
-  syncGallery();
-  grid.innerHTML = list.map(w => `
-    <button class="card" data-id="${w.id}" aria-label="View ${w.name} preview">
-      <span class="frame"><span class="demo-tag">Try demo ↗</span><img src="work/${w.id}-hero.webp" width="1440" height="900" loading="lazy" alt=""></span>
-      <span class="meta">${w.type}</span>
-      <strong>${w.name} <span><svg class="ico" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></strong>
-      <span class="desc">${w.note}</span>
-    </button>`).join('');
-}
-for (const name of ['All', ...new Set(groups)]) {
-  const button = document.createElement('button');
-  button.textContent = name;
-  button.onclick = () => filter(name);
-  filters.append(button);
-}
 const moreWork = $('more-work');
+const narrow = matchMedia('(max-width:630px)');
+let list = WORK;
 let expanded = false;
-function syncGallery(){
-  moreWork.hidden = list.length <= 4;
-  grid.classList.toggle('compact',!expanded && list.length>4);
-  moreWork.setAttribute('aria-expanded',expanded);
-  moreWork.textContent = expanded ? 'Show fewer designs' : 'Show all 8 designs';
+for (const group of new Set(WORK.map(w => w.group))) {
+  industry.add(new Option(group, group));
 }
+function renderProjects() {
+  const limit = narrow.matches ? 2 : 4;
+  const subset = expanded ? list : list.slice(0, limit);
+  grid.innerHTML = subset.map((w,i) => `
+    <button class="card" data-id="${w.id}" aria-label="Open ${w.name} preview" aria-haspopup="dialog">
+      <span class="frame">
+        <img class="site-shot" src="work/${w.id}-hero.webp" width="1440" height="900" loading="${i < 2 ? 'eager' : 'lazy'}" alt="">
+        <img class="phone-shot" src="work/${w.id}-phone.webp" width="390" height="844" loading="lazy" alt="">
+      </span>
+      <span class="project-title">${w.name}<svg class="ico" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span>
+      <span class="meta">${w.type}</span>
+    </button>`).join('');
+  moreWork.hidden = list.length <= limit;
+  moreWork.setAttribute('aria-expanded', String(expanded));
+  moreWork.textContent = expanded ? 'Show fewer designs' : 'Show all ' + list.length + ' designs';
+}
+industry.onchange = () => {
+  list = WORK.filter(w => industry.value === 'All' || industry.value === w.group);
+  expanded = false;
+  renderProjects();
+};
 moreWork.onclick = () => {
+  const firstNew = grid.childElementCount;
   expanded = !expanded;
-  syncGallery();
-  if (expanded) grid.children[matchMedia('(max-width:630px)').matches ? 2 : 4].focus();
+  renderProjects();
+  if (expanded) grid.children[firstNew]?.focus();
   else $('work').scrollIntoView();
 };
-filter('All');
-let featured = 0;
-function feature(delta) {
-  featured = (featured + delta + 3) % 3;
-  const w = WORK[featured];
-  $('hero-img').src = 'work/' + w.id + '-hero.webp';
-  $('hero-phone').src = 'work/' + w.id + '-phone.webp';
-  $('expand').setAttribute('aria-label','Open '+w.name+' preview');
-  $('featured').textContent = w.name;
-  Array.from($('counter').children).forEach((dot, idx) => dot.classList.toggle('active', idx === featured));
-}
-$('back').onclick = () => feature(-1);
-$('next').onclick = () => feature(1);
+narrow.addEventListener('change', renderProjects);
+renderProjects();
+
 const menu = document.querySelector('.menu');
 function toggle(open) {
   menu.setAttribute('aria-expanded',open);
@@ -128,7 +120,7 @@ function setMode(m){
 function openProject(items,i) {
   projects = items;
   cur = i;
-  setMode('try');
+  setMode(narrow.matches ? 'mob' : 'desk');
   dlg.showModal();
   vBody.scrollTop = 0;
 }
@@ -136,7 +128,7 @@ grid.onclick = e => {
   const target = e.target.closest('[data-id]');
   if (target) openProject(list,list.findIndex(w=>w.id===target.dataset.id));
 };
-$('v-try').onclick=()=>setMode('try');
+$('v-try').onclick = () => setMode('try');
 $('inquire').onclick = () => {
   const msg = document.querySelector('textarea[name="msg"]');
   const reference = 'I like the ' + projects[cur].name + ' design. ';
@@ -147,8 +139,9 @@ $('inquire').onclick = () => {
   chosenDesign = projects[cur].name;
   updateSummary();
   dlg.close();
+  $('form').focus();
 };
-$('expand').onclick = () => openProject(WORK.slice(0,3),featured);
+
 document.getElementById('v-desk').onclick = () => setMode('desk');
 document.getElementById('v-mob').onclick = () => setMode('mob');
 document.getElementById('v-prev').onclick = () => show(cur - 1);
@@ -164,7 +157,7 @@ document.querySelectorAll('[data-plan]').forEach(a => a.addEventListener('click'
 // Contact form: sent to Netlify Forms (which emails it to you). If that isn't available, fall back to the email app.
 document.getElementById('form').addEventListener('submit', async e => {
   e.preventDefault();
-  if (location.protocol === 'file:') {
+  if (location.protocol === 'file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
     $('form-note').textContent = 'Local preview only. This form sends requests on the live site.';
     return;
   }
@@ -178,9 +171,9 @@ document.getElementById('form').addEventListener('submit', async e => {
     const t = document.getElementById('thanks'); t.hidden = false; t.focus();
   } catch (err) {
     const body = `Name: ${f.get('name')}\nBusiness: ${f.get('business')}\nEmail: ${f.get('email')}\nCurrent website: ${f.get('site') || '-'}\nPhone: ${f.get('phone') || '-'}\nPlan: ${f.get('plan')}\n\n${f.get('msg') || ''}`;
-    location.href = 'mailto:anotida.h@anowebstudio.com?subject=' + encodeURIComponent('Free preview: ' + f.get('business')) + '&body=' + encodeURIComponent(body);
+    location.href = 'mailto:anowebstudio@gmail.com?subject=' + encodeURIComponent('Free preview: ' + f.get('business')) + '&body=' + encodeURIComponent(body);
     btn.disabled = false; btn.textContent = 'Request my free preview';
-    $('form-note').textContent = 'We could not send the form. Send the draft in your email app or contact anotida.h@anowebstudio.com.';
+    $('form-note').textContent = 'We could not send the form. Send the draft in your email app or contact anowebstudio@gmail.com.';
   }
 });
 document.addEventListener('click', e => {
@@ -219,7 +212,7 @@ function swipe(element, move) {
     if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
   }, {passive:true});
 }
-swipe($('expand'), feature);
+
 swipe(vBody, delta => { if (mode !== 'try' && projects.length > 1) show(cur + delta); });
 
 // Small, local examples. No reservations, orders or messages leave this panel.
@@ -270,17 +263,19 @@ function renderDemo(w) {
  select(0);
 }
 
-const choices=[...document.querySelectorAll('[data-choice]')];
-const plans=[...document.querySelectorAll('.plan')];
-function recommend(name){
- choices.forEach((el,i)=>{
-   const chosen=el.dataset.choice===name;
-   el.setAttribute('aria-pressed',chosen);
-   plans[i].classList.toggle('recommended',chosen);
- });
+
+const choices = [...document.querySelectorAll('[data-choice]')];
+const packages = [...document.querySelectorAll('.plan details')];
+function syncChoice() {
+  choices.forEach((choice,i) => choice.setAttribute('aria-pressed', String(packages[i].open)));
 }
-choices.forEach(el=>el.onclick=()=>recommend(el.dataset.choice));
-recommend('Starter');
+packages.forEach(panel => panel.addEventListener('toggle', syncChoice));
+choices.forEach((choice,index) => choice.onclick = () => {
+  packages.forEach((panel,i) => panel.open = i === index);
+  syncChoice();
+  if (narrow.matches) packages[index].scrollIntoView({block:'nearest'});
+});
+syncChoice();
 let chosenDesign='';
 function updateSummary(){
  const plan=$('plan').value;
@@ -289,4 +284,3 @@ function updateSummary(){
  summary.hidden=!summary.textContent;
 }
 $('plan').onchange=updateSummary;
-

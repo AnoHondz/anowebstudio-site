@@ -5,7 +5,7 @@
   "use strict";
   var canvases = [].slice.call(document.querySelectorAll("canvas[data-face-mesh]"));
   if (!canvases.length) return;
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduce = true; // Static project mark.
 
   var seed = 11;
   function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }

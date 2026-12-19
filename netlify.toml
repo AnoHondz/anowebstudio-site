@@ -27,6 +27,12 @@
   status = 404
   force = true
 
+# Short public link for the engineering portfolio.
+[[redirects]]
+  from = "/ano"
+  to = "https://portfolio.anowebstudio.com/"
+  status = 302
+
 # The portfolio moved to its own site, portfolio.anowebstudio.com (source in /portfolio-site).
 # Deploy order: only merge these rules once the new subdomain serves the portfolio over HTTPS.
 [[redirects]]

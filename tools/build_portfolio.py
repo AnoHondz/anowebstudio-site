@@ -68,9 +68,9 @@ PMARK = {"scorpred": ("scorpred.svg", "ScorPred"), "ano-web-studio": ("web-studi
 
 def pmark(slug: str, size: int = 40, cls: str = "") -> str:
     f, _ = PMARK[slug]
-    if f is None:  # Content Studio: animated particle mesh drawn by face-mesh.js (branding, not face recognition)
+    if f is None:  # Content Studio: static particle mesh drawn by face-mesh.js (branding, not face recognition)
         return (f'<canvas class="pmark pm-face{" " + cls if cls else ""}" data-face-mesh width="{size}" height="{size}" '
-                f'aria-hidden="true" title="Ano Content Studio mark: an animated mesh, not face recognition"></canvas>')
+                f'aria-hidden="true" title="Ano Content Studio mark: particle mesh"></canvas>')
     return f'<img class="pmark{" " + cls if cls else ""}" src="/assets/brand/{f}" alt="" width="{size}" height="{size}" decoding="async">'
 
 
@@ -81,7 +81,7 @@ def logo(slug: str | None, mono: str = "") -> str:
 
 
 def brand_vars(slug: str | None) -> str:
-    """--brand for light theme; very dark brand colours get a light fallback in dark theme."""
+    """--brand for light theme; very dark brand colors get a light fallback in dark theme."""
     if not slug or slug not in LOGOS:
         return ""
     hx = LOGOS[slug]["hex"]
@@ -91,7 +91,7 @@ def brand_vars(slug: str | None) -> str:
     v = f"--brand:#{hx};"
     if dark:
         v += "--brand-dark:#e8e9ec;"
-    if light:  # near-white brand colours are invisible on a light card
+    if light:  # near-white brand colors are invisible on a light card
         v = "--brand:#3a3d44;" + f"--brand-dark:#{hx};"
     return v
 
@@ -102,6 +102,8 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
     navlinks = [("/#projects", "Projects"), ("/#skills", "Skills"), ("/#about", "About"),
                 ("/#contact", "Contact")]
     nav_html = "".join(f'<li><a href="{h}"{" aria-current=\"page\"" if t == nav else ""}>{t}</a></li>' for h, t in navlinks)
+    is_home = path == "/"
+    study_styles = "" if is_home else '<link rel="stylesheet" href="/assets/portfolio.css?v=1221">'
     return f"""<!doctype html>
 <html lang="en" class="no-js" data-theme="light">
 <head>
@@ -121,21 +123,21 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f7f4ee">
+<meta name="theme-color" content="#faf9f5">
 <meta name="color-scheme" content="light">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/portfolio.css">
+<link rel="preload" as="font" type="font/woff2" href="/assets/inter.woff2" crossorigin>
+{study_styles}
+<link rel="stylesheet" href="/assets/profile.css?v=1220">
 <script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>
 </head>
-<body>
+<body class="{'profile' if is_home else 'study'}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="/"><span class="dot" aria-hidden="true">AH</span>{NAME}</a>
-    <nav aria-label="Portfolio"><ul class="nav">{nav_html}</ul></nav>
-    <a class="btn" href="{RESUME}" download aria-label="Download résumé (PDF)">{ic("download")}<span>Résumé</span></a>
+    <button type="button" class="menu" aria-controls="navigation" aria-expanded="false"><span>Menu</span><span aria-hidden="true"></span></button>
+    <nav id="navigation" aria-label="Portfolio"><ul class="nav">{nav_html}</ul></nav>
+    <a class="btn" href="{RESUME}" download aria-label="Download résumé (PDF)"><span>Résumé</span>{ic("download")}</a>
   </div>
 </header>
 <main id="main">
@@ -147,7 +149,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
     <span><a href="{GITHUB}" rel="me">GitHub</a> · <a href="{LINKEDIN}" rel="me">LinkedIn</a> · <a href="mailto:{EMAIL}">Email</a> · <a href="https://www.instagram.com/ano.hondz/" rel="me">Instagram</a> · <a href="{BUSINESS}">Ano Web Studio</a></span>
   </div>
 </footer>
-<script src="/assets/portfolio.js"></script>
+<script src="/assets/portfolio.js?v=1220"></script>
 <script src="/assets/face-mesh.js"></script>
 </body>
 </html>
@@ -156,7 +158,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 
 PERSON = {
     "@type": "Person", "name": NAME, "url": f"{SITE}/", "email": f"mailto:{EMAIL}",
-    "jobTitle": "Software Engineer & AI Systems Developer", "image": f"{SITE}/assets/img/headshot.webp",
+    "jobTitle": "Software Engineer & Applied AI Developer", "image": f"{SITE}/assets/img/headshot.webp",
     "sameAs": [GITHUB, LINKEDIN, "https://www.instagram.com/ano.hondz/"],
     "alumniOf": {"@type": "CollegeOrUniversity", "name": "Strayer University"},
     "knowsAbout": ["Python", "TypeScript", "React", "FastAPI", "Flask", "SQL", "Machine learning", "AI agents", "Computer vision"],
@@ -183,7 +185,7 @@ def arch(label: str, rows: list[list[tuple]], note: str = "Select a stage to see
             if j:
                 out.append(f'<span class="arrow" aria-hidden="true">{ARROW_SVG}</span>')
             out.append(f'<button type="button" class="node{" gate" if gate else ""}" aria-pressed="false" '
-                       f'data-detail="{d}" data-tech="{"|".join(tech)}"><span class="k">{k}</span><span class="t">{t}</span></button>')
+                       f'data-detail="{html.escape(d)}" data-tech="{html.escape("|".join(tech))}"><span class="k">{k}</span><span class="t">{t}</span></button>')
         out.append("</div>")
     out.append('<div class="detail" aria-live="polite"></div></div>')
     return "".join(out)
@@ -221,8 +223,19 @@ def sgn(v: float, d: int = 1) -> str:
 
 
 # ================================================================== SCORPRED charts (from tools/data/scorpred_eval.json)
+def chart_table(headers, rows):
+    """Keep the same chart states legible on narrow screens and for screen readers."""
+    head = "".join(f'<th scope="col">{h}</th>' for h in headers)
+    return f'<table class="chart-readings"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>'
+
+
+def chart_value(values):
+    return f'<span data-tx={attr(values)}>{values[0]}</span>'
+
+
 def league_chart() -> str:
     lg = dict(EVAL["leagues"])
+    readings = []
     rows = [(n, lg[n]) for n in sorted(lg)] + [("All leagues", {"n": sum(v["n"] for v in lg.values()), **EVAL["market"]})]
     W, rowh, L, R, T = 640, 40, 130, 150, 10
     H = T + rowh * len(rows) + 34
@@ -248,16 +261,20 @@ def league_chart() -> str:
         out.append(f'<circle class="dot" cx="{kx[0]}" cy="{y:.1f}" r="6" data-tw={attr({"cx": kx})} style="stroke:var(--ink-4);fill:var(--ink-4)"/>')
         out.append(f'<circle class="dot" cx="{mx[0]}" cy="{y:.1f}" r="6" data-tw={attr({"cx": mx})} style="fill:var(--accent)"/>')
         txt = [f"{mv[0]:.3f} vs {kv[0]:.3f}", f"{pct(mv[1])} vs {pct(kv[1])}"]
+        model = chart_value([f"{mv[0]:.3f}", pct(mv[1])])
+        market = chart_value([f"{kv[0]:.3f}", pct(kv[1])])
+        readings.append(f'<tr><th scope="row">{name}<small>{v["n"]:,} matches</small></th><td>{model}</td><td>{market}</td></tr>')
         out.append(f'<text class="val" x="{W - R + 14}" y="{y + 4:.1f}" data-tx={attr(txt)}>{txt[0]}</text>')
     out.append("</svg>")
-    return "".join(out)
+    return "".join(out) + chart_table(["League", "Model", "Market"], readings)
 
 
 def roi_chart() -> str:
+    readings = []
     srcs = ["average_early", "average_closing", "pinnacle_closing"]
-    strat = [("model_top_pick", "Model's top pick"), ("market_favourite", "Bookmaker favourite"), ("value_edge_over_0pct", "Value bets, edge > 0%"),
-             ("value_edge_over_5pct", "Value bets, edge > 5%"), ("value_edge_over_10pct", "Value bets, edge > 10%")]
-    W, rowh, L, R, T = 640, 42, 170, 150, 10
+    strat = [("model_top_pick", "Model’s top pick"), ("market_favourite", "Market favorite"), ("value_edge_over_0pct", "Est. edge > 0%"),
+             ("value_edge_over_5pct", "Est. edge > 5%"), ("value_edge_over_10pct", "Est. edge > 10%")]
+    W, rowh, L, R, T = 640, 46, 125, 184, 10
     H = T + rowh * len(strat) + 34
     lo, hi = -0.32, 0.14
     X = lambda v: L + (v - lo) / (hi - lo) * (W - L - R)
@@ -268,28 +285,36 @@ def roi_chart() -> str:
     for i, (key, label) in enumerate(strat):
         y = T + i * rowh + rowh / 2
         d = [EVAL["betting"][s][key] for s in srcs]
-        out.append(f'<text class="lbl" x="{L - 12}" y="{y + 4:.1f}" text-anchor="end">{label}</text>')
+        counts = [f"{e['bets']:,} bets" for e in d]
+        out.append(f'<text class="lbl" x="{L - 12}" y="{y - 3:.1f}" text-anchor="end">{label}</text>')
+        out.append(f'<text class="lbl" x="{L - 12}" y="{y + 12:.1f}" text-anchor="end" data-tx={attr(counts)}>{counts[0]}</text>')
         x1 = [f"{X(max(lo, e['ci'][0])):.1f}" for e in d]
         x2 = [f"{X(min(hi, e['ci'][1])):.1f}" for e in d]
         out.append(f'<line class="ci" x1="{x1[0]}" x2="{x2[0]}" y1="{y:.1f}" y2="{y:.1f}" data-tw={attr({"x1": x1, "x2": x2})}/>')
         cx = [f"{X(e['roi']):.1f}" for e in d]
         cls = ["dot roi " + ("neg" if e["ci"][1] < 0 else "pos" if e["ci"][0] > 0 else "mid") for e in d]
         out.append(f'<circle class="{cls[0]}" cx="{cx[0]}" cy="{y:.1f}" r="6" data-tw={attr({"cx": cx})} data-cls={attr(cls)}/>')
-        txt = [f"{sgn(e['roi'])}%  [{sgn(e['ci'][0])}, {sgn(e['ci'][1])}]" for e in d]
+        def endpoint(x):
+            return sgn(x, 3 if 0 < abs(x) < .0005 else 1) + "%"
+        returns = [f"{sgn(e['roi'])}%" for e in d]
+        intervals = [f"{endpoint(e['ci'][0])} to {endpoint(e['ci'][1])}" for e in d]
+        readings.append(f'<tr><th scope="row">{label}<small>{chart_value(counts)}</small></th><td>{chart_value(returns)}</td><td>{chart_value(intervals)}</td></tr>')
+        txt = [f"{r}  [{ci}]" for r, ci in zip(returns, intervals)]
         out.append(f'<text class="val" x="{W - R + 14}" y="{y + 4:.1f}" data-tx={attr(txt)}>{txt[0]}</text>')
     out.append("</svg>")
-    return "".join(out)
+    return "".join(out) + chart_table(["Selection", "Return", "95% interval"], readings)
 
 
 def timeline() -> str:
     w = EVAL["windows"]
     tot = sum(w[k]["count"] for k in ("train", "calibration", "test"))
-    parts = [("tr", "Train", w["train"]), ("ca", "Calibrate", w["calibration"]), ("te", "Test (held out)", w["test"])]
-    bars = "".join(f'<div class="{c}" style="flex:{v["count"] / tot:.3f}"><b>{t}</b><span>{v["count"]:,} matches</span></div>' for c, t, v in parts)
-    return (f'<div class="chart reveal"><div class="chart-head"><div><h3>Chronological validation</h3>'
-            f'<p>Each window only ever sees the past. Preprocessing is fitted on the training window, the sigmoid calibrator on the next, and every number below comes from the last.</p></div></div>'
-            f'<div class="timeline" role="img" aria-label="Train {w["train"]["count"]} matches, calibrate {w["calibration"]["count"]}, test {w["test"]["count"]}">{bars}</div>'
-            f'<div class="timeline-cap"><span>{w["train"]["start"]}</span><span>{w["calibration"]["start"]}</span><span>{w["test"]["start"]}</span><span>{w["test"]["end"]}</span></div></div>')
+    parts = [("tr", "Train", w["train"]), ("ca", "Calibrate", w["calibration"]), ("te", "Test", w["test"])]
+    bars = "".join(f'<div class="{c}" style="flex:{v["count"] / tot:.3f}"><b>{t}</b><span>{v["count"]:,} matches</span>'
+                   f'<small>{v["start"]} to {v["end"]}</small></div>' for c, t, v in parts)
+    dates = "".join(f'<li><b>{t}</b> {v["start"]} to {v["end"]}</li>' for _, t, v in parts)
+    return (f'<div class="chart reveal"><div class="chart-head"><div><h3>How I split {tot:,} matches by date</h3>'
+            '<p>I trained the model on the earliest matches and calibrated its probabilities on the next group. I kept the final group untouched until evaluation.</p></div></div>'
+            f'<div class="timeline">{bars}</div><ul class="split-dates">{dates}</ul></div>')
 
 
 def chart_block(title: str, desc: str, svg: str, states: list[str] | None, tips: list[str], foot: str = "") -> str:
@@ -300,19 +325,19 @@ def chart_block(title: str, desc: str, svg: str, states: list[str] | None, tips:
 
 def scorpred_charts() -> str:
     g = EVAL["market"]["gap"]
-    lea = chart_block("Model vs bookmakers, league by league",
-                      "Same 1,518 test matches. The bookmaker's probabilities are the average market price with its margin removed.",
+    lea = chart_block("How ScorPred compared with the market",
+                      "I compared the same 1,518 matches across five leagues. I converted average bookmaker odds to probabilities and removed the bookmaker margin.",
                       league_chart(), ["Log loss", "Accuracy"],
-                      [f"<b>Log loss, lower is better.</b> The market wins in every league; overall gap {g['mean']:.3f} (95% interval {g['95ci'][0]:.3f} to {g['95ci'][1]:.3f}).",
-                       "<b>Accuracy, higher is better.</b> The model ties the market in the Bundesliga and trails it everywhere else."],
-                      '<div class="chart-foot"><span><i></i>ScorPred model</span><span class="k"><i></i>Bookmaker</span></div>')
-    roi = chart_block("Would it have made money?",
-                      "Flat one-unit stakes on every test match, at three different price sources. Dots are the return; lines are bootstrap 95% intervals.",
-                      roi_chart(), ["Average early odds", "Average closing", "Pinnacle closing"],
-                      ["<b>1,518 bets each.</b> No strategy is reliably profitable; betting where the model disagrees with the market loses most.",
-                       "<b>Closing prices.</b> Still no edge, and \"value\" bets still lose significantly.",
-                       "<b>Pinnacle, 912 matches with prices.</b> The top pick shows +2.6%, but the interval spans −4.3% to +10.4%: not evidence of an edge."],
-                      '<div class="chart-foot"><span><i style="background:var(--bad)"></i>Interval entirely below zero</span><span><i style="background:var(--ink-4)"></i>Interval includes zero</span></div>')
+                      [f"<b>Lower log loss is better.</b> This score penalizes confident mistakes. ScorPred scored 1.003 against the market’s 0.973. The mean gap was {g['mean']:.3f} with a 95% interval of {g['95ci'][0]:.3f} to {g['95ci'][1]:.3f}.",
+                       "<b>Accuracy counts correct picks.</b> ScorPred called 52.0% of matches correctly against 54.2% for the market. The two tied in the Bundesliga."],
+                      '<div class="chart-foot"><span><i></i>ScorPred</span><span class="k"><i></i>Market</span></div>')
+    roi = chart_block("Simulated returns at different odds",
+                      "I simulated a one-unit bet on each pick. The last three rows show what happened when I required a higher predicted return. I resampled the results to estimate each 95% interval.",
+                      roi_chart(), ["Early average", "Closing average", "Pinnacle close"],
+                      ["<b>Early prices.</b> The top pick returned −3.9% over 1,518 matches. Raising the estimated edge threshold to 10% left 829 bets and a −19.6% return.",
+                       "<b>Closing prices.</b> The model’s top pick returned −2.9%. All three filtered strategies had 95% intervals entirely below zero.",
+                       "<b>Pinnacle covered 912 matches.</b> The top pick returned +2.6%, but the interval ran from −4.3% to +10.4%. That range leaves both a loss and a gain plausible."],
+                      '<div class="chart-foot"><span><i style="background:var(--bad)"></i>Interval below zero</span><span><i style="background:var(--ink-4)"></i>Interval includes zero</span></div>')
     return lea + roi
 
 
@@ -348,23 +373,24 @@ def filmroom_player() -> str:
     st = c["ball_states"]
     seen = st.get("DETECTED", 0) + st.get("INTERPOLATED", 0)
     metrics = [
-        ("Frames analysed", f'{t["detect_frames"]}', f'{v["duration_s"]:.1f} s at {v["fps"]:g} fps, 1080p'),
-        ("Player tracks", f'{c["tracks"]}', f'{c["tracks_10s_plus"]} followed for 10 s or more'),
-        ("Ball located", f'{seen / v["frames"]:.0%}', f'{st.get("DETECTED", 0)} detected + {st.get("INTERPOLATED", 0)} interpolated frames'),
-        ("Detector speed", f'{t["model_fps"]:.1f} fps', "YOLO11s, 1280 px, laptop CPU (fp32)"),
+        ("Frames analyzed", f'{t["detect_frames"]}', f'{v["duration_s"]:.1f} s at {v["fps"]:g} fps, 1080p'),
+        ("Person tracks", f'{c["tracks"]}', f'{c["tracks_10s_plus"]} lasted at least 10 s'),
+        ("Frames with a ball position", f'{seen / v["frames"]:.0%}', f'{st.get("DETECTED", 0)} detected, {st.get("INTERPOLATED", 0)} interpolated, {st.get("UNKNOWN", 0)} unknown'),
+        ("Detector speed", f'{t["model_fps"]:.1f} fps', "YOLO11s at 1280 px on a laptop CPU (FP32)"),
     ]
     dl = "".join(f"<div><dt>{a}</dt><dd>{b}<small>{s_}</small></dd></div>" for a, b, s_ in metrics)
     play = ('<svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>'
             '<svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>')
     return f"""<div class="fr reveal" data-fr>
-  <div class="fr-head"><div><h3>Same clip, three outputs, one timeline</h3>
-    <p>The Film Room's perception stages, run on a licensed pickup-game clip. Boxes are YOLO11s person detections followed by ByteTrack;
-    the number is the track ID, the color is the jersey-color group the pipeline assigned. The orange dot and trail are the ball track
-    (filled = detected, ring = interpolated). On the right, Content Studio's 9:16 reframe of the same footage.</p></div></div>
+  <div class="fr-head"><div><h3>Compare the original clip, tracking overlay and vertical crop</h3>
+    <p>Press play or drag the timeline to compare all three views at the same instant.
+    YOLO11s draws a box around each person it detects. ByteTrack assigns a number to each track.
+    Box colors show estimated jersey groups. Follow the orange trail to see the ball’s path.
+    A solid dot marks a detection. A ring marks a position estimated between detections.</p></div></div>
   <div class="fr-stage">
-    <figure>{frv("fr-raw.mp4", "Source clip: outdoor night pickup basketball game", "fr-raw-poster.jpg")}<figcaption><b>1 · Source</b> 16:9, as filmed</figcaption></figure>
-    <figure>{frv("fr-cv.mp4", "Perception output: player boxes with track IDs, jersey-color groups and the ball trajectory", "fr-cv-poster.jpg")}<figcaption><b>2 · Perception</b> detection, tracking, ball</figcaption></figure>
-    <figure class="fr-phone">{frv("fr-reframe.mp4", "Content Studio 9:16 reframe of the same clip", "fr-reframe-poster.jpg")}<figcaption><b>3 · Reframed</b> 9:16 crop</figcaption></figure>
+    <figure>{frv("fr-raw.mp4", "Outdoor pickup basketball game at night", "fr-raw-poster.jpg")}<figcaption><b>1 · Original</b> 16:9 footage</figcaption></figure>
+    <figure>{frv("fr-cv.mp4", "Film Room overlay with track IDs, jersey groups and the ball path", "fr-cv-poster.jpg")}<figcaption><b>2 · Film Room</b> Tracks and ball path</figcaption></figure>
+    <figure class="fr-phone">{frv("fr-reframe.mp4", "Content Studio 9:16 crop of the same play", "fr-reframe-poster.jpg")}<figcaption><b>3 · Content Studio</b> 9:16 crop</figcaption></figure>
   </div>
   <div class="fr-controls">
     <button class="fr-btn" type="button" data-fr-play aria-pressed="false" aria-label="Play">{play}</button>
@@ -374,36 +400,40 @@ def filmroom_player() -> str:
   </div>
   <ul class="fr-legend">
     <li><i style="background:#3b82f6"></i>Jersey group A</li><li><i style="background:#22c55e"></i>Jersey group B</li>
-    <li><i style="background:#facc15"></i>Group labelled referee</li><li><i style="background:#aab2b8"></i>Not grouped</li>
-    <li><i style="background:#f08c20"></i>Ball: band shows frames where it was found</li><li><i style="background:var(--accent)"></i>Line: players tracked per frame</li>
+    <li><i style="background:#facc15"></i>Model’s referee label</li><li><i style="background:#aab2b8"></i>Unassigned</li>
+    <li><i style="background:#f08c20"></i>Orange band · detected ball (bright) or interpolated position (faint)</li><li><i style="background:var(--accent)"></i>Line · people tracked per frame</li>
   </ul>
   <dl class="fr-metrics">{dl}</dl>
-  <p class="source">Footage: <a href="https://www.pexels.com/video/19570050/" rel="noopener">Pexels video 19570050</a>, used under the Pexels licence.
-  The pipeline ran unchanged except for two settings for a non-NBA court: the shot was marked "live" by hand and the hardwood court gate was off,
-  which is why people on the benches are tracked too.
-  This clip has no hand labels, so the numbers above are counts, not accuracy. Accuracy is in the table below.</p>
+  <p class="source">I marked the play as live and disabled the hardwood court filter for this outdoor game.
+  The tracker therefore includes people on the benches. One person can receive several track IDs.
+  The ball percentage measures frame coverage. The table below reports accuracy on separate, labeled NBA footage.
+  <a href="https://www.pexels.com/video/19570050/" rel="noopener">Pexels video 19570050</a> is used under the Pexels licence.</p>
 </div>"""
 
 
-BENCH = [  # Film Room Phase 1 results, measured on hand-labelled NBA frames (docs/phase_1_results.md in the private repo)
-    ("Player detection F1, 27 frames / 243 players", "0.69", "0.82", ""),
-    ("Ball recall on frames where it is visible (precision 1.00)", "0.48", "0.76", ""),
-    ("Team grouping accuracy, labelled players", "", "0.91", ""),
-    ("Player recall ≥ 0.85 on both clips", "", "0.57 – 0.89", "miss"),
-    ("Camera-cut F1 ≥ 0.95", "0.53 / 0.55", "unchanged", "miss"),
+BENCH = [  # Film Room Phase 1 results, measured on hand-labeled NBA frames (docs/phase_1_results.md in the private repo)
+    ("Player detection F1", "0.69", "0.82", ""),
+    ("Ball recall when visible (precision 1.00)", "0.48", "0.76", ""),
+    ("Share of labeled players assigned to the correct team", "", "0.91", ""),
+    ("Player recall (target ≥ 0.85 on each clip)", "", "0.57–0.89", "miss"),
+    ("Camera cut detection F1 by clip (target ≥ 0.95)", "0.53 / 0.55", "0.53 / 0.55", "miss"),
 ]
 
 
 def bench_table() -> str:
-    rows = "".join(f'<tr><td>{a}</td><td class="n">{b or "–"}</td><td class="n{" miss" if m else ""}">{c_}</td></tr>' for a, b, c_, m in BENCH)
-    return (f'<div class="chart reveal"><div class="chart-head"><div><h3>How accurate it is: Film Room Phase 1 benchmark</h3>'
-            f'<p>Measured against frames I labelled by hand from two NBA clips, with a held-out set. Three of six engineering targets '
-            f'were not met, and the write-up says so. The footage itself is broadcast video, not licensed for publication, so it is not shown here.</p></div></div>'
-            f'<table class="bench"><thead><tr><th>Measure</th><th>Baseline</th><th>Final</th></tr></thead><tbody>{rows}</tbody></table></div>')
+    rows = "".join(f'<tr><td>{a}</td><td class="n">{b or "—"}</td><td class="n{" miss" if m else ""}">{c_}</td></tr>' for a, b, c_, m in BENCH)
+    return (f'<div class="chart reveal"><div class="chart-head"><div><h3>Film Room accuracy on two NBA clips</h3>'
+            f'<p>I labeled 243 player appearances across 27 frames and held back a subset for testing. '
+            f'Film Room met three of six Phase 1 targets. Player detection improved, but recall fell short on one clip '
+            f'and camera cut detection stayed below target.</p></div></div>'
+            f'<table class="bench"><thead><tr><th scope="col">Selected measures</th><th scope="col">Baseline</th><th scope="col">Final</th></tr></thead><tbody>{rows}</tbody></table>'
+            f'<p class="source">Recall measures how many labeled instances the model found. Precision measures how many detections were correct. '
+            f'F1 is their harmonic mean. Higher scores are better, up to 1.00. A dash indicates an unreported baseline. '
+            f'I lack publication rights for the NBA footage, so the demo uses a separate licensed clip.</p></div>')
 
 
 def desk_video() -> str:
-    return ('<video class="desk-vid" muted loop playsinline preload="none" data-loop poster="/assets/img/desk-flow-poster.webp" '
+    return ('<video class="desk-vid" controls muted playsinline preload="none" poster="/assets/img/desk-flow-poster.webp" '
             'width="360" height="540" aria-label="Muted 7-second screen recording: Ano is asked to fix a stopped service, shows the command and asks permission, then reports the result after Run fix">'
             '<source src="/assets/media/desk-flow.mp4" type="video/mp4"></video>')
 
@@ -420,35 +450,33 @@ def cv_showcase() -> str:
             '<svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>')
     return f"""<div class="cvs" data-cvs data-tx="{tx}">
   <div class="cvs-stage">
-    <p class="cvs-title t0" aria-hidden="true"><b>01</b>Detection &amp; tracking<span>YOLO11s finds the players, ByteTrack keeps their IDs</span></p>
-    <p class="cvs-title t1" aria-hidden="true"><b>02</b>Reframe<span>the 9:16 crop lifts out into the final vertical render</span></p>
-    <figure class="cvs-pane" data-p="raw">{v("fr-raw.mp4", "Original footage: night pickup basketball game", "fr-raw-poster.jpg")}<figcaption><b>Original</b><span>16:9 source</span></figcaption></figure>
-    <figure class="cvs-pane" data-p="cv">{v("fr-cv.mp4", "Processed footage: YOLO11s player boxes with ByteTrack IDs and the ball trajectory", "fr-cv-poster.jpg")}<span class="cvs-crop" aria-hidden="true"></span><figcaption><b>Processed</b><span>YOLO11s · ByteTrack · ball track</span></figcaption></figure>
-    <figure class="cvs-pane cvs-vert" data-p="vert">{v("fr-reframe.mp4", "Final vertical render: Content Studio's 9:16 crop of the same clip", "fr-reframe-poster.jpg")}<figcaption><b>Final render</b><span>9:16</span></figcaption></figure>
+    <p class="cvs-title t0" aria-hidden="true"><b>01</b>Detection &amp; tracking<span>YOLO11s detects people. ByteTrack links them across frames.</span></p>
+    <p class="cvs-title t1" aria-hidden="true"><b>02</b>Reframe<span>The cyan outline shows what fits in the 9:16 crop.</span></p>
+    <figure class="cvs-pane" data-p="raw">{v("fr-raw.mp4", "Original pickup basketball footage at night", "fr-raw-poster.jpg")}<figcaption><b>Original</b><span>16:9 source</span></figcaption></figure>
+    <figure class="cvs-pane" data-p="cv">{v("fr-cv.mp4", "Film Room tracking overlay with numbered boxes and the ball path", "fr-cv-poster.jpg")}<span class="cvs-crop" aria-hidden="true"></span><figcaption><b>Film Room</b><span>Track IDs and ball path</span></figcaption></figure>
+    <figure class="cvs-pane cvs-vert" data-p="vert">{v("fr-reframe.mp4", "Content Studio’s vertical crop of the same play", "fr-reframe-poster.jpg")}<figcaption><b>Content Studio</b><span>9:16 crop</span></figcaption></figure>
   </div>
   <div class="cvs-bar">
     <button class="fr-btn" type="button" data-cvs-play aria-pressed="false" aria-label="Play">{play}</button>
     <ol class="cvs-steps"><li><button type="button" data-step="0">Detect &amp; track</button></li><li><button type="button" data-step="1">Reframe to 9:16</button></li></ol>
     <span class="cvs-time" data-cvs-time>0:00</span>
   </div>
-  <p class="source">Real pipeline output on a <a href="https://www.pexels.com/video/19570050/" rel="noopener">Pexels-licensed clip</a>, not NBA footage.
-  Boxes are YOLO11s detections with ByteTrack IDs; the orange trail is the ball where it was found; the cyan frame is the crop
-  Content Studio chose for each 3-second window. These are detections, not accuracy: measured accuracy is in the benchmark below.</p>
+  <p class="source">Select a step to jump to its start. Film Room numbers each track and traces the ball in orange.
+  Content Studio uses people and motion to position the cyan crop every 3 seconds on this
+  <a href="https://www.pexels.com/video/19570050/" rel="noopener">Pexels-licensed clip</a>.
+  The accuracy results below come from separate, hand-labeled NBA footage.</p>
 </div>"""
 
 
-def cs_tile_visual() -> str:
-    def v(name: str, label: str, poster: str) -> str:
-        return (f'<video muted loop playsinline preload="none" data-loop poster="/assets/media/{poster}" aria-label="{label}">'
-                f'<source src="/assets/media/{name}" type="video/mp4"></video>')
-    return ('<div class="visual v-cs2"><div class="cs2-frame">' + v("fr-cv.mp4", "Player detection and tracking on a licensed basketball clip", "fr-cv-poster.jpg")
-            + '</div><div class="cs2-phone">' + v("fr-reframe.mp4", "The same clip reframed to 9:16", "fr-reframe-poster.jpg") + '</div></div>')
-
-
 # ================================================================== WEB STUDIO funnel
-FUNNEL = [("Discovered", "open data + licence records", 11207, False), ("Audited", "19 rules, 19,976 findings", 11137, False),
-          ("Qualified", "scored opportunity", 5157, False), ("Demo sites", "unique businesses, 441 versions", 216, False),
-          ("AI reviews", "182 demos, incl. re-reviews after rebuilds", 314, True), ("Approved", "the rest went back with notes", 21, True)]
+FUNNEL = [
+    ("Businesses found", "Public data and licenses", 11207, False),
+    ("Sites audited", "19,976 findings across 19 checks", 11137, False),
+    ("Qualified leads", "Met the screening criteria", 5157, False),
+    ("Demo sites", "441 versions in total", 216, False),
+    ("AI reviews", "Includes repeat reviews of 182 demos", 314, True),
+    ("Approval decisions", "293 reviews requested changes", 21, True),
+]
 
 
 def funnel() -> str:
@@ -458,8 +486,9 @@ def funnel() -> str:
         f'<span class="track"><span class="fill" style="--w:{math.log10(v) / top * 100:.1f}%;--d:{i * 0.12:.2f}s"></span></span>'
         f'<span class="val" data-count="{v}">{v:,}</span></div>'
         for i, (n, s, v, g) in enumerate(FUNNEL))
-    return (f'<div class="funnel reveal" data-funnel role="group" aria-label="Pipeline throughput">'
-            f'<div class="arch-label"><span>Pipeline throughput, production database</span><span>log scale · counted 2026-12-08</span></div>{rows}</div>')
+    return ('<div class="funnel reveal" data-funnel role="group" aria-label="Website audit and review counts">'
+            f'<div class="arch-label"><span>From discovery to review</span><span>December 8, 2026</span></div>{rows}'
+            '<p class="reading-note">The first four rows count distinct businesses at each step. The final two count review decisions, so one site can appear more than once. The bars use a logarithmic scale to keep smaller counts visible.</p></div>')
 
 
 # ================================================================== WEB STUDIO demo gallery
@@ -480,18 +509,17 @@ def gallery() -> str:
             f'<span class="phone"><span class="screen" data-pan>{mimg}</span></span></span>'
             f'<span class="demo-hint">{ic("expand")}View full page</span></button>'
             f'<div class="demo-meta"><p class="kicker">{d["category"]} · {d["theme"]} theme</p><h3>{d["name"]}</h3><p>{d["approach"]}</p>'
-            f'<ul class="demo-facts"><li><b>Type</b>{d["display"]} + {d["body"]}</li><li><b>Palette</b><span class="sw">{sw}</span></li>'
-            + (f'<li><b>Signature</b>{d["touch"]}</li>' if d["touch"] and d["touch"] != "none" else "") + '</ul></div></article>')
+            f'<ul class="demo-facts"><li><b>Typefaces</b>{d["display"]} + {d["body"]}</li><li><b>Palette</b><span class="sw">{sw}</span></li>'
+            + (f'<li><b>Detail</b>{d["touch"]}</li>' if d["touch"] and d["touch"] != "none" else "") + '</ul></div></article>')
     data = [{"name": d["name"], "category": d["category"], "d": f'/assets/img/demos/{d["slug"]}-d.webp',
              "m": f'/assets/img/demos/{d["slug"]}-m.webp', "dw": d["d"], "mw": d["m"]} for d in DEMOS]
     return ('<div class="demo-gallery">'
-            '<div class="gallery-head reveal"><h3>Generated website demos</h3>'
-            '<p>Six of the demos the system built and the AI reviewer approved, captured fresh at desktop and phone sizes. '
-            '<strong>These are unsolicited concepts made for real local businesses, not commissioned client work.</strong> '
-            'Hover or tap to scroll through each page; open one to see the whole site.</p></div>'
+            '<div class="gallery-head reveal"><h3>Six redesign concepts</h3>'
+            '<p>I created these unsolicited demos for local businesses. Each passed the automated design review. '
+            'Open a concept to compare the complete desktop and phone layouts.</p></div>'
             + "".join(cards) +
-            '<dialog class="demo-box" aria-labelledby="demo-box-title"><div class="demo-box-head">'
-            '<div><p class="kicker" data-box-cat></p><h3 id="demo-box-title" data-box-name></h3><p class="demo-box-note">Website demo, not client work</p></div>'
+            '<dialog class="demo-box" aria-labeledby="demo-box-title"><div class="demo-box-head">'
+            '<div><p class="kicker" data-box-cat></p><h3 id="demo-box-title" data-box-name></h3><p class="demo-box-note">Independent design concept</p></div>'
             '<div class="seg" role="group" aria-label="Preview size"><button type="button" data-view="d" aria-pressed="true">Desktop</button><button type="button" data-view="m" aria-pressed="false">Phone</button></div>'
             f'<button type="button" class="icon-btn" data-box-close aria-label="Close preview">{ic("x")}</button></div>'
             '<div class="demo-box-body" tabindex="0"><img data-box-img alt=""></div></dialog>'
@@ -500,11 +528,11 @@ def gallery() -> str:
 
 # ================================================================== DESKTOP routing simulator
 ROUTES = [
-    ("open notepad", ["Built-in command", "Direct handler, no model", "Permission check + receipt", "Free"], [1, 0, 1, 0]),
-    ("suggest a name for my cat", ["Conversation", "Small local Qwen model (Ollama)", "None needed", "Free, on this device"], [1, 1, 0, 0]),
-    ("the Example service keeps failing, fix it", ["Tool task", "Local agent model + only the relevant tools", "Asks first: \"Run fix\" or cancel", "Free, on this device"], [1, 1, 1, 0]),
-    ("what's on my screen?", ["Image", "Local vision model", "Runs locally", "Free, on this device"], [1, 1, 0, 0]),
-    ("paid: draft a cover letter", ["Paid route (explicit prefix)", "Claude or OpenAI, chosen in settings", "Per-call, task, daily and total limits", "Logged in the spending ledger"], [1, 1, 1, 1]),
+    ("open notepad", ["Built-in command", "Built-in handler", "Checks permission and records the action", "Free"], [1, 0, 1, 0]),
+    ("suggest a name for my cat", ["Conversation", "Small local Qwen model (Ollama)", "No tool access required", "No API charge"], [1, 1, 0, 0]),
+    ("the Example service keeps failing, fix it", ["Tool task", "Local model with task-specific tools", "Asks first: \"Run fix\" or cancel", "No API charge"], [1, 1, 1, 0]),
+    ("what's on my screen?", ["Image", "Local vision model", "Runs locally", "No API charge"], [1, 1, 0, 0]),
+    ("paid: draft a cover letter", ["Paid model requested", "Claude or OpenAI, chosen in settings", "Per-call, task, daily and total limits", "Usage recorded in the spending ledger"], [1, 1, 1, 1]),
 ]
 
 
@@ -512,10 +540,10 @@ def router() -> str:
     qs = "".join(f'<button type="button" class="small-btn" data-route={attr({"v": v, "on": on})} aria-pressed="{"true" if i == 0 else "false"}">“{q}”</button>'
                  for i, (q, v, on) in enumerate(ROUTES))
     hops = "".join(f'<div class="hop{" gate" if k == 2 else ""}"><span>{t}</span><b>–</b></div>'
-                   for k, t in enumerate(["Router decision", "Runs on", "Guardrail", "Cost"]))
-    return (f'<div class="router reveal" data-router><div class="arch-label"><span>Try a request</span><span>How the implemented router handles it</span></div>'
+                   for k, t in enumerate(["Request type", "How it runs", "Permission or limit", "API cost"]))
+    return (f'<div class="router reveal" data-router><div class="arch-label"><span>Trace a request</span><span>Select an example to see its route</span></div>'
             f'<div class="q">{qs}</div><div class="route" aria-live="polite">{hops}</div>'
-            f'<p class="why">Ordinary requests never touch a paid model. Paid use needs the <code>paid:</code> prefix or a menu setting.</p></div>')
+            f'<p class="why">These examples simulate the routing decision. Selecting one runs no commands and makes no API calls. The app uses a paid model only when you choose it in the menu or type <code>paid:</code>.</p></div>')
 
 
 # ================================================================== case study page
@@ -527,7 +555,7 @@ SECTIONS = [("overview", "Overview"), ("problem", "Problem"), ("objectives", "Ob
 
 def case_study(p: dict, prev: dict, nxt: dict) -> str:
     toc = "".join(f'<li><a href="#{k}">{p["titles"].get(k, t)}</a></li>' for k, t in SECTIONS)
-    secs = "".join(f'<section id="{k}" aria-labelledby="h-{k}"><h2 id="h-{k}">{p["titles"].get(k, t)}</h2>{p[k]}</section>'
+    secs = "".join(f'<section id="{k}" aria-labeledby="h-{k}"><h2 id="h-{k}">{p["titles"].get(k, t)}</h2>{p[k]}</section>'
                    for k, t in SECTIONS)
     facts = "".join(f"<div><span>{a}</span><b>{b}</b></div>" for a, b in p["facts"])
     body = f"""
@@ -576,223 +604,209 @@ def frame(src: str, alt: str, w: int, h: int, eager: bool = True) -> str:
 # ================================================================== PROJECTS
 SCORPRED = {
     "slug": "scorpred", "name": "ScorPred", "eyebrow": "Case study 01 · Sports analytics",
-    "lede": "A soccer, NBA and NFL analysis platform with a React dashboard, a Flask API and a calibrated machine-learning pipeline, built to report what the model can and cannot do.",
-    "desc": "ScorPred: sports analytics platform with a calibrated Random Forest, chronological validation, market comparison and 1,100+ automated tests.",
+    "lede": "I built a dashboard for soccer, NBA and NFL games, then tested my soccer model against bookmakers. On 1,518 matches, it called 52.0% of outcomes correctly. The market called 54.2%.",
+    "desc": "I built ScorPred with Flask and React and tested its soccer forecasts against bookmaker odds on 1,518 matches held out of training.",
     "tags": ["Python", "Flask", "SQLAlchemy", "scikit-learn", "React 19", "TypeScript", "Tailwind", "Playwright", "pytest"],
     "facts": [("Role", "Sole engineer"), ("Type", "Independent project"), ("Stack", "Flask API · React SPA"), ("Repository", "Public on GitHub")],
     "repo_url": "https://github.com/AnoHondz/scorpred",
     "visual": rig(frame("pm-chart.webp", "PropMadness player view: last 20 games against tonight's points line", 1390, 715)),
     "titles": {"results": "Results and validation"},
-    "overview": "<p>ScorPred collects schedules, results and team form for soccer, the NBA and the NFL, turns them into features, and shows each game as <strong>BET, CONSIDER or SKIP</strong> with the evidence behind it. A separate soccer machine-learning pipeline trains, calibrates and evaluates a probability model on strictly chronological data.</p><p>The project's rule is that the app never invents a number: when source data is missing, the game stays visible as SKIP with no probability, and picks are frozen at kickoff so results can't be rewritten afterwards.</p>",
-    "problem": "<p>Most sports \"prediction\" tools show confident percentages with no evidence of calibration, mix training and test data, and quietly re-grade picks after the fact. I wanted to find out what a carefully validated model can achieve against real bookmaker prices, and build a product that reports the answer.</p>",
-    "objectives": ul(["Ingest public sports data reliably, with explicit provider errors, timeouts and retries.",
-                      "Train and evaluate on separate chronological windows so no future information leaks into training.",
-                      "Calibrate probabilities and measure them with Brier score and log loss.",
-                      "Compare the model with closing bookmaker odds instead of only with a naive baseline.",
-                      "Record predictions atomically and lock them at kickoff, so the track record can be audited."]),
-    "solution": "<p>A Flask API serves slates, analysis and history to a React 19 + TypeScript single-page app. Data clients for football-data, ESPN and nflverse feed a feature store; the soccer model is a <strong>60-feature Random Forest with sigmoid calibration</strong>, trained on one window, calibrated on the next and tested on the last, with dates kept together and preprocessing fitted on training data only.</p><p>Dashboard recommendations come from a weighted rule engine; the calibrated model is exposed through a separate inference layer, and the app labels which one produced each number. A weekly release workflow retrains and tests the production model before publishing it.</p><p><strong>PropMadness</strong> is ScorPred's NBA player-props workspace. For every player line on the night's board it shows the last 20 games against the line, hit rates over 5/10/15/30 games and the season, what tonight's opponent allows to that position (per 36 minutes, ranked of 30), minutes trends, home/away and rest splits, and every alternative line with its price and ScorPred's probability. It is built from a cached index of ESPN box scores, so the analysis loads without extra API calls.</p>",
+    "overview": "<p>ScorPred shows the evidence behind each <strong>BET, CONSIDER or SKIP</strong> label. I use weighted rules for those labels and a separate model for soccer probabilities. The dashboard identifies the source of each number.</p><p>If a data feed fails, the game stays on screen as <strong>SKIP</strong> with no probability. At kickoff, I lock the pick so anyone reviewing the record can see what the app said before the result was known.</p>",
+    "problem": "<p>If a model gives a team a 60% chance of winning, how often do teams with that forecast actually win? I wanted to answer that question and see whether my estimates improved on the probabilities implied by bookmaker odds.</p>",
+    "objectives": ul(["Keep each match date in a single training, calibration or test period.",
+                      "Check how often predicted outcomes occur at each confidence level.",
+                      "Compare forecasts with closing odds and with always picking the most common result.",
+                      "Keep a record of every pregame pick, including games with incomplete data."]),
+    "solution": "<p>I built a Flask API that serves schedules, analysis and pick history to a React 19 and TypeScript dashboard. I combined data from football-data, ESPN and nflverse to calculate team form, rest and home and away performance.</p><p>For soccer, I trained a <strong>60-feature Random Forest</strong>. I used a later set of games to adjust its probabilities with sigmoid calibration, then tested it on the most recent matches. A weekly workflow retrains and tests the model before release.</p><p>For <strong>PropMadness</strong>, the NBA player view, I indexed ESPN box scores locally. Fans can check a scoring threshold against 20 recent games, compare hit rates over 5, 10, 15 or 30 games and the season, and see how minutes, rest and venue vary. The view ranks all 30 teams by what they allow at that position per 36 minutes and pairs each alternative line with its price and probability. The cached data saves a fresh API request on each lookup.</p>",
     "stack": stack([("Backend", "Python, Flask, SQLAlchemy, REST JSON APIs"), ("Machine learning", "scikit-learn Random Forest, sigmoid calibration, pandas"),
                     ("Frontend", "React 19, TypeScript, Vite, Tailwind CSS"), ("Data", "football-data.co.uk, ESPN, nflverse"),
                     ("Security", "Authenticated mutations, CSRF protection, rate limits"), ("Quality", "pytest (1,100+ tests), Playwright end-to-end specs")]),
     "architecture": arch("ScorPred data and model pipeline", [[
-        ("01", "Ingest", "Public provider clients fetch schedules, results, standings and team form with explicit errors, request timeouts and retries. Unavailable data is reported, never filled in.", ["football-data", "ESPN", "nflverse", "requests"]),
-        ("02", "Feature store", "Historical matches become rolling form, rest, home/away and strength features. Preprocessing is fitted on the training window only.", ["pandas", "SQLAlchemy", "SQLite"]),
-        ("03", "Model", "A 60-feature Random Forest trained on 4,540 matches, then calibrated with a sigmoid on a later window of 1,528 matches.", ["scikit-learn", "Calibration"]),
-        ("04", "Validate", "Chronological holdout of 1,518 matches: accuracy, Brier score and log loss, then a match-by-match comparison with bookmaker prices.", ["Backtesting", "Brier"], True),
-        ("05", "Serve", "Flask API returns slates with BET / CONSIDER / SKIP, evidence and score ranges. Picks are written atomically and frozen at kickoff.", ["Flask", "REST", "CSRF"]),
-        ("06", "Dashboard", "React app with league and date filters, shareable analysis URLs and a track-record view that only counts picks recorded before kickoff.", ["React", "TypeScript", "Tailwind"]),
+        ("01", "Ingest", "I fetch schedules, results, standings and team form. Each client retries failed requests, sets a timeout and reports missing data.", ["football-data", "ESPN", "nflverse", "requests"]),
+        ("02", "Feature store", "I calculate recent form, rest, venue and team strength. I fit preprocessing steps on the training matches alone.", ["pandas", "SQLAlchemy", "SQLite"]),
+        ("03", "Model", "I train the Random Forest on 4,540 matches and adjust its probability estimates on the next 1,528.", ["scikit-learn", "Calibration"]),
+        ("04", "Validate", "I score the final 1,518 matches for accuracy, Brier score and log loss, then compare each forecast with bookmaker odds.", ["Backtesting", "Brier"], True),
+        ("05", "Serve", "Flask returns game labels, supporting evidence and score ranges. I save each pick in one transaction and lock it at kickoff.", ["Flask", "REST", "CSRF"]),
+        ("06", "Dashboard", "Users can filter by league and date, share a link to an analysis and review the record of pregame picks.", ["React", "TypeScript", "Tailwind"]),
     ]]) + timeline(),
-    "screens": fig("pm-chart.webp", "PropMadness player view: Victor Wembanyama's last 20 games against a 30.5-point line, with Memphis's defence ranks against forwards", 1390, 715, "PropMadness player view on the 8 December 2026 board: last 20 games against the line (green cleared, red missed) and how the opponent defends the position.")
-               + fig("pm-lines.webp", "PropMadness line breakdown with odds, ScorPred probability, last-10 chart, hit rates, matchup and the case for and against", 1390, 1230, "Line breakdown: the book's price next to ScorPred's probability, recent form, hit rates, matchup, and a written case for and against the bet.")
-               + '<div class="gallery wide-narrow">' + fig("pm-gamelog.webp", "PropMadness game log, season splits and head-to-head history", 1390, 980, "Game log, season splits and every recent meeting with tonight's opponent.")
-               + fig("pm-phone.webp", "PropMadness player view on a phone", 520, 1037, "The same analysis on a phone.") + "</div>",
-    "challenges": ul(["<strong>Leakage.</strong> Early experiments mixed future matches into rolling features. Fixing the windows and grouping by date lowered accuracy but made the numbers real.",
-                      "<strong>Draws.</strong> The calibrated model never picked a draw as its top class in the test window. That is reported as a limitation rather than hidden by threshold tricks.",
-                      "<strong>Unreliable providers.</strong> Public sports APIs change and rate-limit. Each client now raises explicit errors with timeouts and retries, and the UI shows missing data as missing.",
-                      "<strong>A probability that just echoed the market.</strong> An audit of the player-prop numbers found ScorPred's percentage mostly tracked the sportsbook's own price (same AUC, slightly lower accuracy), so it couldn't spot a mispriced line. I added an independent projection that never sees a price: projected minutes × per-minute rate × opponent factor, with a negative-binomial spread fitted per stat on earlier games and computed only from games before each date, so backtests never see future games.",
-                      "<strong>Audit trail.</strong> Locked, atomic writes were needed so a recorded prediction can't be edited after kickoff."]),
-    "testing": "<p>The backend suite has <strong>1,100+ pytest tests</strong> that isolate their database and history, block live network requests and disable background jobs. The frontend has <strong>11 Playwright end-to-end specs</strong> covering navigation, prediction layout, the prediction lifecycle and readiness states, run against a Vite dev server.</p>",
-    "results": f"<p>Evaluation generated on 2026-10-16 from a historical dataset ending {EVAL['windows']['test']['end']}. The charts are drawn from the model report's own numbers.</p>"
-               + results([(pct(EVAL["calibrated"]["accuracy"]), f"test accuracy on 1,518 matches, vs {pct(EVAL['baseline'])} always picking the most common result"),
-                          (f"{EVAL['calibrated']['brier_score']:.4f}", "Brier score, 3-class average")])
+    "screens": fig("pm-chart.webp", "Victor Wembanyama's last 20 games against a 30.5-point line and Memphis's defensive ranks against forwards", 1390, 715, "On the December 8, 2026 board, green bars mark games where Wembanyama scored at least 31 points. Red bars mark games below the line.")
+               + fig("pm-lines.webp", "PropMadness odds, probability, recent results, matchup and arguments for each side", 1390, 1230, "Compare the sportsbook price with ScorPred's estimate, then check the last 10 games and the case for each side.")
+               + '<div class="gallery wide-narrow">' + fig("pm-gamelog.webp", "PropMadness game log, season splits and head-to-head history", 1390, 980, "The game log puts recent meetings with this opponent alongside season splits.")
+               + fig("pm-phone.webp", "PropMadness player view on a phone", 520, 1037, "Player analysis on mobile.") + "</div>",
+    "challenges": ul(["<strong>Future data leaked into early tests.</strong> I rebuilt the rolling statistics using earlier games only and kept matches on the same date together. Accuracy fell once I fixed the leak.",
+                      "<strong>The model missed draws.</strong> It assigned draws some probability but never ranked a draw first in the test period.",
+                      "<strong>NBA estimates echoed the odds.</strong> My audit found that the original percentages ranked outcomes as well as sportsbook prices and had slightly lower accuracy. I built a second projection using only projected minutes, production per minute and an opponent adjustment. I fit a negative binomial distribution for each stat using earlier games to estimate the range of outcomes."]),
+    "testing": "<p>My working copy has <strong>1,120 pytest test functions</strong>. I isolate the database and history, block live requests and disable background jobs during tests. <strong>11 Playwright specs</strong> cover navigation, layout, readiness and the prediction lifecycle. The public snapshot contains 907 pytest functions and the same number of browser specs.</p>",
+    "results": f"<p>I tested the model on matches from {EVAL['windows']['test']['start']} through {EVAL['windows']['test']['end']}. The model report dates to October 16, 2026 and the market comparison to October 22.</p>"
+               + results([(pct(EVAL["calibrated"]["accuracy"], 2), f"of 1,518 outcomes correct, compared with {pct(EVAL['baseline'], 2)} for the most common result"),
+                          (f"{EVAL['calibrated']['brier_score']:.4f}", "Brier score, the mean squared probability error across home wins, draws and away wins. Lower is better.")])
+               + "<p>The market assigned better probabilities in all five leagues, even in the Bundesliga, where both approaches predicted the same number of results correctly.</p>"
                + scorpred_charts()
-               + '<div class="callout warn"><b>No betting edge is established.</b> The model beats a naive baseline and is well calibrated, but its probabilities are worse than the market\'s in every league, and flat stakes on its picks lost money at average prices. Betting only where it disagrees with the market lost the most, which says its disagreements are mostly wrong.</div>',
-    "limits": ul(["Results are historical holdout numbers, not live returns or current-season validation.",
-                  "Dashboard recommendations use the weighted rule engine; the model's offline accuracy doesn't automatically apply to them.",
-                  "NFL coverage is experimental scenario modelling with no validated probabilities.",
-                  "Draw prediction remains weak.",
-                  "PropMadness's price-blind projection is new; it is not yet shown to beat the closing line, and the app presents it as analysis, not a recommendation to bet."]),
-    "lessons": ul(["A sports model has to be compared against the market, not just a baseline.",
-                   "Probability metrics like Brier score and log loss tell you more about a probability model than accuracy does.",
-                   "Designing the UI to show missing data as missing is a product decision as much as an engineering one."]),
-    "next": ul(["Walk-forward evaluation on the current season as data accumulates.",
-                "Better draw modelling, for example ordinal or Poisson-based score models.",
-                "Publish a reproducible evaluation notebook alongside the release workflow."]),
-    "repo": '<p>The source is public: <a href="https://github.com/AnoHondz/scorpred">github.com/AnoHondz/scorpred</a>. The newest development happens in a private monorepo, so the public repository may lag behind the version described here.</p>',
+               + '<div class="callout warn"><b>The simulation showed no reliable betting advantage.</b> A one-unit stake on each top pick at average early odds returned −3.9%. The 95% interval ranged from −9.2% to +1.4%, including both losses and gains.</div>',
+    "limits": ul(["These historical results cover the soccer model alone. The dashboard rules and live performance need separate evaluation.",
+                      "NFL scenarios are experimental and lack validated probabilities.",
+                      "I have yet to show that the new NBA projection beats closing odds."]),
+    "lessons": ul(["The baseline made the model look strong. Comparing it with the market changed my conclusion.",
+                      "I now check each outcome separately. Overall accuracy hid the fact that the model never chose a draw.",
+                      "A visible SKIP tells users when a feed failed and keeps gaps in the record easy to spot."]),
+    "next": ul(["Retest on the current season, moving the training cutoff forward after each round.",
+                      "Compare draw forecasts with a Poisson model that estimates each team's goal count.",
+                      "Publish a notebook that reproduces the evaluation."]),
+    "repo": "<p>I published a <a href=\"https://github.com/AnoHondz/scorpred\">ScorPred snapshot on GitHub</a>. I develop the latest features, including PropMadness, in a private repository.</p>",
 }
 
 AWS = {
     "slug": "ano-web-studio", "name": "Ano Web Studio", "eyebrow": "Case study 02 · AI business automation",
-    "lede": "A multi-agent platform that finds local businesses, audits their websites, designs a custom demo site for each one, has an AI reviewer check it, and handles the outreach.",
-    "desc": "Ano Web Studio: Python/FastAPI and React automation platform that discovered 11,200+ businesses, audited 11,100+ websites and generated 200+ demo sites, gated by an AI reviewer.",
+    "lede": "I built a system that audits local business websites, creates redesigns and checks each sales pitch against the original site before an email goes out.",
+    "desc": "I built Ano Web Studio with FastAPI and React. It audited 11,137 websites and generated 216 demo sites, with browser tests and AI review before outreach.",
     "tags": ["Python", "FastAPI", "SQLite", "React", "TypeScript", "Playwright", "Claude API", "Jinja2", "pytest"],
     "facts": [("Role", "Founder & sole engineer"), ("Type", "Production business tool"), ("Stack", "FastAPI · React · SQLite"), ("Repository", "Private")],
-    "visual": rig(frame("aws-pipeline.webp", "Ano Web Studio dashboard: sales pipeline view", 1600, 1000)),
-    "titles": {},
-    "overview": "<p>Ano Web Studio is the operating system for my web design studio. It discovers small businesses from open data, checks their websites against 19 rules, scores which ones would benefit most, generates a unique responsive demo site for each, and sends a personal email with a private preview link.</p><p>The latest version removed my manual review step: an <strong>AI reviewer agent</strong> now inspects every demo against the business's real website and either approves it for outreach or sends it back to the designer with notes, and the demo is rebuilt automatically.</p>",
-    "problem": "<p>Finding businesses that need a website, judging whether their current site has real problems, and building a convincing demo for each one takes hours per lead by hand. Templates make the demos generic, and generic demos don't win clients. I needed a system that does the research and design work at scale without fabricating anything or emailing people it shouldn't.</p>",
-    "objectives": ul(["Discover businesses from open, licensed data sources and deduplicate them.",
-                      "Audit websites politely (robots.txt honoured) with evidence for every finding.",
-                      "Generate a different design for every business instead of category templates.",
-                      "Quality-check every demo automatically before anyone sees it.",
-                      "Keep every side effect (emails, publishing, spending) behind a permission gate and a budget."]),
-    "solution": "<p>A Python service runs a job queue of specialised agents: a lead finder, a website auditor, an opportunity analyst, a website builder with an art-director step, a browser-based QA checker, the AI reviewer and a sales agent. Every side-effecting action goes through a <strong>permission gate</strong>; every paid API call is charged to a budget before it is made.</p><p>A FastAPI backend serves a React + TypeScript dashboard where I can watch each stage, see the reviewer's decisions and step in at any point. Demo sites are shared through private, expiring links behind an access gateway rather than public hosting.</p>",
-    "stack": stack([("Backend", "Python 3.12, FastAPI, Pydantic, job queue and scheduler"), ("Database", "SQLite (WAL), 60+ tables, migrations"),
-                    ("Frontend", "React, TypeScript, Vite, Tailwind CSS"), ("AI", "Claude API for review and design direction; labelled AI images"),
-                    ("Sites", "Jinja2 site engine, responsive HTML/CSS"), ("Quality", "Playwright browser QA, 500+ pytest tests"),
-                    ("Data", "Overture Maps, Virginia DPOR licence records"), ("Delivery", "SMTP email, Cloudflare Tunnel private previews")]),
-    "architecture": arch("Ano Web Studio agent pipeline", [[
-        ("01", "Discover", "The lead finder scans map cells for businesses in open data (Overture Maps) and state licence records, then deduplicates and links sources.", ["Overture Maps", "DPOR", "Geo cells"]),
-        ("02", "Audit", "The website auditor fetches each site politely (robots.txt honoured) and checks 19 rules: mobile viewport, HTTPS, tap-to-call, contact options and more. Every finding keeps its evidence.", ["PoliteFetcher", "19 rules"]),
-        ("03", "Qualify", "The opportunity analyst scores problems and reachability, and picks the leads where a new site would help most.", ["Scoring", "Ranking"]),
-        ("04", "Generate", "A brand reader and an art director plan a unique design per business; the site engine renders a responsive demo with their real details.", ["Jinja2", "Claude", "Art direction"]),
+    "visual": rig(frame("aws-pipeline.webp", "Sales conversations and an email draft in Ano Web Studio using sample businesses", 1600, 1000)),
+    "titles": {"screens": "Dashboard and demos", "results": "Production counts", "challenges": "Design decisions"},
+    "overview": "<p>I run a web design studio. Before contacting a business, I want to show its owner a specific problem on the current site and a working example of how I would fix it.</p><p>I built a dashboard where I can follow a business from its first audit through design, review and replies. The system has generated <strong>216 distinct demo sites</strong>. Prospects receive a private link that expires.</p>",
+    "problem": "<p>Researching a business and building a responsive demo by hand took hours. Automating the work introduced a more serious problem. Some early emails described issues I couldn't reproduce on the live website. I needed a way to check each claim before it reached an owner.</p>",
+    "objectives": ul(["Match records from licensed public sources so the same business appears once.",
+                      "Keep evidence for each finding and respect each site's crawling rules.",
+                      "Use the business's own details to guide the design.",
+                      "Require review before outreach and enforce limits on publishing, spending and email."]),
+    "solution": "<p>I split the work into Python jobs. The auditor records what it found, the designer plans a page and Jinja2 renders the design. Playwright checks the result at phone and desktop sizes.</p><p>I replaced my manual review with a separate AI reviewer. It compares the demo with screenshots of the original site and flags claims it can't verify. Only confirmed findings can appear in an email. The sending code checks approval again just before delivery.</p><p>I use the React dashboard to inspect decisions and intervene at any stage. The backend checks permissions before publishing or sending and reserves budget before each paid API call.</p>",
+    "stack": stack([("Backend", "Python 3.12, FastAPI, Pydantic, job queue and scheduler"), ("Database", "SQLite with write-ahead logging, 60+ tables and migrations"),
+                    ("Frontend", "React, TypeScript, Vite, Tailwind CSS"), ("AI", "Claude API for design and review, labeled AI images"),
+                    ("Sites", "Jinja2, responsive HTML and CSS"), ("Testing", "Playwright and pytest"),
+                    ("Data", "Overture Maps and Virginia occupational license records"), ("Delivery", "SMTP email and private previews through Cloudflare Tunnel")]),
+    "architecture": arch("How a business moves from discovery to outreach", [[
+        ("01", "Discover", "I divide the region into map cells and match businesses from Overture Maps with state licensing records to remove duplicates.", ["Overture Maps", "Virginia DPOR"]),
+        ("02", "Audit", "The crawler follows robots.txt and checks 19 rules, including HTTPS, mobile layout settings and tap-to-call links. It saves evidence with each finding.", ["PoliteFetcher", "19 rules"]),
+        ("03", "Qualify", "The system ranks businesses by the problems it found and whether it can reach the owner.", ["Scoring", "Ranking"]),
+        ("04", "Generate", "A model reads the existing site and proposes type, colors and layout. Jinja2 turns that plan and the business details into a responsive page.", ["Jinja2", "Claude"]),
     ], [
-        ("05", "Browser QA", "Playwright opens each demo at desktop and phone sizes and checks for broken links, overflow, missing images and layout problems.", ["Playwright", "Screenshots"]),
-        ("06", "AI reviewer", "Compares the demo with the business's real website screenshots: are the audit findings true, does the demo fit the business, is anything broken? It approves, or sends notes back for one automatic rebuild.", ["Claude Sonnet", "Vision"], True),
-        ("07", "Outreach", "Only approved demos reach the sales agent, which writes a grounded email (only verified findings), attaches a private preview link and sends within daily limits.", ["SMTP", "Private links", "Daily cap"]),
-        ("08", "Replies", "Incoming replies are classified, a draft answer is written, and the owner is notified on their phone.", ["Inbox", "Notifications"]),
+        ("05", "Browser tests", "Playwright opens each demo at two widths to catch broken links, missing images and content that spills off the screen.", ["Playwright", "Screenshots"]),
+        ("06", "AI review", "The reviewer checks the audit claims and design against the original site. It can approve the demo or return specific fixes for an automatic rebuild.", ["Claude Sonnet", "Vision"], True),
+        ("07", "Outreach", "The email writer uses confirmed findings and adds a private preview link. The sender checks approval and the daily limit.", ["SMTP", "Private links", "Daily cap"]),
+        ("08", "Replies", "The system sorts incoming replies, drafts a response and alerts me on my phone.", ["Inbox", "Notifications"]),
     ]]) + funnel(),
-    "screens": fig("aws-pipeline.webp", "Ano Web Studio dashboard: sales pipeline with each conversation, its stage and the drafted email", 1600, 1000, "Sales pipeline: every conversation, its stage and the grounded email draft. This is the real dashboard running on demo data (placeholder businesses on .example domains), so no customer records appear.")
-               + fig("aws-leads.webp", "Ano Web Studio dashboard: lead list with audit scores and status", 1600, 1000, "Lead view: audit score, findings and where each business is in the pipeline (demo data).")
+    "screens": fig("aws-pipeline.webp", "Sales dashboard with conversation stages and a draft email", 1600, 1000, "I can read the draft alongside the conversation and its current stage. Both dashboard views use fictional businesses on .example domains to keep customer records private.")
+               + fig("aws-leads.webp", "Lead list showing website audit scores and business status", 1600, 1000, "I use the findings behind each score to decide which businesses deserve a closer look.")
                + gallery(),
-    "challenges": ul(["<strong>Never fabricate.</strong> Early drafts quoted audit findings that weren't true on the live site. The reviewer now verifies each finding against a screenshot, and the sales agent only quotes confirmed ones.",
-                      "<strong>Unique designs at low cost.</strong> Template output looked generic. A brand-reading step and an art-director model now plan each site, while deterministic code does the rendering.",
-                      "<strong>Safe automation.</strong> Removing the human review step meant building guardrails first: a permission gate on every side effect, budget checks before paid calls, daily send limits and a send-time check that blocks any business whose demo failed review.",
-                      "<strong>Running on a laptop.</strong> Long builds and audits had to share a laptop. A memory-aware job queue, a watchdog and restart ordering keep the server responsive."]),
-    "testing": "<p><strong>500+ pytest tests</strong> run against local fixture websites with no network access: permission gates, approval binding, budget limits, email wording, the host guard, the reviewer's approve and fix paths, and site rendering for every engine. Every generated demo also passes automated Playwright QA at two screen sizes before the reviewer sees it.</p>",
-    "results": results([("11,207", "businesses discovered across 71 cities and 13 categories"), ("11,137", "websites audited, 19,976 evidence-backed findings"),
-                        ("5,157", "leads qualified by the scoring model"), ("216", "unique demo websites generated (441 versions)"),
-                        ("314", "AI reviews; 293 sent back with fixes"), ("191", "demos rebuilt automatically after review")])
-               + '<p class="source">Counted from the production database on 2026-12-08.</p>'
-               + '<div class="callout ok"><b>The reviewer is strict on purpose.</b> Of 314 reviews across 182 demos, 21 were approvals, and only 11 demos passed on their first review. Everything else went back with specific notes. That catches problems before an email is sent, at about one cent per review.</div>',
-    "limits": ul(["Discovery so far covers one metro area (the Richmond, Virginia region); the system itself isn't tied to a location.",
-                  "Website audits check technical and usability signals, not business outcomes.",
-                  "The reviewer is itself a model and can be wrong; uncertain findings are marked \"can't tell\" and never quoted.",
-                  "Conversion results from outreach are still early and are not reported here."]),
-    "lessons": ul(["Guardrails have to exist before you remove a human from the loop, not after.",
-                   "Let models make judgment calls and let deterministic code do the rendering, checking and sending.",
-                   "Recording evidence for every automated claim makes the whole system easier to trust and debug."]),
-    "next": ul(["Expand discovery to more regions with the same pipeline.",
-                "Measure which design directions get replies, and feed that back into the art director.",
-                "Package the reviewer as a reusable QA service for other site generators."]),
-    "repo": "<p>The repository is private because it contains customer data and business logic. I'm happy to walk through the code and architecture in an interview.</p>",
+    "challenges": ul(["<strong>Design variety.</strong> Category templates made unrelated businesses look alike. I moved visual decisions into the design step. Copper Hall RVA's former bank building inspired copper tones and arch frames, while The Dive Shop uses deep blues and bubbles.",
+                      "<strong>Review and delivery.</strong> I separated approval from sending so the email code can block a failed demo even if an earlier step drafted a message.",
+                      "<strong>Limited memory.</strong> Audits and builds share one laptop. I made the queue account for available memory and added a watchdog to restart services in order."]),
+    "testing": "<p>I use local test websites so the suite can run offline. I counted <strong>518 pytest test functions</strong> covering permissions, approval checks, budgets, email wording, allowed hosts, both review outcomes and site rendering. Each generated demo also goes through Playwright before AI review.</p>",
+    "results": results([("11,207", "businesses found across 71 cities and 13 categories"), ("11,137", "businesses audited across 11,603 audit runs"),
+                        ("19,976", "findings with evidence across 19 rules"), ("5,157", "businesses the scoring system marked as qualified"),
+                        ("216", "distinct demos across 441 versions"), ("191", "automatic rebuilds recorded after review")])
+               + '<p class="source">I checked these counts against the production database on December 8, 2026.</p>'
+               + '<div class="callout ok"><b>Only 11 of 182 reviewed demos passed on the first try.</b> Across 314 reviews, the model issued 21 approvals and 293 requests for changes. A demo can go through several reviews. The reviews cost $3.18 in total, about one cent each.</div>',
+    "limits": ul(["The data covers the Richmond, Virginia region. A qualified lead meets my scoring criteria. The owner may have no interest in buying a website.",
+                  "The reviewer can miss defects or misread a screenshot. I exclude findings it marks as uncertain from outreach.",
+                  "These counts measure work completed. I don't yet have enough conversion data to judge the effect on sales."]),
+    "lessons": ul(["Saving the evidence behind an audit made it possible to trace a bad email claim back to its source.",
+                   "I can change how the model judges a design while keeping rendering, spending limits and send approval in code."]),
+    "next": ul(["Compare reply rates across design choices and use the results to guide future demos.",
+                "Extend discovery beyond Richmond.",
+                "Make the reviewer available to other site generators."]),
+    "repo": "<p>I keep the repository private because it contains customer records and business logic. I can walk through the code and architecture in an interview.</p>",
 }
 
 CONTENT = {
     "slug": "content-studio", "name": "Ano Content Studio", "eyebrow": "Case study 03 · Video intelligence",
-    "lede": "A local video pipeline that finds the best moments in long videos and renders captioned vertical clips, plus Film Room, its sports-analysis branch: YOLO11 player detection, ByteTrack tracking, ball trajectories and a local vision model, measured against hand-labelled frames.",
-    "desc": "Ano Content Studio and Film Room: local video pipeline with faster-whisper, Qwen via Ollama, OpenCV reframing, YOLO11s + ByteTrack player tracking, ball trajectories and FFmpeg rendering.",
+    "lede": "I built a local video editor that finds moments in long recordings and reframes them for phones. Basketball footage led me to build Film Room, a second tool that follows players and the ball.",
+    "desc": "I built Ano Content Studio for local transcription, vertical framing and captioned video, then measured Film Room's player and ball detection on hand-labeled basketball footage.",
     "tags": ["Python", "YOLO11", "ByteTrack", "PyTorch", "OpenCV", "faster-whisper", "Ollama", "Qwen-VL", "FFmpeg", "pytest"],
     "facts": [("Role", "Sole engineer"), ("Type", "Independent project"), ("Runs on", "Laptop CPU · RTX 2060 for Film Room"), ("Repository", "Private")],
     "visual": cv_showcase(),
     "wide_visual": True,
     "titles": {"screens": "Computer vision on real footage"},
-    "overview": "<p>Content Studio turns long-form video into short vertical clips. It downloads a source, transcribes it with faster-whisper, asks a local Qwen model (through Ollama) to rank moments, analyses each shot with OpenCV to decide where to crop, finds the music's beats for cut timing, and renders captioned 9:16 clips with FFmpeg.</p><p><strong>Film Room</strong> started inside Content Studio as a film-study pipeline and became its own repository. It detects players with YOLO11s, follows them with ByteTrack, tracks the ball, groups players by jersey color, reads the scoreboard with a local Qwen vision model and draws telestration (spotlights, arrows, shaded spaces) on short breakdown drafts.</p><p>Everything runs on local hardware with free models: no paid API is needed.</p>",
-    "problem": "<p>Finding the best 30 seconds in an hour of footage and reframing a 16:9 broadcast into 9:16 without losing the action is slow manual editing. I wanted to see how far a fully local pipeline could automate it, and how to make it fail safely when the vision or language model is unsure.</p>",
-    "objectives": ul(["Transcribe long sources locally with word-level timestamps.",
-                      "Rank candidate moments with a local LLM, with a deterministic fallback when it's unavailable.",
-                      "Reframe 16:9 footage to 9:16 by detecting faces, people and motion, not by cropping the center.",
-                      "Block bad renders automatically before they reach a human."]),
-    "solution": "<p>A Python CLI orchestrates worker processes. The transcription worker runs faster-whisper; the moment finder sends transcript windows to Qwen through Ollama's local API and falls back to a speech-density heuristic if the model is down. The shot worker makes a small 640×360 proxy, samples two frames per shot and measures how much of the frame is hardwood floor (wide broadcast shots), the largest face (Haar cascades), the tallest person (OpenCV's HOG people detector), team colors and motion, then chooses the crop center.</p><p>A shot counts as <strong>wide</strong> when more than 28% of the frame is floor and nobody is close to the camera. Wide shots are skipped on the first pass; if one is needed, the full 16:9 frame is placed over a blurred 9:16 background instead of being cropped. A beat worker computes an onset envelope from spectral flux and estimates tempo by autocorrelation, so cuts land on the beat. FFmpeg renders the clip with word-by-word captions.</p><p><strong>Film Room perception</strong> runs as staged jobs with cached, content-addressed artifacts: ingest, a structural camera-cut detector, a detection cache (YOLO11s at 1280 px; RF-DETR-S boxes fill gaps in the ball trajectory), ByteTrack, an orange-blob ball tracker that links candidates into trajectories and labels every frame <em>detected</em>, <em>interpolated</em> or <em>unknown</em>, and k-means jersey-color grouping. A local <code>qwen3-vl:2b</code> model reads the scoreboard and clock; because small vision models lean toward one answer, each yes/no question is asked twice, worded both ways, and only a consistent answer counts.</p>",
+    "overview": "<p>Give Content Studio a video URL and a time range. It transcribes the dialogue, ranks possible highlights and renders vertical clips with captions and cuts timed to music. I run the entire process locally without paid APIs.</p><p>I split <strong>Film Room</strong> into its own project to study basketball possessions. It follows players, groups them by jersey color, tracks the ball and reads the scoreboard. It can draw arrows, spotlights and shaded areas over a play for review.</p>",
+    "problem": "<p>A vertical crop can keep the ball in view and still cut out the player receiving a pass. I needed a way to decide when to follow one person and when to keep the entire court in frame.</p>",
+    "objectives": ul(["Find candidate highlights from a transcript with word-level timestamps.",
+                      "Choose a 9:16 crop for each shot and preserve the full view when the action spreads out.",
+                      "Flag broken renders and keep clips with unclear publication rights in draft."]),
+    "solution": "<p>I split the Python command-line tool into workers for speech, ranking, framing, music and rendering. A local Qwen model ranks transcript excerpts. If Ollama goes offline, I rank them by how much speech they contain.</p><p>For basketball, I classify a shot as <strong>wide</strong> when hardwood covers more than 28% of the frame and nobody is close to the camera. I skip those shots on the first pass. If I need one, I fit the full 16:9 picture over a blurred vertical background.</p><p><strong>Film Room</strong> caches each processing stage so I can rerun tracking without repeating detection. After identifying camera cuts, I use YOLO11s to find players, ByteTrack to follow them and k-means to group jersey colors. I combine orange color cues with RF-DETR-S detections to follow the ball.</p><p>I label each ball position as <em>detected</em> when observed, <em>interpolated</em> when estimated between observations or <em>unknown</em> when evidence runs out. A local Qwen vision model reads the scoreboard and clock. For yes/no checks, I ask the question both ways and accept only consistent answers.</p>",
     "stack": stack([("Language", "Python 3.12"), ("Speech", "faster-whisper (local)"), ("Language model", "Qwen via Ollama (local)"),
                     ("Vision", "OpenCV Haar cascades, HOG people detector, frame differencing"), ("Audio", "NumPy spectral-flux onsets, autocorrelation tempo"),
                     ("Detection & tracking", "YOLO11s (Ultralytics), ByteTrack (supervision), RF-DETR-S ball assist, PyTorch"),
                     ("Vision-language", "qwen3-vl:2b via Ollama (local)"), ("Media", "FFmpeg, PyAV, yt-dlp, ffprobe"), ("Quality", "pytest, 677 offline tests (Film Room)")]),
     "architecture": arch("Content Studio processing pipeline", [[
-        ("01", "Source", "Downloads only the requested section of a source video, tagged with a permission level (own, campaign, allowed or unknown).", ["yt-dlp", "Permissions"]),
-        ("02", "Transcribe", "faster-whisper produces word-level timestamps on CPU (about 7–8 minutes per 8 minutes of audio).", ["faster-whisper"]),
-        ("03", "Find moments", "A local Qwen model ranks transcript windows; if Ollama is unavailable, a speech-density heuristic takes over.", ["Ollama", "Qwen", "Fallback"]),
-        ("04", "Shot analysis", "Samples two frames per shot: floor share, biggest face, tallest person, team color, motion. Picks a 9:16 crop center: face first, then person, then motion centroid, using the median of the two samples.", ["OpenCV", "Haar", "HOG"]),
-        ("05", "Render", "Beat-aligned cuts, word-by-word captions and a hook title, rendered with FFmpeg.", ["FFmpeg", "Beat tracking"]),
-        ("06", "Quality check", "ffprobe and FFmpeg filters block wrong size or codec, missing or silent audio, black frames and wrong length. Unknown-permission sources stay drafts.", ["ffprobe", "blackdetect", "volumedetect"], True),
+        ("01", "Source", "I download just the requested section and record the source permission as own, campaign, allowed or unknown.", ["yt-dlp", "Permissions"]),
+        ("02", "Transcribe", "On my laptop CPU, faster-whisper takes about 7 to 8 minutes to timestamp 8 minutes of audio.", ["faster-whisper"]),
+        ("03", "Find moments", "Qwen ranks candidate moments from the transcript. Speech density provides a fallback when the model is unavailable.", ["Ollama", "Qwen", "Fallback"]),
+        ("04", "Shot analysis", "I sample two frames per shot at 640 × 360 and measure floor coverage, team colors and motion. I center the crop on the largest face, then the tallest person, then the center of motion, using the median of the samples.", ["OpenCV", "Haar", "HOG"]),
+        ("05", "Render", "I estimate the beat from changes in the audio spectrum. FFmpeg aligns cuts to the beat and adds a title and word-by-word captions.", ["FFmpeg", "Beat tracking"]),
+        ("06", "Quality check", "I check dimensions, codec, sound level, black frames and duration. A failed check blocks the render from passing review.", ["ffprobe", "blackdetect", "volumedetect"], True),
     ]]),
     "screens": filmroom_player() + bench_table()
-               + '<p class="source">Not shown: the Film Room\'s telestration and narrated breakdown drafts, and Content Studio\'s captioned highlight renders. All were produced from NBA broadcast footage that is not licensed for publication, so they stay private.</p>',
-    "challenges": ul(["<strong>Uncertain detections.</strong> Single-frame face detections are noisy, so the crop uses the median across samples, which ignores one-frame false positives, and falls back from face to person to motion.",
-                      "<strong>Model availability.</strong> The local LLM can be slow or offline, so every model call has a deterministic fallback.",
-                      "<strong>Platform limits.</strong> Windows Application Control blocked a fresh speech-library install, so transcription runs in an isolated worker process using an allowed environment.",
-                      "<strong>CPU-only.</strong> Downloading and transcribing only the requested section, and analysing a low-resolution proxy, keeps a laptop run practical.",
-                      "<strong>Small, hidden ball.</strong> In a half-court set the ball is small, in a player's hands and often behind a body. Blob trajectories alone missed it, so detector boxes are accepted only where the ball could physically have travelled from its last known position.",
-                      "<strong>Players at the sideline.</strong> The court gate that removes fans also removed players whose feet sit on the edge of the visible floor; widening it let in more coaches than players, so the miss is reported rather than tuned away."]),
-    "testing": "<p>Content Studio checks every render with a QC report (resolution, codecs, audio level, black-frame detection, duration) saved beside the video; anything from a source without clear permission stays a draft. It has no unit-test suite yet.</p><p>Film Room has <strong>677 offline pytest tests</strong> (1 skipped) covering schemas, the artifact store, job transitions, perception, events and the review gate, and a benchmark harness that scores every perception change against hand-labelled frames, with a held-out set that is never tuned on.</p>",
-    "results": ul(["End-to-end local pipeline from URL to finished vertical clip with captions.",
-                   f"Shot-aware reframing for basketball broadcast footage: {sum(r['wide'] for v in SHOTS.values() for r in v)} of {sum(len(v) for v in SHOTS.values())} measured shots were classified as wide in the two sources above.",
-                   "Automatic QC report for every render; nothing is posted automatically.",
-                   "Film Room: player detection F1 raised from 0.69 to 0.82 and ball recall from 0.48 to 0.76 (precision 1.00) on hand-labelled NBA frames; YOLO11s with ByteTrack ran at 24.4 fps on 1080p video on an RTX 2060."]),
-    "limits": ul(["Content Studio's reframing still uses Haar cascades and HOG, which miss faces at sharp angles.",
-                  "Film Room met three of its six perception targets: player recall, player precision and camera-cut F1 are below target, and there is no court calibration or player identification.",
-                  "Its autonomous film analyst writes a study for 2 possessions in 10 and declines the rest; on an unseen game it produced none.",
-                  "Moment ranking reflects the LLM's judgment, not measured audience response.",
-                  "Content Studio itself has no unit tests yet (Film Room has 677)."]),
-    "lessons": ul(["Measure against hand labels, including a held-out set, before believing a vision change helped.",
-                   "Always design the fallback path before relying on a model.",
-                   "Simple classical vision, aggregated over many frames, goes a long way for framing decisions.",
-                   "Respecting content permissions has to be built into the pipeline, not left to the end."]),
-    "next": ul(["Use Film Room's YOLO11 tracks for Content Studio's reframing instead of Haar/HOG.", "Court keypoint calibration so positions can be drawn on a court diagram.",
-                "Add unit tests to Content Studio around crop selection and QC thresholds."]),
-    "repo": "<p>Both repositories are private. Code walkthroughs are available on request.</p>",
+               + '<p class="source">I used a licensed Pexels clip for the public demo and separate NBA footage for the benchmark. I keep annotated plays, narrated drafts and captioned highlights from the broadcasts private because I lack publication rights.</p>',
+    "challenges": ul(["<strong>The ball disappears behind players.</strong> I accept a new detection only if the ball could have traveled that far since its last known position.",
+                      "<strong>The sideline is ambiguous.</strong> Filtering out spectators also removed players at the edge of the court. Widening the boundary admitted more coaches than players, so I kept the stricter rule and recorded the misses.",
+                      "<strong>The laptop limits throughput.</strong> I analyze small copies of frames and transcribe only the selected section. When Windows blocked a new speech library installation, I isolated transcription in a worker using an approved environment."]),
+    "testing": "<p>Content Studio saves a quality report beside each render and leaves publication to a person. It has no unit tests yet.</p><p>For Film Room, I labeled 243 player examples across 27 NBA frames and held back a subset for evaluation. I also ran offline tests for storage, job transitions, detection, events and review. <strong>677 tests passed and one was skipped.</strong></p>",
+    "results": ul([f"<strong>Framing.</strong> Content Studio flagged {sum(r['wide'] for v in SHOTS.values() for r in v)} of {sum(len(v) for v in SHOTS.values())} shots across two broadcasts as wide. This count shows how often the rule applied. Crop quality still needs human review.",
+                   "<strong>Player detection.</strong> Film Room improved F1 from 0.69 to 0.82. F1 balances how many detections were correct with how many labeled players the system found.",
+                   "<strong>Ball detection.</strong> The share of visible balls found rose from 48% to 76%. Every reported detection was correct on this small benchmark.",
+                   "<strong>Speed.</strong> YOLO11s and ByteTrack processed 24.4 frames per second at 1080p on an RTX 2060. This measures detection and tracking alone."]),
+    "limits": ul(["Content Studio can lose faces at sharp angles. I have no audience data to validate the model's highlight rankings.",
+                      "Film Room met three of six targets. Player precision, player recall and camera-cut F1 fell short. It cannot yet map positions to court coordinates or identify individual players by name.",
+                      "The automated analyst drafted a breakdown for 2 of 10 possessions in one evaluation and none in an unseen game."]),
+    "lessons": ul(["A wider court boundary recovered a few players at the cost of more false detections. I need to measure both effects whenever I change the filter.",
+                      "A missing ball position is useful information. It tells a reviewer where the tracker lost the play.",
+                      "Recording permission at import lets me keep unlicensed footage out of public examples."]),
+    "next": ul(["Add unit tests for crop selection and render checks.",
+                      "Test whether Film Room's player tracks improve framing over the current face and person detectors.",
+                      "Use court landmarks to map player positions onto a diagram."]),
+    "repo": "<p>I keep both repositories private and can walk through the code on request.</p>",
 }
 
 DESKTOP = {
     "slug": "ano-desktop", "name": "Ano Desktop", "eyebrow": "Case study 04 · Desktop AI assistant",
-    "lede": "A Windows desktop assistant built with PySide6 and QML that runs local models by default, uses tools behind explicit permissions, and keeps paid AI calls under hard budget limits.",
-    "desc": "Ano Desktop: PySide6/QML desktop AI assistant with local Ollama models, tool orchestration, persistent memory, permission-gated automation and 1,700+ tests.",
+    "lede": "I built a Windows assistant that runs everyday chat locally, asks before running a proposed fix and lets me stop a task while the model is still thinking.",
+    "desc": "I built Ano Desktop in Python and QML with local Ollama models, persistent memory, tool permissions and spending limits for optional OpenAI and Claude calls.",
     "tags": ["Python", "PySide6", "QML", "Ollama", "OpenAI API", "Claude API", "SQLite", "pytest"],
     "facts": [("Role", "Sole engineer"), ("Type", "Independent project"), ("Platform", "Windows desktop"), ("Repository", "Private")],
-    "visual": '<div class="rig"><div class="pair">' + img("desk-chat.webp", "Ano Desktop answering a calendar question and offering to restart a stopped service", 380, 560, eager=True)
-              + img("desk-fix.webp", "Ano Desktop asking permission before running a fix", 680, 800, eager=True) + "</div></div>",
-    "titles": {},
-    "overview": "<p>Ano Desktop is a personal AI assistant that lives on the Windows desktop. Ordinary conversation runs on small local models through Ollama; actions like opening apps, reading files, browsing or drafting documents go through a tool layer with permission checks; and paid models (OpenAI, Claude) are only used when explicitly requested, under hard spending caps.</p>",
-    "problem": "<p>Cloud assistants are expensive to run all day and can't safely act on a local machine. I wanted an assistant that is local and free by default, can use the computer's tools, and never takes an action or spends money without a clear permission path.</p>",
-    "objectives": ul(["Run everyday chat on local models with no per-message cost.",
-                      "Give the model real tools without giving it unchecked control.",
-                      "Remember useful context across sessions.",
-                      "Make paid model use explicit, capped and logged."]),
-    "solution": "<p>The UI is PySide6 with QML views. A routing layer sends simple commands straight to built-in handlers, conversation to a small local Qwen model, and tool tasks to a local agent model; screenshots switch to a vision model. A tool registry exposes only the tools relevant to the current task, with a <code>find_tool</code> call for the rest.</p><p>Memory is stored locally and recalled into context. Paid routes need an explicit <code>paid:</code> prefix or a menu setting, with per-call, per-task, daily and total limits recorded in a local spending ledger. Keys live in Windows Credential Manager, never in files.</p>",
-    "stack": stack([("UI", "PySide6, QML"), ("Local AI", "Ollama (Qwen models), local vision model"), ("Paid AI", "OpenAI API, Claude API (opt-in)"),
-                    ("Storage", "SQLite, local memory store"), ("Security", "Windows Credential Manager, permission checks, spend ledger"), ("Quality", "pytest (1,700+ tests)")]),
-    "architecture": arch("Ano Desktop request routing", [[
-        ("01", "Desktop UI", "PySide6 window with QML views; Stop and Pause interrupt model waits and discard late tool calls.", ["PySide6", "QML"]),
-        ("02", "Router", "Built-in commands run directly; conversation goes to a small local model; actions go to a local agent model; images go to a vision model.", ["Routing", "Ollama"]),
-        ("03", "Memory", "Relevant saved facts and recent context are recalled into each request.", ["SQLite", "Recall"]),
-        ("04", "Tools", "Only task-relevant tools are offered; every action checks its permission and records a receipt.", ["Tool registry", "Permissions"], True),
-        ("05", "Paid models", "Only with an explicit prefix or setting. Limits per call, per task, per day and in total, logged in a spending ledger.", ["OpenAI", "Claude", "Budget"]),
+    "visual": '<div class="rig"><div class="pair">' + img("desk-chat.webp", "Scripted chat about a calendar entry and a stopped Windows service", 380, 560, eager=True)
+              + img("desk-fix.webp", "Ano Desktop asking for approval to run a proposed service restart", 680, 800, eager=True) + "</div></div>",
+    "titles": {"screens": "A restart request", "challenges": "Design decisions", "results": "What I use today"},
+    "overview": "<p>I use Ano Desktop on my Windows laptop. It can answer questions, remember context between sessions, open apps, read files, browse and draft documents. Ollama runs ordinary conversations locally.</p><p>The service restart below shows the decision I wanted to keep in my hands. I can read the proposed command and decide whether to run it. Afterward, the assistant reports what the tool could verify.</p>",
+    "problem": "<p>A local model can take minutes to answer on my laptop. If I press Stop while it works, a late reply might still contain a request to change something on my computer. I needed cancellation to reach the code that runs tools.</p>",
+    "objectives": ul(["Keep everyday chat local and avoid per-message API fees.",
+                      "Check permissions before tools act and keep a record of what happened.",
+                      "Recall relevant facts across sessions.",
+                      "Require an explicit choice and a spending limit for paid models."]),
+    "solution": "<p>I built the interface in PySide6 and QML. Behind it, a router sends simple commands directly to Python handlers. It selects a small Qwen model for chat, a local model for tool use and a vision model for screenshots.</p><p>I keep prompts short by including only relevant tools and saved context. The model can request another tool through <code>find_tool</code>. The application checks permissions before execution and discards late tool requests after I stop a task.</p><p>I can choose a paid provider in settings or type <code>paid:</code> before a request. The app enforces limits per call, per task, per day and overall. A local ledger records spending, and Windows Credential Manager stores the API keys.</p>",
+    "stack": stack([("Interface", "PySide6 and 8 QML files"), ("Local models", "Ollama, Qwen and a vision model"), ("Paid models", "OpenAI and Claude APIs, by request"),
+                    ("Storage", "SQLite and local memory"), ("Controls", "Windows Credential Manager, tool permissions and spending ledger"), ("Testing", "pytest and offscreen UI tests")]),
+    "architecture": arch("How Ano Desktop handles a request", [[
+        ("01", "Desktop UI", "Stop and Pause interrupt the wait for a model. The app discards any tool calls that arrive late.", ["PySide6", "QML"]),
+        ("02", "Routing", "A built-in command runs directly. Other requests go to the local model best suited to chat, tools or screenshots.", ["Python", "Ollama"]),
+        ("03", "Memory", "The app looks up relevant saved facts and adds recent conversation context to the request.", ["SQLite", "Recall"]),
+        ("04", "Tools", "The app checks permission for the selected action and records what the tool did.", ["Tool registry", "Permissions"], True),
+        ("05", "Paid models", "If I choose a paid provider, the app checks all four spending limits and logs the cost.", ["OpenAI", "Claude", "Budget"]),
     ]]) + router(),
     "screens": '<div class="desk-stage reveal" data-tilt><div class="rig">'
-               + '<figure class="d1">' + img("desk-chat.webp", "Ano answers a calendar question, then explains a stopped service and offers a fix", 380, 560) + "<figcaption>1 · Understands the request</figcaption></figure>"
-               + '<figure class="d2">' + desk_video() + "<figcaption>2 · Shows the command, waits for Run fix</figcaption></figure>"
-               + '<figure class="d3">' + img("desk-result.webp", "After approval: Fix Restart the Example service finished, Status: Running", 380, 560) + "<figcaption>3 · Reports the result</figcaption></figure>"
+               + '<figure class="d1">' + img("desk-chat.webp", "Sample chat proposing a restart for a stopped service", 380, 560) + "<figcaption>1 · Review the proposed fix</figcaption></figure>"
+               + '<figure class="d2">' + desk_video() + "<figcaption>2 · Check the command and choose Run fix</figcaption></figure>"
+               + '<figure class="d3">' + img("desk-result.webp", "The test runner reports the Example service as running", 380, 560) + "<figcaption>3 · Read the test result</figcaption></figure>"
                + "</div></div>"
-               + fig("desk-settings.webp", "AI settings: provider switch between Claude, OpenAI and Local, model choices and a price list", 1100, 894,
-                     "AI settings: switch provider between Claude, OpenAI and local models. The key shown is a masked test value.")
-               + '<p class="source">Recorded offscreen with the app\'s own UI test harness: the real QML interface, permission dialog and fix runner, driven with sample messages and a test service, an empty temporary memory and test values. No personal data appears, and no live model was called for these frames.</p>',
-    "challenges": ul(["<strong>Slow CPU inference.</strong> Local models on a laptop CPU are slow, so the router keeps short prompts, sends only relevant tools, and gives each call a bounded time allowance that Stop can always interrupt.",
-                      "<strong>Safe actions.</strong> Tools that touch the system (startup apps, files, browser) only change what the assistant owns and report when they can't confirm an effect.",
-                      "<strong>Cost control.</strong> Paid fallbacks were removed from ordinary messages entirely; paid use is opt-in per task."]),
-    "testing": "<p><strong>1,700+ pytest tests</strong> cover routing, tool permissions, budget limits, memory, cancellation and UI-facing behavior.</p>",
-    "results": "<p>Implemented and in daily use:</p><ul class=\"status-list\">"
+               + '<p class="source">I recorded the real QML interface and approval dialog offscreen with empty temporary memory. I scripted the messages and used a test runner to return the running status. No live model or service restart was involved.</p>'
+               + fig("desk-settings.webp", "Settings showing local, Claude and OpenAI providers, model choices and prices", 1100, 894,
+                     "I can compare prices before choosing a paid provider. The masked key is a test value."),
+    "challenges": ul(["<strong>Slow responses.</strong> I give each model call a time limit. Direct commands skip the model entirely, and smaller prompts reduce the work for my laptop's CPU.",
+                      "<strong>Uncertain outcomes.</strong> I restrict system changes to items the assistant manages. If a tool can't verify the result, the assistant says so.",
+                      "<strong>Unexpected costs.</strong> I removed automatic fallback to paid models. A slow local response can't trigger an API charge on its own."]),
+    "testing": "<p>I counted <strong>1,777 pytest test functions</strong> in the source. They cover request routing, tool permissions, spending limits, memory, cancellation and interface behavior. The scripted walkthrough illustrates the approval flow. Measuring how often a live model picks the right tool is still on my list.</p>",
+    "results": '<p>These are the features I use on my own machine and the additions I have planned.</p><ul class="status-list">'
                + "".join(f'<li><span class="pill done">Done</span><span>{t}</span></li>' for t in [
-                   "PySide6 + QML desktop app with start-with-Windows option", "Local model routing through Ollama, including a vision model for screenshots",
-                   "Tool orchestration with task-relevant tool selection and permission checks", "Persistent local memory and recall",
-                   "Opt-in OpenAI and Claude providers with hard spending limits", "Secure key storage in Windows Credential Manager"])
+                   "Windows app with optional launch at sign-in", "Local chat, tool use and screenshot analysis through Ollama",
+                   "Tool selection and permission checks for each task", "Local memory across sessions",
+                   "Optional OpenAI and Claude calls with spending caps", "API key storage in Windows Credential Manager"])
                + "".join(f'<li><span class="pill plan">Planned</span><span>{t}</span></li>' for t in [
-                   "Faster local inference on a GPU machine", "A plugin interface for third-party tools"]) + "</ul>",
-    "limits": ul(["Local model quality and speed depend on the hardware; CPU-only runs can take minutes for hard tasks.",
-                  "Windows only.", "Not packaged for other users yet."]),
-    "lessons": ul(["Routing is the biggest performance lever for local AI: most requests don't need the big model.",
-                   "Permissions and receipts make an agent's actions explainable after the fact."]),
-    "next": ul(["Signed installer and first-run setup for other users.", "GPU-backed local inference.", "Evaluation set for tool-use accuracy."]),
-    "repo": "<p>The repository is private because it includes personal data and integrations. Walkthroughs are available on request.</p>",
+                   "GPU support for faster local responses", "A plugin interface for third-party tools"]) + "</ul>",
+    "limits": ul(["On a CPU alone, complex requests can take minutes. Hardware also limits which models I can run.",
+                  "I use the app on Windows and haven't packaged it for other users yet."]),
+    "lessons": ul(["For a command Python already understands, the fastest route is to skip the model.",
+                   "I learned to distinguish what I authorized from what a tool could confirm. Approving a restart alone tells me nothing about whether the service came back online."]),
+    "next": ul(["Build a set of tasks with known correct tool choices to measure accuracy.", "Compare response times on CPU and GPU.", "Create a signed installer and a first-run setup for Windows."]),
+    "repo": "<p>I keep the repository private because it includes personal data and integrations. I can demonstrate the routing and permission checks on request.</p>",
 }
 
 PROJECTS = [SCORPRED, AWS, CONTENT, DESKTOP]
@@ -825,7 +839,7 @@ def skills_html() -> str:
     groups = []
     for title, items in SKILLS:
         btns = "".join(
-            f'<button type="button" class="skill" data-level="{lvl}" data-projects="{" ".join(ps)}" aria-pressed="false" style="{brand_vars(slug)}">'
+            f'<button type="button" class="skill" data-level="{lvl}" data-projects="{" ".join(ps)}" aria-pressed="false" aria-controls="skill-panel" aria-label="{html.escape(name)} ({lvl})" style="{brand_vars(slug)}">'
             f'{logo(slug, mono)}<span>{name}</span><i class="lvl" aria-hidden="true"></i></button>'
             for name, slug, mono, lvl, ps in items)
         groups.append(f'<div class="sgroup reveal"><h3>{title}</h3><div class="sgrid">{btns}</div></div>')
@@ -836,7 +850,7 @@ def skills_html() -> str:
     return (f'<div class="skill-bar">{filt}<span class="legend" style="margin:0"><span><i></i>Used in projects</span>'
             f'<span class="c"><i></i>Coursework</span><span class="l"><i></i>Learning</span></span></div>'
             f'<div class="skill-groups" data-skills data-names={attr(json.loads(names))}>{"".join(groups)}</div>'
-            f'<div class="skill-panel" aria-live="polite"><span class="hint">Select a technology to see where I used it, or filter by project.</span></div>')
+            f'<div class="skill-panel" id="skill-panel" aria-live="polite"><span class="hint">Select a skill for project links.</span></div>')
 
 
 CERTS = [  # (title, issuer, date, logo slug, verification URL or None). URLs checked 2026-12-08 from the owner's LinkedIn; Google link there is broken, Udemy not listed.
@@ -859,140 +873,140 @@ def creds_html() -> str:
 # ================================================================== HOME
 def tile_visual(slug: str) -> str:
     if slug == "scorpred":
-        return ('<div class="visual v-score" data-tilt><div class="rig">'
-                + f'<div class="shot-frame s1">{img("pm-card.webp", "PropMadness: points in the last 20 games against tonight\'s line", 1079, 592)}</div>'
-                + "</div></div>")
+        return img("pm-card.webp", "ScorPred points chart for Victor Wembanyama across 20 games", 1079, 592, eager=True)
     if slug == "ano-web-studio":
-        return ('<div class="visual v-aws" data-tilt><div class="rig">'
-                + f'<div class="shot-frame s1">{img("aws-leads.webp", "Ano Web Studio dashboard lead list (demo data)", 1600, 1000)}</div>'
-                + '<div class="stat st1"><b data-count="11137">11,137</b>websites audited</div>'
-                + '<div class="stat st2"><b data-count="314">314</b>AI design reviews</div>'
-                + "</div></div>")
+        return img("aws-leads.webp", "Website audit dashboard with sample lead data", 1600, 1000)
     if slug == "content-studio":
-        return cs_tile_visual()
-    return ('<div class="visual v-desk" data-tilt><div class="rig">'
-            + f'<div class="w1">{img("desk-chat.webp", "Ano Desktop answering a request", 380, 560)}</div>'
-            + f'<div class="w2">{img("desk-fix.webp", "Ano Desktop asking before it runs a fix", 680, 800)}</div>'
-            + "</div></div>")
+        return '<img src="/assets/media/fr-cv-poster.jpg" loading="lazy" alt="Players tracked on a basketball court" width="960" height="540">'
+    return (img("desk-chat.webp", "Ano Desktop answering a calendar question", 380, 560)
+            + img("desk-fix.webp", "Confirmation before running a fix", 680, 800))
 
 
 SUMMARIES = {
-    "scorpred": "I tested a soccer prediction model on 1,518 held-out matches and compared its forecasts with bookmaker odds. The tests showed no consistent betting edge.",
-    "ano-web-studio": "I built a pipeline that audits local businesses’ websites and generates responsive demos. It produced 216 distinct designs, with outreach held for approval.",
-    "content-studio": "I automated vertical video editing and built a basketball tracking system. On hand-labeled frames, player detection F1 rose from 0.69 to 0.82.",
-    "ano-desktop": "I built a desktop assistant that runs local models, remembers context and asks permission before taking actions. More than 1,700 tests cover its behavior.",
+    "scorpred": "I built a sports forecasting dashboard with Flask and React. On 1,518 soccer matches held out of training, my model predicted 52.0% of results correctly, compared with 54.2% for bookmaker favorites.",
+    "ano-web-studio": "I automated website audits and used the findings to generate redesigns for local businesses. The system audited 11,137 sites and produced 216 demos for human review.",
+    "content-studio": "My video editor follows the action when cropping footage for phones. In a separate tracking tool, Film Room, I raised the player detection F1 score from 0.69 to 0.82 on 27 hand-labeled NBA frames.",
+    "ano-desktop": "I built a Windows assistant that runs locally by default. Before it applies a fix, it shows me the command and waits for approval. Its 1,777 tests cover permissions, memory, spending limits and task cancellation.",
 }
-TILE_CLS = {"scorpred": "t-score", "ano-web-studio": "t-aws", "content-studio": "t-content", "ano-desktop": "t-desk"}
+
+
+def project_entry(p: dict) -> str:
+    slug = p["slug"]
+    category = p["eyebrow"].split("·")[1].strip()
+    return f"""<article class="project {slug}">
+  <a class="study-link" href="/{slug}/" aria-labeledby="project-{slug} action-{slug}">
+    <div class="project-art">{tile_visual(slug)}</div>
+    <div class="project-copy">
+      <div class="project-type">{pmark(slug, 26)}<span>{category}</span></div>
+      <h3 id="project-{slug}">{p['name']}</h3>
+      <p>{SUMMARIES[slug]}</p>
+      {tags(p['tags'][:5])}
+      <span class="read-link" id="action-{slug}">Read case study {ARROW_SVG}</span>
+    </div>
+  </a>
+</article>"""
 
 
 def home() -> str:
-    tiles = "".join(f"""<a class="tile {TILE_CLS[p['slug']]} reveal" href="/{p['slug']}/" style="--d:{i * 0.06:.2f}s">
-  <div class="copy">
-    <span class="tile-id">{pmark(p['slug'], 44)}<span class="kicker"><span class="n">0{i + 1}</span>{p['eyebrow'].split('·')[1].strip()}</span></span>
-    <h3 style="view-transition-name:t-{p['slug']}">{p['name']}</h3>
-    <p>{SUMMARIES[p['slug']]}</p>
-    {tags(p['tags'][:5])}
-    <span class="go">Read case study {ARROW_SVG}</span>
-  </div>
-  {tile_visual(p['slug'])}
-</a>""" for i, p in enumerate(PROJECTS))
-
+    entries = [project_entry(project) for project in PROJECTS]
+    film = f"""<details class="film-study">
+    <summary>{ic('play')}Compare the original clip with Film Room tracking</summary>
+    <figure class="film">
+      <div class="film-bar">
+        <span>Film Room</span>
+        <div class="modes" role="group" aria-label="Video view">
+          <button type="button" aria-pressed="false" data-view="raw">Original</button>
+          <button type="button" aria-pressed="true" data-view="cv">Tracking</button>
+        </div>
+      </div>
+      <video aria-label="Basketball footage with player IDs and ball tracking" controls playsinline muted preload="none" src="/assets/media/fr-cv.mp4" poster="/assets/media/fr-cv-poster.jpg"></video>
+      <figcaption><span>Demo footage. Numbers mark tracks, so one player can have several IDs.</span><a href="/content-studio/">How tracking works {ARROW_SVG}</a></figcaption>
+    </figure>
+  </details>"""
     body = f"""
-<section class="hero"><div class="wrap hero-grid">
-  <div>
-    <div class="hello">
-      <span class="avatar">{img("headshot.webp", f"Portrait of {NAME}", 560, 560, eager=True)}</span>
-      <span class="status"><i aria-hidden="true"></i>Open to software engineering and AI roles</span>
+<div class="wrap folio">
+  <section class="identity" aria-labeledby="name">
+    {img("headshot.webp", f"Portrait of {NAME}", 560, 560, cls="portrait", eager=True)}
+    <div class="nameplate">
+      <h1 id="name">Anotida <em>Hondonga</em></h1>
+      <p class="role">Software Engineer <br>&amp; Applied AI Developer</p>
     </div>
-    <h1>{NAME}</h1>
-    <p class="role">Software Engineer &amp; <b>AI Systems Developer</b></p>
-    <p class="lede">I build Python APIs and AI tools for small businesses and sports analysis. My projects range from auditing websites to tracking players on video.</p>
-    <div class="btns">
-      <a class="btn btn-primary" href="#projects">View projects {ic("down")}</a>
-      <a class="btn" href="{RESUME}" download>{ic("download")}Résumé</a>
-    </div>
-    <div class="hero-links">
+    <p class="bio">I build Python services and machine learning tools for small businesses and sports analytics. My work ranges from auditing websites to tracking players on a basketball court.</p>
+    <div class="availability">Open to engineering roles</div>
+    <div class="social">
       <a href="{GITHUB}" rel="me">{ic("github")}GitHub</a>
       <a href="{LINKEDIN}" rel="me">{ic("linkedin")}LinkedIn</a>
-      <a href="{BUSINESS}#work">Web design portfolio ↗</a>
+      <a href="mailto:{EMAIL}">{ic("mail")}Email</a>
     </div>
-    <div class="meta">
-      <span>{ic("cap")}B.S. Information Technology, Strayer University · expected March 2027</span>
-      <span>{ic("globe")}US based · remote, hybrid or relocation</span>
-    </div>
-  </div>
-  <div class="stage" aria-hidden="true">
-    <div class="stage-rig">
-      <div class="layer l1">{img("aws-pipeline.webp", "", 1600, 1000, eager=True)}</div>
-      <div class="layer l2">{img("pm-card.webp", "", 1079, 592)}</div>
-    </div>
-  </div>
-</div></section>
+  </section>
 
-<section id="projects" aria-labelledby="h-proj"><div class="wrap">
-  <div class="sec-head"><div><span class="eyebrow">Selected work</span><h2 id="h-proj">Engineering projects</h2></div>
-  <p>Explore the architecture, test results and tradeoffs behind each project.</p></div>
-  <div class="bento">{tiles}</div>
-</div></section>
+  <div class="journal">
+    <section id="projects" aria-labeledby="h-proj">
+      <h2 id="h-proj" class="project-heading">Selected projects</h2>
+      {entries[0]}
+      {entries[1]}
+      {entries[2]}
+      {film}
+      {entries[3]}
+    </section>
 
-<section id="achievements" aria-labelledby="h-ach" style="padding-top:24px"><div class="wrap">
-  <div class="sec-head"><div><span class="eyebrow">Project metrics</span><h2 id="h-ach">Engineering in numbers</h2></div>
-  <p>From my project databases and test suites as of December 8, 2026.</p></div>
-  <div class="metrics reveal">
-    <div class="metric"><b data-count="11200" data-suffix="+">11,200+</b><span>businesses discovered by Ano Web Studio's lead finder</span><small>11,207 records</small></div>
-    <div class="metric"><b data-count="11100" data-suffix="+">11,100+</b><span>websites audited against 19 evidence-backed rules</span><small>11,137 sites</small></div>
-    <div class="metric"><b data-count="200" data-suffix="+">200+</b><span>unique responsive demo websites generated and QA-tested</span><small>216 demos · 441 versions</small></div>
-    <div class="metric"><b data-count="4000" data-suffix="+">4,000+</b><span>automated tests across these projects</span><small>pytest + Playwright</small></div>
+    <section id="achievements" aria-labeledby="h-ach">
+      <h2 id="h-ach">Project metrics</h2>
+      <p class="note">I checked these counts against the Ano Web Studio database and project test suites on December 8, 2026.</p>
+      <dl class="figures">
+        <div><dt>11,207</dt><dd>Businesses found across 71 cities</dd></div>
+        <div><dt>11,137</dt><dd>Websites audited against 19 rules</dd></div>
+        <div><dt>216</dt><dd>Distinct demo sites with 441 versions in total</dd></div>
+        <div><dt>4,000+</dt><dd>Automated tests across four projects</dd></div>
+      </dl>
+      <p class="note">Of the businesses Ano Web Studio found, 5,157 met my lead criteria. The system ran 314 AI design reviews across 182 demos and rebuilt sites automatically 191 times.</p>
+    </section>
+
+    <section id="skills" aria-labeledby="h-skills">
+      <h2 id="h-skills">Technical skills</h2>
+      <p class="note">Filter by project or select a technology to see where I used it.</p>
+      {skills_html()}
+    </section>
+
+    <section id="credentials" aria-labeledby="h-cred">
+      <h2 id="h-cred">Courses &amp; credentials</h2>
+      <div class="creds">{creds_html()}</div>
+      <p class="note">I’m currently studying cloud fundamentals with AWS and Azure.</p>
+    </section>
+
+    <section id="about" aria-labeledby="h-about">
+      <h2 id="h-about">About me</h2>
+      <div class="prose">
+        <p>I study Information Technology at Strayer University. Running Ano Web Studio taught me how much work happens before a customer sees a website. I built tools to find businesses, audit their sites and turn those findings into design previews.</p>
+        <p>As a soccer midfielder, I’m interested in the decisions that happen before a shot. ScorPred lets me test predictions against match data. Film Room lets me study movement on video.</p>
+        <p>I’m looking for a software engineering role where I can build reliable backend services and test how well AI features work for real users.</p>
+      </div>
+      <dl class="background">
+        <div><dt>Education</dt><dd>B.S. Information Technology, Strayer University<br>Expected March 2027</dd></div>
+        <div><dt>Focus</dt><dd>Backend systems, automation and applied AI</dd></div>
+        <div><dt>Location</dt><dd>United States. Open to remote work, hybrid roles or relocation.</dd></div>
+      </dl>
+    </section>
+
+    <section id="contact" aria-labeledby="h-contact">
+      <h2 id="h-contact">Get in touch</h2>
+      <p>I’m open to software engineering and AI engineering roles, internships, research collaborations and graduate programs. Email is the fastest way to reach me.</p>
+      <a class="email" href="mailto:{EMAIL}">{EMAIL} {ic("arrow")}</a>
+      <div class="resources">
+        <a href="{LINKEDIN}" rel="me">LinkedIn {ic("ext")}</a>
+        <a href="{GITHUB}" rel="me">GitHub {ic("ext")}</a>
+        <a href="{BUSINESS}">Ano Web Studio {ic("ext")}</a>
+        <a href="{RESUME}" download>Résumé (PDF) {ic("download")}</a>
+      </div>
+    </section>
   </div>
-  <p class="source">Also: 5,157 qualified leads · 314 AI design reviews with 191 automatic rebuilds.</p>
-</div></section>
-
-<section id="skills" aria-labelledby="h-skills"><div class="wrap">
-  <div class="sec-head"><div><span class="eyebrow">Toolkit</span><h2 id="h-skills">Technical skills</h2></div>
-  <p>Tap a technology to see which projects use it. Coursework and current learning are marked separately from shipped work.</p></div>
-  {skills_html()}
-</div></section>
-
-<section id="credentials" aria-labelledby="h-cred"><div class="wrap">
-  <div class="sec-head"><div><span class="eyebrow">Professional development</span><h2 id="h-cred">Certifications</h2></div></div>
-  <div class="creds">{creds_html()}</div>
-  <p class="learning"><b>Currently learning:</b> cloud fundamentals (AWS and Azure). These are learning goals, not completed certifications.</p>
-</div></section>
-
-<section id="about" aria-labelledby="h-about"><div class="wrap about">
-  <div class="facts">
-    <span class="eyebrow">About</span>
-    <h2 id="h-about">How I work</h2>
-    <div class="fact"><span>Education</span><b>B.S. Information Technology, Strayer University. Expected March 2027</b></div>
-    <div class="fact"><span>Focus</span><b>Backend systems, automation and applied AI</b></div>
-    <div class="fact"><span>Location</span><b>United States, open to remote, hybrid or relocation</b></div>
-  </div>
-  <div class="text">
-    <p>I study Information Technology at Strayer University. Running Ano Web Studio taught me how much work happens before a customer sees a website. I built tools to find businesses, audit their sites and turn those findings into design previews.</p>
-    <p>Sport shapes my other projects. As a soccer midfielder, I’m interested in the decisions that happen before a shot. ScorPred lets me test predictions against match data. Film Room lets me study movement on video.</p>
-    <p>I’m looking for a software engineering role where I can build reliable backend services and test how well AI features work for real users.</p>
-  </div>
-</div></section>
-
-<section id="contact" class="contact" aria-labelledby="h-contact"><div class="wrap">
-  <div class="contact-card reveal">
-    <div><span class="eyebrow">Contact</span><h2 id="h-contact">Let's talk</h2>
-    <p>I'm open to software engineering and AI engineering roles, internships, research collaborations and graduate programs. The fastest way to reach me is email.</p></div>
-    <div class="links">
-      <a href="mailto:{EMAIL}">{ic("mail")}<span>{EMAIL}</span></a>
-      <a href="{LINKEDIN}" rel="me">{ic("linkedin")}<span>LinkedIn</span></a>
-      <a href="{GITHUB}" rel="me">{ic("github")}<span>github.com/AnoHondz</span></a>
-      <a href="{BUSINESS}">{ic("globe")}<span>anowebstudio.com</span></a>
-      <a href="{RESUME}" download>{ic("download")}<span>Download résumé (PDF)</span></a>
-    </div>
-  </div>
-</div></section>"""
+</div>"""
     ld = {"@context": "https://schema.org", "@graph": [
         {**PERSON},
         {"@type": "ProfilePage", "url": f"{SITE}/", "name": f"{NAME}, Portfolio", "mainEntity": {"@type": "Person", "name": NAME}},
         *[{"@type": "CreativeWork", "name": p["name"], "url": f"{SITE}/{p['slug']}/", "description": p["desc"],
            "author": {"@type": "Person", "name": NAME}} for p in PROJECTS]]}
-    return page(path="/", title=f"{NAME} · Software Engineer & AI Systems Developer",
+    return page(path="/", title=f"{NAME} · Software Engineer & Applied AI Developer",
                 description="Portfolio of Anotida Hondonga: software engineering and AI systems projects with real architecture, testing and measured results.",
                 body=body, jsonld=ld)
 

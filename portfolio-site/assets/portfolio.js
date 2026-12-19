@@ -3,73 +3,9 @@
   "use strict";
   var doc = document.documentElement;
   doc.classList.remove("no-js");
-  var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var FINE = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var io = "IntersectionObserver" in window;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-
-  /* the site is dark only: data-theme="dark" is set on <html> by the generator */
-
-  /* ---------------------------------------------------------- header */
-  var top = $(".top");
-  function onScroll() { if (top) top.classList.toggle("scrolled", window.scrollY > 8); }
-  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
-
-  /* ---------------------------------------------------------- count-up */
-  function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
-  function countUp(el) {
-    var end = parseFloat(el.dataset.count), suf = el.dataset.suffix || "";
-    if (RM || !isFinite(end)) return;
-    var t0 = null, dur = 1300;
-    function step(t) {
-      if (!t0) t0 = t;
-      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt(end * e) + suf;
-      if (p < 1) requestAnimationFrame(step);
-    }
-    el.textContent = "0" + suf;
-    requestAnimationFrame(step);
-  }
-
-  /* ---------------------------------------------------------- reveal on scroll */
-  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (!en.isIntersecting) return;
-      var el = en.target;
-      el.classList.add("in");
-      $$("[data-count]", el).forEach(countUp);
-      if (el.matches("[data-count]")) countUp(el);
-      io.unobserve(el);
-    });
-  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }) : null;
-  $$(".reveal").forEach(function (el) { if (io) io.observe(el); else el.classList.add("in"); });
-  $$(".tile [data-count], .stage [data-count]").forEach(function (el) { if (io) io.observe(el); });
-
-  /* ---------------------------------------------------------- 3D tilt on pointer (fine pointers only) */
-  if (FINE && !RM) {
-    $$("[data-stage], [data-tilt]").forEach(function (box) {
-      var rig = $(".stage-rig", box) || $(".rig", box);
-      if (!rig) return;
-      var base = box.matches("[data-stage]") ? [8, -16] : box.classList.contains("cs-visual") ? [6, -12]
-        : box.classList.contains("desk-stage") ? [8, -8] : [0, 0];
-      var host = box.closest(".tile") || box;
-      var cur = [0, 0], tgt = [0, 0], raf = 0, active = false;
-      function frame() {
-        cur[0] += (tgt[0] - cur[0]) * 0.1; cur[1] += (tgt[1] - cur[1]) * 0.1;
-        rig.style.transform = "rotateX(" + (base[0] - cur[1] * 8).toFixed(2) + "deg) rotateY(" + (base[1] + cur[0] * 10).toFixed(2) + "deg)";
-        box.style.setProperty("--mx", cur[0].toFixed(3)); box.style.setProperty("--my", cur[1].toFixed(3));
-        if (active || Math.abs(tgt[0] - cur[0]) > 0.002 || Math.abs(tgt[1] - cur[1]) > 0.002) raf = requestAnimationFrame(frame);
-        else { raf = 0; if (!active) { rig.style.transform = ""; box.classList.remove("tilting"); } }
-      }
-      host.addEventListener("pointermove", function (e) {
-        var r = box.getBoundingClientRect();
-        tgt = [Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5)), Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5))];
-        active = true; box.classList.add("tilting");
-        if (!raf) raf = requestAnimationFrame(frame);
-      });
-      host.addEventListener("pointerleave", function () { active = false; tgt = [0, 0]; if (!raf) raf = requestAnimationFrame(frame); });
-    });
-  }
 
   /* ---------------------------------------------------------- table of contents */
   var tocLinks = $$(".toc a");
@@ -100,29 +36,9 @@
     }
     nodes.forEach(function (n) { n.addEventListener("click", function () { pick(n); }); });
     pick(nodes[0]);
-    if (!RM && io) {
-      var aio = new IntersectionObserver(function (en) { box.classList.toggle("live", en[0].isIntersecting); });
-      aio.observe(box);
-    }
   });
 
-  /* ---------------------------------------------------------- charts with states (tweened SVG attributes) */
-  var NUM = /-?\d+(\.\d+)?/g;
-  function tweenAttr(el, name, to, dur) {
-    var from = el.getAttribute(name) || to;
-    var a = (from.match(NUM) || []).map(Number), b = (to.match(NUM) || []).map(Number);
-    if (RM || a.length !== b.length || !a.length) { el.setAttribute(name, to); return; }
-    var parts = to.replace(NUM, "\u0000").split("\u0000"), t0 = null;
-    function step(t) {
-      if (!t0) t0 = t;
-      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3), s = parts[0];
-      for (var k = 0; k < b.length; k++) s += (a[k] + (b[k] - a[k]) * e).toFixed(1) + parts[k + 1];
-      el.setAttribute(name, p < 1 ? s : to);
-      if (p < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-
+  /* Change chart state directly, keeping the source values intact. */
   $$("[data-chart]").forEach(function (chart) {
     var btns = $$(".seg button[data-state]", chart), tip = $(".chart-tip", chart), state = 0;
     function apply(s) {
@@ -130,7 +46,7 @@
       btns.forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.state === s ? "true" : "false"); });
       $$("[data-tw]", chart).forEach(function (el) {
         var tw = JSON.parse(el.dataset.tw);
-        Object.keys(tw).forEach(function (k) { if (tw[k][s] != null) tweenAttr(el, k, String(tw[k][s]), 650); });
+        Object.keys(tw).forEach(function (k) { if (tw[k][s] != null) el.setAttribute(k, String(tw[k][s])); });
       });
       $$("[data-tx]", chart).forEach(function (el) {
         var tx = JSON.parse(el.dataset.tx); if (tx[s] == null) return;
@@ -156,7 +72,7 @@
   function pc(v) { return (v * 100).toFixed(v < 0.1 && v > 0 ? 1 : 0) + "%"; }
   $$("[data-inspector]").forEach(function (box) {
     if (!SHOTS) return;
-    var src = box.dataset.src, idx = 0, timer = null, playing = !RM, visible = false;
+    var src = box.dataset.src, idx = 0, timer = null, playing = false, visible = !io;
     var fr = $(".insp-frame", box), crop = $(".crop", box), subj = $(".subject", box), tag = $(".tag", box);
     var why = $(".insp-why", box), scrub = $("[data-scrub]", box), count = $("[data-count-label]", box), play = $("[data-play]", box);
     var M = {}; $$(".meter", box).forEach(function (m) { M[m.dataset.m] = m; });
@@ -211,14 +127,6 @@
     show(first > 0 ? first : 0);
   });
 
-  /* ---------------------------------------------------------- real-footage comparison and muted loops (Content Studio) */
-  $$("video[data-loop]").forEach(function (v) {
-    if (RM || !io) return;  // reduced motion: the poster frame stays
-    new IntersectionObserver(function (en) {
-      if (en[0].isIntersecting) { v.preload = "auto"; var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
-    }, { threshold: 0.25 }).observe(v);
-  });
-
   /* ---------------------------------------------------------- before / after slider */
   $$("[data-compare]").forEach(function (c) {
     var r = $("input", c);
@@ -250,7 +158,12 @@
       var on = btn && btn.getAttribute("aria-pressed") !== "true";
       skills.forEach(function (s) { s.setAttribute("aria-pressed", on && s === btn ? "true" : "false"); });
       if (!panel) return;
-      if (!on) { panel.innerHTML = hint; return; }
+      if (!on) {
+        panel.innerHTML = hint;
+        sk.after(panel);
+        return;
+      }
+      btn.closest(".sgroup").append(panel);
       var used = btn.dataset.projects.split(" ").map(function (p) {
         return /^(scorpred|ano-web-studio|content-studio|ano-desktop)$/.test(p)
           ? '<a href="/' + p + '/">' + names[p] + " →</a>" : "<span>" + names[p] + "</span>";
@@ -263,6 +176,7 @@
       f.addEventListener("click", function () {
         all.forEach(function (x) { x.setAttribute("aria-pressed", x === f ? "true" : "false"); });
         var k = f.dataset.filter;
+        select(null);
         sk.classList.toggle("skills-dim", k !== "all");
         skills.forEach(function (s) { s.classList.toggle("match", k !== "all" && s.dataset.projects.split(" ").indexOf(k) > -1); });
       });
@@ -273,7 +187,7 @@
   var demoData = document.getElementById("demo-data");
   if (demoData) {
     var DEMOS = JSON.parse(demoData.textContent);
-    // scroll previews: each screenshot pans from top to bottom at a steady reading pace
+    // Keep preview dimensions up to date for each screenshot.
     function measure(screen) {
       var im = $("img", screen); if (!im) return;
       var d = Math.max(0, im.offsetHeight - screen.clientHeight);
@@ -286,13 +200,6 @@
       if (im.complete) measure(sc); else im.addEventListener("load", function () { measure(sc); });
     });
     window.addEventListener("resize", function () { screens.forEach(measure); });
-    if (!RM && !FINE && io) {
-      // touch screens have no hover: pan while the card is in view
-      var pio = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { e.target.classList.toggle("panning", e.isIntersecting); });
-      }, { threshold: 0.55 });
-      $$(".demo").forEach(function (d) { pio.observe(d); });
-    }
     // full-page preview
     var box = $(".demo-box"), bimg = $("[data-box-img]", box), body = $(".demo-box-body", box), cur = 0, view = "d", opener = null;
     function show(v) {
@@ -325,7 +232,7 @@
   $$("[data-fr]").forEach(function (box) {
     var vids = $$("video", box), m = vids[0], playBtn = $("[data-fr-play]", box), speed = $("[data-fr-speed]", box);
     var range = $("[data-fr-range]", box), clock = $("[data-fr-time]", box), track = $(".fr-track", box);
-    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches, raf = 0, userPaused = false;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches, raf = 0, userPaused = true;
     function t2s(t) { t = Math.max(0, t || 0); return Math.floor(t / 60) + ":" + ("0" + Math.floor(t % 60)).slice(-2); }
     function paint() {
       var d = m.duration || 17.7, t = m.currentTime || 0;
@@ -384,7 +291,7 @@
     var crop = $(".cvs-crop", box), playBtn = $("[data-cvs-play]", box), clock = $("[data-cvs-time]", box), steps = $$("[data-step]", box);
     var TX = JSON.parse(box.dataset.tx), SWITCH = 8.6, CW = 9 / 16 / (16 / 9);
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches, narrow = window.matchMedia("(max-width: 680px)");
-    var state = -1, raf = 0, userPaused = false, inView = false;
+    var state = -1, raf = 0, userPaused = true, inView = false;
     function txAt(t) { for (var i = 0; i < TX.w.length; i++) if (t < TX.w[i][1]) return TX.tx[i]; return TX.tx[TX.tx.length - 1]; }
     function geo() {   // [left, top, width, height] in stage units; width is 100 units, height H units
       return narrow.matches
@@ -467,6 +374,10 @@
   }
   const video = document.querySelector('.film video');
   if (!video) return;
+  const filmStudy = video.closest('details');
+  if (filmStudy) filmStudy.addEventListener('toggle', () => {
+    if (!filmStudy.open) video.pause();
+  });
   const modes = document.querySelectorAll('.modes button');
   modes.forEach(button => button.onclick = () => {
     if (button.getAttribute('aria-pressed') === 'true') return;
