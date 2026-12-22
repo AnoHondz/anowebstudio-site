@@ -103,7 +103,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
                 ("/#contact", "Contact")]
     nav_html = "".join(f'<li><a href="{h}"{" aria-current=\"page\"" if t == nav else ""}>{t}</a></li>' for h, t in navlinks)
     is_home = path == "/"
-    study_styles = "" if is_home else '<link rel="stylesheet" href="/assets/portfolio.css?v=1221">'
+    study_styles = "" if is_home else '<link rel="stylesheet" href="/assets/portfolio.css?v=interaction1">'
     return f"""<!doctype html>
 <html lang="en" class="no-js" data-theme="light">
 <head>
@@ -127,7 +127,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 <meta name="color-scheme" content="light">
 <link rel="preload" as="font" type="font/woff2" href="/assets/inter.woff2" crossorigin>
 {study_styles}
-<link rel="stylesheet" href="/assets/profile.css?v=1220">
+<link rel="stylesheet" href="/assets/profile.css?v=interaction1">
 <script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>
 </head>
 <body class="{'profile' if is_home else 'study'}">
@@ -149,7 +149,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
     <span><a href="{GITHUB}" rel="me">GitHub</a> · <a href="{LINKEDIN}" rel="me">LinkedIn</a> · <a href="mailto:{EMAIL}">Email</a> · <a href="https://www.instagram.com/ano.hondz/" rel="me">Instagram</a> · <a href="{BUSINESS}">Ano Web Studio</a></span>
   </div>
 </footer>
-<script src="/assets/portfolio.js?v=1220"></script>
+<script src="/assets/portfolio.js?v=interaction1"></script>
 <script src="/assets/face-mesh.js"></script>
 </body>
 </html>
@@ -518,7 +518,7 @@ def gallery() -> str:
             '<p>I created these unsolicited demos for local businesses. Each passed the automated design review. '
             'Open a concept to compare the complete desktop and phone layouts.</p></div>'
             + "".join(cards) +
-            '<dialog class="demo-box" aria-labeledby="demo-box-title"><div class="demo-box-head">'
+            '<dialog class="demo-box" aria-labelledby="demo-box-title"><div class="demo-box-head">'
             '<div><p class="kicker" data-box-cat></p><h3 id="demo-box-title" data-box-name></h3><p class="demo-box-note">Independent design concept</p></div>'
             '<div class="seg" role="group" aria-label="Preview size"><button type="button" data-view="d" aria-pressed="true">Desktop</button><button type="button" data-view="m" aria-pressed="false">Phone</button></div>'
             f'<button type="button" class="icon-btn" data-box-close aria-label="Close preview">{ic("x")}</button></div>'
@@ -555,7 +555,7 @@ SECTIONS = [("overview", "Overview"), ("problem", "Problem"), ("objectives", "Ob
 
 def case_study(p: dict, prev: dict, nxt: dict) -> str:
     toc = "".join(f'<li><a href="#{k}">{p["titles"].get(k, t)}</a></li>' for k, t in SECTIONS)
-    secs = "".join(f'<section id="{k}" aria-labeledby="h-{k}"><h2 id="h-{k}">{p["titles"].get(k, t)}</h2>{p[k]}</section>'
+    secs = "".join(f'<section id="{k}" aria-labelledby="h-{k}"><h2 id="h-{k}">{p["titles"].get(k, t)}</h2>{p[k]}</section>'
                    for k, t in SECTIONS)
     facts = "".join(f"<div><span>{a}</span><b>{b}</b></div>" for a, b in p["facts"])
     body = f"""
@@ -894,7 +894,7 @@ def project_entry(p: dict) -> str:
     slug = p["slug"]
     category = p["eyebrow"].split("·")[1].strip()
     return f"""<article class="project {slug}">
-  <a class="study-link" href="/{slug}/" aria-labeledby="project-{slug} action-{slug}">
+  <a class="study-link" href="/{slug}/" aria-labelledby="project-{slug} action-{slug}">
     <div class="project-art">{tile_visual(slug)}</div>
     <div class="project-copy">
       <div class="project-type">{pmark(slug, 26)}<span>{category}</span></div>
@@ -925,7 +925,7 @@ def home() -> str:
   </details>"""
     body = f"""
 <div class="wrap folio">
-  <section class="identity" aria-labeledby="name">
+  <section class="identity" aria-labelledby="name">
     {img("headshot.webp", f"Portrait of {NAME}", 560, 560, cls="portrait", eager=True)}
     <div class="nameplate">
       <h1 id="name">Anotida <em>Hondonga</em></h1>
@@ -941,7 +941,7 @@ def home() -> str:
   </section>
 
   <div class="journal">
-    <section id="projects" aria-labeledby="h-proj">
+    <section id="projects" aria-labelledby="h-proj">
       <h2 id="h-proj" class="project-heading">Selected projects</h2>
       {entries[0]}
       {entries[1]}
@@ -950,7 +950,7 @@ def home() -> str:
       {entries[3]}
     </section>
 
-    <section id="achievements" aria-labeledby="h-ach">
+    <section id="achievements" aria-labelledby="h-ach">
       <h2 id="h-ach">Project metrics</h2>
       <p class="note">I checked these counts against the Ano Web Studio database and project test suites on December 8, 2026.</p>
       <dl class="figures">
@@ -962,19 +962,19 @@ def home() -> str:
       <p class="note">Of the businesses Ano Web Studio found, 5,157 met my lead criteria. The system ran 314 AI design reviews across 182 demos and rebuilt sites automatically 191 times.</p>
     </section>
 
-    <section id="skills" aria-labeledby="h-skills">
+    <section id="skills" aria-labelledby="h-skills">
       <h2 id="h-skills">Technical skills</h2>
       <p class="note">Filter by project or select a technology to see where I used it.</p>
       {skills_html()}
     </section>
 
-    <section id="credentials" aria-labeledby="h-cred">
+    <section id="credentials" aria-labelledby="h-cred">
       <h2 id="h-cred">Courses &amp; credentials</h2>
       <div class="creds">{creds_html()}</div>
       <p class="note">I’m currently studying cloud fundamentals with AWS and Azure.</p>
     </section>
 
-    <section id="about" aria-labeledby="h-about">
+    <section id="about" aria-labelledby="h-about">
       <h2 id="h-about">About me</h2>
       <div class="prose">
         <p>I study Information Technology at Strayer University. Running Ano Web Studio taught me how much work happens before a customer sees a website. I built tools to find businesses, audit their sites and turn those findings into design previews.</p>
@@ -988,7 +988,7 @@ def home() -> str:
       </dl>
     </section>
 
-    <section id="contact" aria-labeledby="h-contact">
+    <section id="contact" aria-labelledby="h-contact">
       <h2 id="h-contact">Get in touch</h2>
       <p>I’m open to software engineering and AI engineering roles, internships, research collaborations and graduate programs. Email is the fastest way to reach me.</p>
       <a class="email" href="mailto:{EMAIL}">{EMAIL} {ic("arrow")}</a>

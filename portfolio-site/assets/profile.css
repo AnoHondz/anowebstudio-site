@@ -242,3 +242,18 @@ img,canvas,video,svg { max-width: 100%; display: block }
   .social a { font-size: 13px; gap: 6px }
   .skill-bar button { font-size: 12px; padding-inline: 7px }
 }
+
+/* Restrained control feedback on the existing editorial layout. */
+@media (prefers-reduced-motion: no-preference) {
+  .profile .skill-bar button,.profile .skill,.profile .film button,.top .btn {
+    transition:background-color 140ms ease-out,color 140ms ease-out,border-color 140ms ease-out;
+  }
+  .profile .read-link svg {transition:transform 160ms ease-out}
+  .profile .study-link:focus-visible .read-link svg {transform:translateX(2px)}
+  .profile .skill-panel:not(:empty) {animation:profile-panel-in 160ms ease-out}
+  @media (hover:hover) and (pointer:fine) {
+    .profile .study-link:hover .read-link svg {transform:translateX(2px)}
+  }
+  .top .menu[aria-expanded=true]+nav .nav {animation:profile-panel-in 150ms ease-out}
+  @keyframes profile-panel-in {from {opacity:.75;transform:translateY(3px)} to {opacity:1;transform:none}}
+}

@@ -126,6 +126,8 @@ def main() -> int:
         if not pg.locator(".demo-box").is_visible():
             problems.append("full-page preview did not open")
         else:
+            if not pg.evaluate("document.activeElement === document.querySelector('[data-box-close]')"):
+                problems.append("preview did not focus close control")
             pg.wait_for_function("document.querySelector('[data-box-img]').complete && document.querySelector('[data-box-img]').naturalWidth > 0")
             pg.locator("[data-view='m']").click(); pg.wait_for_timeout(300)
             if "-m.webp" not in pg.evaluate("document.querySelector('[data-box-img]').src"):
@@ -133,6 +135,8 @@ def main() -> int:
             pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
             if pg.locator(".demo-box").is_visible():
                 problems.append("full-page preview did not close on Escape")
+            elif not first.evaluate("e => e === document.activeElement"):
+                problems.append("full-page preview did not restore opener focus")
         # ScorPred chart states
         pg.goto(BASE + "/scorpred/")
         pg.locator("[data-chart] >> nth=1").locator("button[data-state='2']").click(); pg.wait_for_timeout(200)

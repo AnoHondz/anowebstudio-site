@@ -851,3 +851,13 @@ table.data th, .arch-label, .node.gate::after, .router .hop span, .demo-meta .ki
 /* Case studies use static screen previews and reader-controlled media. */
 .study *, .study *::before, .study *::after { animation: none !important; transition: none !important }
 .study .demo:hover .pan { transform: none }
+
+/* Deliberate exception to the static-case-study rule: the user-opened viewer
+   gets one brief entrance. The rest of the case study remains still. */
+@media (prefers-reduced-motion: no-preference) {
+  .study .demo-box[open] {animation:portfolio-preview-in 180ms cubic-bezier(.2,.7,.2,1) !important}
+  .study .demo-box[open]::backdrop {animation:portfolio-preview-backdrop 150ms ease-out !important}
+  .study .demo-box-head button {transition:background-color 140ms ease-out,color 140ms ease-out !important}
+  @keyframes portfolio-preview-in {from {opacity:.7;transform:translateY(6px)} to {opacity:1;transform:none}}
+  @keyframes portfolio-preview-backdrop {from {opacity:0} to {opacity:1}}
+}

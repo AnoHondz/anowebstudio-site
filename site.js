@@ -62,6 +62,8 @@ narrow.addEventListener('change', renderProjects);
 renderProjects();
 
 const menu = document.querySelector('.menu');
+const mobileNav = matchMedia('(max-width:920px)');
+mobileNav.addEventListener('change', () => toggle(false));
 function toggle(open) {
   menu.setAttribute('aria-expanded',open);
   $('nav').classList.toggle('open',open);
@@ -76,7 +78,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape' && $('nav').classLis
 let projects = WORK;
 // ---- full-page viewer ----
 const dlg = document.getElementById('viewer'), pages = $('v-pages'), vBody = document.getElementById('v-body');
-let cur = 0, mode = 'desk';
+let cur = 0, mode = 'desk', viewerOpener = null, viewerDestination = null;
 function show(i){
   cur = (i + projects.length) % projects.length; const w = projects[cur];
   document.getElementById('v-title').textContent = w.name;
@@ -110,6 +112,7 @@ function show(i){
   vBody.scrollTop = 0;
 }
 function setMode(m){
+  if (dlg.open && m === mode) return;
   $('v-try').setAttribute('aria-pressed',m === 'try');
   mode = m; vBody.className = 'v-body ' + m;
   document.getElementById('v-desk').setAttribute('aria-pressed', m === 'desk');
@@ -117,16 +120,19 @@ function setMode(m){
   show(cur);
 }
 
-function openProject(items,i) {
+function openProject(items,i,opener) {
+  viewerOpener = opener;
+  viewerDestination = null;
   projects = items;
   cur = i;
   setMode(narrow.matches ? 'mob' : 'desk');
   dlg.showModal();
+  $('v-close').focus({preventScroll:true});
   vBody.scrollTop = 0;
 }
 grid.onclick = e => {
   const target = e.target.closest('[data-id]');
-  if (target) openProject(list,list.findIndex(w=>w.id===target.dataset.id));
+  if (target) openProject(list,list.findIndex(w=>w.id===target.dataset.id),target);
 };
 $('v-try').onclick = () => setMode('try');
 $('inquire').onclick = () => {
@@ -138,8 +144,8 @@ $('inquire').onclick = () => {
   }
   chosenDesign = projects[cur].name;
   updateSummary();
+  viewerDestination = $('form');
   dlg.close();
-  $('form').focus();
 };
 
 document.getElementById('v-desk').onclick = () => setMode('desk');
@@ -149,7 +155,18 @@ document.getElementById('v-next').onclick = () => show(cur + 1);
 document.getElementById('v-close').onclick = () => dlg.close();
 
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-dlg.addEventListener('keydown', e => { if (e.target.closest('.sample')) return; if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
+dlg.addEventListener('close', () => {
+  const target = viewerDestination || viewerOpener;
+  if (target && target.isConnected) target.focus({preventScroll:!viewerDestination});
+  viewerOpener = viewerDestination = null;
+});
+dlg.addEventListener('keydown', e => {
+  if (e.target.closest('.sample, input, select, textarea') || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    show(cur + (e.key === 'ArrowRight' ? 1 : -1));
+  }
+});
 
 // ---- small things ----
 document.getElementById('yr').textContent = new Date().getFullYear();

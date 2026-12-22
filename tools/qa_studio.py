@@ -27,6 +27,10 @@ def check(browser, base, width, review):
     if width <= 920:
         page.click('.menu')
         assert page.locator('#nav').is_visible()
+        assert page.evaluate("document.activeElement === document.querySelector('#nav a')")
+        page.keyboard.press('Escape')
+        assert page.evaluate("document.activeElement === document.querySelector('.menu')")
+        page.click('.menu')
         page.click('#nav a[href="#work"]')
         assert not page.locator('#nav').is_visible()
     page.select_option('#industry','Beauty')
@@ -34,8 +38,16 @@ def check(browser, base, width, review):
     page.select_option('#industry','All')
     page.click('#more-work')
     assert page.locator('.card').count()==8
-    page.locator('.card').first.click()
+    first = page.locator('.card').first
+    first.click()
     assert page.locator('#viewer').is_visible()
+    assert page.evaluate("document.activeElement === document.querySelector('#v-close')")
+    page.keyboard.press('ArrowRight')
+    assert 'Phone Depot' in page.locator('#v-title').inner_text()
+    page.keyboard.press('Escape')
+    page.wait_for_function("document.activeElement === document.querySelector('.card')")
+    assert not page.locator('#viewer').is_visible()
+    first.click()
     assert page.locator('#viewer').evaluate("d=>d.scrollWidth<=d.clientWidth")
     for i in range(8 if width==390 else 1):
         for mode in ['desk','mob']:
@@ -49,6 +61,7 @@ def check(browser, base, width, review):
         assert 'Demo summary' in page.locator('.selection').inner_text()
         page.click('#v-next')
     page.click('#inquire')
+    page.wait_for_function("document.activeElement === document.querySelector('#form')")
     assert page.locator('#summary').is_visible() and page.locator("textarea").input_value()
     for plan in ['Premium','Starter','Business']:
         page.click(f'[data-choice="{plan}"]')
