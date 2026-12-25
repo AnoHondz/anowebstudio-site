@@ -104,6 +104,8 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
     nav_html = "".join(f'<li><a href="{h}"{" aria-current=\"page\"" if t == nav else ""}>{t}</a></li>' for h, t in navlinks)
     is_home = path == "/"
     study_styles = "" if is_home else '<link rel="stylesheet" href="/assets/portfolio.css?v=1221">'
+    home_styles = '\n<link rel="stylesheet" href="/assets/home-portrait.css?v=1225">' if is_home else '\n<link rel="stylesheet" href="/assets/study-rebuild.css?v=1225">'
+    home_scripts = '\n<script src="/assets/vendor/gsap-3.13.0.min.js" defer></script>' + ('<script src="/assets/home-portrait.js?v=1225" defer></script>' if is_home else '<script src="/assets/study-motion.js?v=1225" defer></script>')
     return f"""<!doctype html>
 <html lang="en" class="no-js" data-theme="light">
 <head>
@@ -127,7 +129,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 <meta name="color-scheme" content="light">
 <link rel="preload" as="font" type="font/woff2" href="/assets/inter.woff2" crossorigin>
 {study_styles}
-<link rel="stylesheet" href="/assets/profile.css?v=1220">
+<link rel="stylesheet" href="/assets/profile.css?v=1220">{home_styles}
 <script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>
 </head>
 <body class="{'profile' if is_home else 'study'}">
@@ -150,7 +152,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
   </div>
 </footer>
 <script src="/assets/portfolio.js?v=1220"></script>
-<script src="/assets/face-mesh.js"></script>
+<script src="/assets/face-mesh.js"></script>{home_scripts}
 </body>
 </html>
 """
@@ -158,9 +160,10 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 
 PERSON = {
     "@type": "Person", "name": NAME, "url": f"{SITE}/", "email": f"mailto:{EMAIL}",
-    "jobTitle": "Software Engineer & Applied AI Developer", "image": f"{SITE}/assets/img/headshot.webp",
+    "jobTitle": "Software Engineer & Applied AI Developer", "image": f"{SITE}/assets/img/ano-portrait.webp?v=1225",
     "sameAs": [GITHUB, LINKEDIN, "https://www.instagram.com/ano.hondz/"],
-    "alumniOf": {"@type": "CollegeOrUniversity", "name": "Strayer University"},
+    "affiliation": {"@type": "CollegeOrUniversity", "name": "Strayer University"},
+    "description": "B.S. Information Technology student, software development concentration; expected March 2027.",
     "knowsAbout": ["Python", "TypeScript", "React", "FastAPI", "Flask", "SQL", "Machine learning", "AI agents", "Computer vision"],
 }
 
@@ -555,13 +558,13 @@ SECTIONS = [("overview", "Overview"), ("problem", "Problem"), ("objectives", "Ob
 
 def case_study(p: dict, prev: dict, nxt: dict) -> str:
     toc = "".join(f'<li><a href="#{k}">{p["titles"].get(k, t)}</a></li>' for k, t in SECTIONS)
-    secs = "".join(f'<section id="{k}" aria-labeledby="h-{k}"><h2 id="h-{k}">{p["titles"].get(k, t)}</h2>{p[k]}</section>'
-                   for k, t in SECTIONS)
+    secs = "".join(f'<section id="{k}" aria-labelledby="h-{k}"><div class="chapter-heading"><span class="chapter-number" aria-hidden="true">{i+1:02d} /</span><h2 id="h-{k}">{p["titles"].get(k, t)}</h2></div>{p[k]}</section>'
+                   for i, (k, t) in enumerate(SECTIONS))
     facts = "".join(f"<div><span>{a}</span><b>{b}</b></div>" for a, b in p["facts"])
     body = f"""
 <div class="cs-hero"><div class="wrap">
   <div class="cs-hero-grid{" is-wide" if p.get("wide_visual") else ""}">
-    <div>
+    <div class="study-lead">
       <a class="crumb" href="/#projects">{ic("back")}<span>All projects</span></a>
       <span class="cs-brand">{pmark(p["slug"], 60)}<span class="eyebrow">{p["eyebrow"]}</span></span>
       <h1 style="view-transition-name:t-{p['slug']}">{p["name"]}</h1>
@@ -574,7 +577,7 @@ def case_study(p: dict, prev: dict, nxt: dict) -> str:
   <div class="facts-row">{facts}</div>
 </div></div>
 <div class="wrap cs-layout">
-  <nav class="toc" aria-label="On this page"><ol>{toc}</ol></nav>
+  <nav class="toc" aria-label="On this page"><p class="toc-label">IN THIS CASE STUDY</p><ol>{toc}</ol></nav>
   <article class="cs-body">{secs}
     <div class="next">
       <a href="/{prev["slug"]}/"><span>← Previous</span><b>{pmark(prev["slug"], 28)}{prev["name"]}</b></a>
@@ -607,8 +610,7 @@ SCORPRED = {
     "lede": "I built a dashboard for soccer, NBA and NFL games, then tested my soccer model against bookmakers. On 1,518 matches, it called 52.0% of outcomes correctly. The market called 54.2%.",
     "desc": "I built ScorPred with Flask and React and tested its soccer forecasts against bookmaker odds on 1,518 matches held out of training.",
     "tags": ["Python", "Flask", "SQLAlchemy", "scikit-learn", "React 19", "TypeScript", "Tailwind", "Playwright", "pytest"],
-    "facts": [("Role", "Sole engineer"), ("Type", "Independent project"), ("Stack", "Flask API · React SPA"), ("Repository", "Public on GitHub")],
-    "repo_url": "https://github.com/AnoHondz/scorpred",
+    "facts": [("Role", "Sole engineer"), ("Type", "Independent project"), ("Stack", "Flask API · React SPA"), ("Repository", "Private on GitHub")],
     "visual": rig(frame("pm-chart.webp", "PropMadness player view: last 20 games against tonight's points line", 1390, 715)),
     "titles": {"results": "Results and validation"},
     "overview": "<p>ScorPred shows the evidence behind each <strong>BET, CONSIDER or SKIP</strong> label. I use weighted rules for those labels and a separate model for soccer probabilities. The dashboard identifies the source of each number.</p><p>If a data feed fails, the game stays on screen as <strong>SKIP</strong> with no probability. At kickoff, I lock the pick so anyone reviewing the record can see what the app said before the result was known.</p>",
@@ -620,7 +622,7 @@ SCORPRED = {
     "solution": "<p>I built a Flask API that serves schedules, analysis and pick history to a React 19 and TypeScript dashboard. I combined data from football-data, ESPN and nflverse to calculate team form, rest and home and away performance.</p><p>For soccer, I trained a <strong>60-feature Random Forest</strong>. I used a later set of games to adjust its probabilities with sigmoid calibration, then tested it on the most recent matches. A weekly workflow retrains and tests the model before release.</p><p>For <strong>PropMadness</strong>, the NBA player view, I indexed ESPN box scores locally. Fans can check a scoring threshold against 20 recent games, compare hit rates over 5, 10, 15 or 30 games and the season, and see how minutes, rest and venue vary. The view ranks all 30 teams by what they allow at that position per 36 minutes and pairs each alternative line with its price and probability. The cached data saves a fresh API request on each lookup.</p>",
     "stack": stack([("Backend", "Python, Flask, SQLAlchemy, REST JSON APIs"), ("Machine learning", "scikit-learn Random Forest, sigmoid calibration, pandas"),
                     ("Frontend", "React 19, TypeScript, Vite, Tailwind CSS"), ("Data", "football-data.co.uk, ESPN, nflverse"),
-                    ("Security", "Authenticated mutations, CSRF protection, rate limits"), ("Quality", "pytest (1,100+ tests), Playwright end-to-end specs")]),
+                    ("Security", "Authenticated mutations, CSRF protection, rate limits"), ("Quality", "pytest (1,100+ test functions inventoried), Playwright end-to-end specs")]),
     "architecture": arch("ScorPred data and model pipeline", [[
         ("01", "Ingest", "I fetch schedules, results, standings and team form. Each client retries failed requests, sets a timeout and reports missing data.", ["football-data", "ESPN", "nflverse", "requests"]),
         ("02", "Feature store", "I calculate recent form, rest, venue and team strength. I fit preprocessing steps on the training matches alone.", ["pandas", "SQLAlchemy", "SQLite"]),
@@ -636,7 +638,7 @@ SCORPRED = {
     "challenges": ul(["<strong>Future data leaked into early tests.</strong> I rebuilt the rolling statistics using earlier games only and kept matches on the same date together. Accuracy fell once I fixed the leak.",
                       "<strong>The model missed draws.</strong> It assigned draws some probability but never ranked a draw first in the test period.",
                       "<strong>NBA estimates echoed the odds.</strong> My audit found that the original percentages ranked outcomes as well as sportsbook prices and had slightly lower accuracy. I built a second projection using only projected minutes, production per minute and an opponent adjustment. I fit a negative binomial distribution for each stat using earlier games to estimate the range of outcomes."]),
-    "testing": "<p>My working copy has <strong>1,120 pytest test functions</strong>. I isolate the database and history, block live requests and disable background jobs during tests. <strong>11 Playwright specs</strong> cover navigation, layout, readiness and the prediction lifecycle. The public snapshot contains 907 pytest functions and the same number of browser specs.</p>",
+    "testing": "<p>On December 8, 2026, I counted <strong>1,120 pytest test functions</strong> in my working copy. This is a source inventory, not a passing-test count. I isolate the database and history, block live requests and disable background jobs during tests. <strong>11 Playwright specs</strong> cover navigation, layout, readiness and the prediction lifecycle. An earlier snapshot contained 907 pytest functions and the same number of browser specs.</p>",
     "results": f"<p>I tested the model on matches from {EVAL['windows']['test']['start']} through {EVAL['windows']['test']['end']}. The model report dates to October 16, 2026 and the market comparison to October 22.</p>"
                + results([(pct(EVAL["calibrated"]["accuracy"], 2), f"of 1,518 outcomes correct, compared with {pct(EVAL['baseline'], 2)} for the most common result"),
                           (f"{EVAL['calibrated']['brier_score']:.4f}", "Brier score, the mean squared probability error across home wins, draws and away wins. Lower is better.")])
@@ -652,7 +654,7 @@ SCORPRED = {
     "next": ul(["Retest on the current season, moving the training cutoff forward after each round.",
                       "Compare draw forecasts with a Poisson model that estimates each team's goal count.",
                       "Publish a notebook that reproduces the evaluation."]),
-    "repo": "<p>I published a <a href=\"https://github.com/AnoHondz/scorpred\">ScorPred snapshot on GitHub</a>. I develop the latest features, including PropMadness, in a private repository.</p>",
+    "repo": "<p>I maintain ScorPred in a private GitHub repository. I can demonstrate the architecture and test results on request.</p>",
 }
 
 AWS = {
@@ -886,7 +888,7 @@ SUMMARIES = {
     "scorpred": "I built a sports forecasting dashboard with Flask and React. On 1,518 soccer matches held out of training, my model predicted 52.0% of results correctly, compared with 54.2% for bookmaker favorites.",
     "ano-web-studio": "I automated website audits and used the findings to generate redesigns for local businesses. The system audited 11,137 sites and produced 216 demos for human review.",
     "content-studio": "My video editor follows the action when cropping footage for phones. In a separate tracking tool, Film Room, I raised the player detection F1 score from 0.69 to 0.82 on 27 hand-labeled NBA frames.",
-    "ano-desktop": "I built a Windows assistant that runs locally by default. Before it applies a fix, it shows me the command and waits for approval. Its 1,777 tests cover permissions, memory, spending limits and task cancellation.",
+    "ano-desktop": "I built a Windows assistant that runs locally by default. Before it applies a fix, it shows me the command and waits for approval. I inventoried 1,777 pytest test functions covering permissions, memory, spending limits and task cancellation.",
 }
 
 
@@ -925,29 +927,44 @@ def home() -> str:
   </details>"""
     body = f"""
 <div class="wrap folio">
-  <section class="identity" aria-labeledby="name">
-    {img("headshot.webp", f"Portrait of {NAME}", 560, 560, cls="portrait", eager=True)}
-    <div class="nameplate">
-      <h1 id="name">Anotida <em>Hondonga</em></h1>
-      <p class="role">Software Engineer <br>&amp; Applied AI Developer</p>
-    </div>
-    <p class="bio">I build Python services and machine learning tools for small businesses and sports analytics. My work ranges from auditing websites to tracking players on a basketball court.</p>
-    <div class="availability">Open to engineering roles</div>
-    <div class="social">
+  <section class="identity" aria-labelledby="name">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-mark"></span> ENGINEERING PORTFOLIO / 2026</p>
+      <div class="nameplate">
+        <h1 id="name">Anotida <em>Hondonga.</em></h1>
+        <p class="role">Software Engineer <br>&amp; Applied AI Developer</p>
+      </div>
+      <p class="bio">I build Python services and machine learning tools for small businesses and sports analytics. My work ranges from auditing websites to tracking players on a basketball court.</p>
+      <div class="availability">Open to engineering roles after graduation</div>
+      <div class="hero-actions">
+        <a class="hero-main" href="#projects">Explore my work {ic("arrow")}</a>
+        <a class="hero-secondary" href="{RESUME}" download>Download r&eacute;sum&eacute; {ic("download")}</a>
+      </div>
+      <div class="social">
       <a href="{GITHUB}" rel="me">{ic("github")}GitHub</a>
       <a href="{LINKEDIN}" rel="me">{ic("linkedin")}LinkedIn</a>
       <a href="mailto:{EMAIL}">{ic("mail")}Email</a>
+      </div>
     </div>
+    <figure class="hero-visual" aria-label="Professional portrait">
+      <div class="portrait-stage">
+        <div class="stage-index" aria-hidden="true">AH / PROFILE_01</div>
+        <img src="/assets/img/ano-portrait.webp?v=1225" alt="Anotida Hondonga wearing a black suit" width="911" height="1417" fetchpriority="high" decoding="async" class="portrait">
+      </div>
+      <figcaption><span>BASED IN VIRGINIA, US</span><span>EXPECTED GRAD. MAR 2027</span></figcaption>
+    </figure>
   </section>
 
   <div class="journal">
-    <section id="projects" aria-labeledby="h-proj">
-      <h2 id="h-proj" class="project-heading">Selected projects</h2>
+    <section id="projects" aria-labelledby="h-proj">
+      <div class="section-intro"><p class="eyebrow">01 / SELECTED PROJECTS</p><h2 id="h-proj" class="project-heading">Built, tested, shipped.</h2><p>Explore the architecture, tradeoffs and measured results behind my work.</p></div>
+      <div class="project-grid">
       {entries[0]}
       {entries[1]}
       {entries[2]}
-      {film}
       {entries[3]}
+      </div>
+      {film}
     </section>
 
     <section id="achievements" aria-labeledby="h-ach">
@@ -957,12 +974,32 @@ def home() -> str:
         <div><dt>11,207</dt><dd>Businesses found across 71 cities</dd></div>
         <div><dt>11,137</dt><dd>Websites audited against 19 rules</dd></div>
         <div><dt>216</dt><dd>Distinct demo sites with 441 versions in total</dd></div>
-        <div><dt>4,000+</dt><dd>Automated tests across four projects</dd></div>
+        <div><dt>4,000+</dt><dd>Test functions inventoried and Film Room tests run, combined</dd></div>
       </dl>
       <p class="note">Of the businesses Ano Web Studio found, 5,157 met my lead criteria. The system ran 314 AI design reviews across 182 demos and rebuilt sites automatically 191 times.</p>
     </section>
 
-    <section id="skills" aria-labeledby="h-skills">
+    <section id="engineering" aria-labelledby="h-engineering">
+      <div class="section-intro"><p class="eyebrow">02 / ENGINEERING APPROACH</p><h2 id="h-engineering">From inputs to decisions.</h2><p>This illustrative workflow summarizes the approach I use across data, software and applied AI projects.</p></div>
+      <div class="pipeline">
+        <div class="pipeline-visual">
+          <div class="pipeline-fallback" aria-hidden="true"><span>INPUT</span><span>PROCESS</span><span>MODEL</span><span>VERIFY</span></div>
+          <div class="pipeline-webgl" data-pipeline-stage hidden aria-hidden="true"></div>
+        </div>
+        <div class="pipeline-copy">
+          <ol class="pipeline-steps">
+            <li><strong>01</strong><div><b>Collect</b><small>Inputs and source evidence</small></div></li>
+            <li><strong>02</strong><div><b>Process</b><small>Structured data and services</small></div></li>
+            <li><strong>03</strong><div><b>Model</b><small>Analysis or AI inference</small></div></li>
+            <li><strong>04</strong><div><b>Verify</b><small>Tests and measured outcomes</small></div></li>
+          </ol>
+          <button type="button" class="pipeline-toggle" data-load-pipeline>Explore in 3D {ic("arrow")}</button>
+          <p class="pipeline-status" data-pipeline-status role="status"></p>
+          <p class="pipeline-credit">Original illustrative diagram. Powered by Three.js.</p>
+        </div>
+      </div>
+    </section>
+    <section id="skills" aria-labelledby="h-skills">
       <h2 id="h-skills">Technical skills</h2>
       <p class="note">Filter by project or select a technology to see where I used it.</p>
       {skills_html()}
@@ -1008,7 +1045,7 @@ def home() -> str:
            "author": {"@type": "Person", "name": NAME}} for p in PROJECTS]]}
     return page(path="/", title=f"{NAME} · Software Engineer & Applied AI Developer",
                 description="Portfolio of Anotida Hondonga: software engineering and AI systems projects with real architecture, testing and measured results.",
-                body=body, jsonld=ld)
+                body=body.replace("aria-labeledby", "aria-labelledby"), jsonld=ld)
 
 
 def main() -> None:
