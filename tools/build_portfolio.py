@@ -115,7 +115,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 <meta name="description" content="{description}">
 <meta name="author" content="{NAME}">
 <link rel="canonical" href="{url}">
-<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/ano-webstudio.ico?v=1225g" type="image/x-icon">
 <meta property="og:type" content="{'profile' if path == '/' else 'article'}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
@@ -130,14 +130,14 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 <link rel="preload" as="font" type="font/woff2" href="/assets/inter.woff2" crossorigin>
 {study_styles}
 <link rel="stylesheet" href="/assets/profile.css?v=1220">{home_styles}
-<link rel="stylesheet" href="/assets/midnight-palette.css?v=1225e">
+<link rel="stylesheet" href="/assets/midnight-palette.css?v=1225g">
 <script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>
 </head>
 <body class="{'profile' if is_home else 'study'}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/"><span class="dot" aria-hidden="true">AH</span>{NAME}</a>
+    <a class="brand" href="/"><span class="dot" aria-hidden="true"><img class="brand-logo" src="/assets/img/ano-webstudio.png?v=1225g" width="32" height="32" alt=""></span>{NAME}</a>
     <button type="button" class="menu" aria-controls="navigation" aria-expanded="false"><span>Menu</span><span aria-hidden="true"></span></button>
     <nav id="navigation" aria-label="Portfolio"><ul class="nav">{nav_html}</ul></nav>
     <a class="btn" href="{RESUME}" download aria-label="Download résumé (PDF)"><span>Résumé</span>{ic("download")}</a>

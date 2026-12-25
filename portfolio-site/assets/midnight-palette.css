@@ -110,3 +110,7 @@
  .signal-image { margin:0 9px; }
  .signal-caption { padding:12px 13px 15px; }
 }
+
+/* Original Ano Web Studio brand mark, unchanged. The light badge preserves dark blue contrast. */
+.profile .top .brand .dot,.study .top .brand .dot { background:#eff4ff; overflow:hidden }
+.top .brand .brand-logo { display:block; width:100%; height:100%; object-fit:contain; padding:3px }
