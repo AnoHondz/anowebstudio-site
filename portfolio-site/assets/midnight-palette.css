@@ -111,6 +111,7 @@
  .signal-caption { padding:12px 13px 15px; }
 }
 
-/* Original Ano Web Studio brand mark, unchanged. The light badge preserves dark blue contrast. */
-.profile .top .brand .dot,.study .top .brand .dot { background:#eff4ff; overflow:hidden }
-.top .brand .brand-logo { display:block; width:100%; height:100%; object-fit:contain; padding:3px }
+/* Original Ano Web Studio A: transparent, standalone, no tile. */
+.profile .top .brand .dot,.study .top .brand .dot { background:transparent; border:0; border-radius:0; width:44px; height:44px; overflow:visible }
+.top .brand .brand-logo { display:block; width:100%; height:100%; object-fit:contain; padding:0; filter:drop-shadow(0 0 6px #4779ff42) }
+@media(max-width:760px) { .profile .top .brand .dot,.study .top .brand .dot { width:40px; height:40px } }

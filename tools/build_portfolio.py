@@ -130,7 +130,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 <link rel="preload" as="font" type="font/woff2" href="/assets/inter.woff2" crossorigin>
 {study_styles}
 <link rel="stylesheet" href="/assets/profile.css?v=1220">{home_styles}
-<link rel="stylesheet" href="/assets/midnight-palette.css?v=1225g">
+<link rel="stylesheet" href="/assets/midnight-palette.css?v=1225h">
 <script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>
 </head>
 <body class="{'profile' if is_home else 'study'}">
