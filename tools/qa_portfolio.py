@@ -61,7 +61,8 @@ def main() -> int:
                             if not table.is_visible() or any(v not in table.inner_text() for v in expected):
                                 problems.append(f"{tag}: mobile table {index + 1} did not update")
                     applied = pg.evaluate("getComputedStyle(document.body).backgroundColor")
-                    light = applied == "rgb(250, 249, 245)"  # profile.css --bg (#faf9f5)
+                    expected_bg = "rgb(245, 247, 251)"
+                    light = applied == expected_bg  # unified portfolio paper background
                     if light != (theme == "light"):
                         problems.append(f"{tag}: theme not applied (bg {applied})")
                     if SHOTS and path in ("/", "/ano-web-studio/", "/scorpred/"):
