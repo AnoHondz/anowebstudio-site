@@ -24,12 +24,33 @@ with sync_playwright() as p:
             if key=="home":
                 assert pg.locator("h1").inner_text()=="Anotida\nHondonga."
                 assert pg.locator(".portrait").evaluate("(img)=>img.naturalWidth===911 && img.complete")
+                assert pg.locator(".portrait-mini").evaluate("e=>e.getBoundingClientRect().width<=105")
+                assert pg.locator(".portrait-stage").count()==0
+                assert pg.locator(".signal-image img").evaluate("e=>e.complete && e.naturalWidth===960")
+                pg.locator("[data-evidence-mode='raw']").click()
+                pg.locator("[data-evidence-mode='raw'][aria-pressed='true']").wait_for()
+                pg.wait_for_timeout(350)
+                assert pg.locator(".evidence-frame").get_attribute("src").endswith("fr-raw-poster.jpg")
+                pg.locator("[data-evidence-mode='vertical']").click()
+                pg.locator("[data-evidence-mode='vertical'][aria-pressed='true']").wait_for()
+                pg.wait_for_timeout(350)
+                assert pg.locator(".evidence-frame").evaluate("e=>e.naturalHeight>e.naturalWidth")
+                pg.locator("[data-evidence-mode='tracked']").click()
+                pg.locator("[data-evidence-mode='tracked'][aria-pressed='true']").wait_for()
+                pg.wait_for_timeout(350)
+                video=pg.locator(".signal-preview video")
+                assert video.evaluate("v=>v.paused&&v.controls&&v.muted&&v.preload==='none'")
+                assert c.request.get(URL+"assets/media/signature-workflow-preview.mp4?v=1225e").ok
                 assert not any("three.module" in r for r in requests)
                 assert pg.locator(".project-grid .project").count()==4
                 pg.screenshot(path=str(root/f"{name}-home.png"))
+                pg.locator("[data-frame-case]").nth(1).click()
+                assert pg.locator("[data-frame-center]").inner_text()=="28.9%"
                 pg.locator("[data-load-pipeline]").click()
                 pg.wait_for_function("document.querySelector('[data-load-pipeline]').disabled === false",timeout=15000)
                 assert pg.locator("[data-pipeline-stage] canvas").count()==1,pg.locator("[data-pipeline-status]").inner_text()
+                pg.locator("[data-frame-case]").last.click()
+                assert pg.locator("[data-frame-decision]").inner_text()=="Preserve wide source"
                 pg.locator("#engineering").scroll_into_view_if_needed()
                 if name=="desktop": pg.screenshot(path=str(root/"desktop-pipeline.png"))
                 pg.locator("[data-load-pipeline]").click()

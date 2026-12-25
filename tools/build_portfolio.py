@@ -104,8 +104,8 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
     nav_html = "".join(f'<li><a href="{h}"{" aria-current=\"page\"" if t == nav else ""}>{t}</a></li>' for h, t in navlinks)
     is_home = path == "/"
     study_styles = "" if is_home else '<link rel="stylesheet" href="/assets/portfolio.css?v=1221">'
-    home_styles = '\n<link rel="stylesheet" href="/assets/home-portrait.css?v=1225">' if is_home else '\n<link rel="stylesheet" href="/assets/study-rebuild.css?v=1225">'
-    home_scripts = '\n<script src="/assets/vendor/gsap-3.13.0.min.js" defer></script>' + ('<script src="/assets/home-portrait.js?v=1225" defer></script>' if is_home else '<script src="/assets/study-motion.js?v=1225" defer></script>')
+    home_styles = '\n<link rel="stylesheet" href="/assets/home-portrait.css?v=1225"><link rel="stylesheet" href="/assets/signature-home.css?v=1225c">' if is_home else '\n<link rel="stylesheet" href="/assets/study-rebuild.css?v=1225">'
+    home_scripts = '\n<script src="/assets/vendor/gsap-3.13.0.min.js" defer></script>' + ('<script src="/assets/home-portrait.js?v=1225f" defer></script>' if is_home else '<script src="/assets/study-motion.js?v=1225" defer></script>')
     return f"""<!doctype html>
 <html lang="en" class="no-js" data-theme="light">
 <head>
@@ -130,6 +130,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 <link rel="preload" as="font" type="font/woff2" href="/assets/inter.woff2" crossorigin>
 {study_styles}
 <link rel="stylesheet" href="/assets/profile.css?v=1220">{home_styles}
+<link rel="stylesheet" href="/assets/midnight-palette.css?v=1225e">
 <script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>
 </head>
 <body class="{'profile' if is_home else 'study'}">
@@ -925,16 +926,25 @@ def home() -> str:
       <figcaption><span>Demo footage. Numbers mark tracks, so one player can have several IDs.</span><a href="/content-studio/">How tracking works {ARROW_SVG}</a></figcaption>
     </figure>
   </details>"""
+    samples = SHOTS["shotfeat_src7"]
+    indices = [0, next(i for i,r in enumerate(samples) if not r["wide"] and abs(r["tx"]-.5) > .17), next(i for i,r in enumerate(samples) if r["wide"])]
+    def frame_case(i):
+        r = samples[i]
+        return f'<button type="button" class="frame-case" data-frame-case="{i+1}" data-tx="{r["tx"]}" data-floor="{r["floor"]}" data-person="{r["person"]}" data-wide="{str(r["wide"]).lower()}" aria-pressed="{str(i == indices[0]).lower()}">Shot {i+1:03d} <span>{"Wide" if r["wide"] else "Crop candidate"}</span></button>'
+    frame_cases = "".join(frame_case(i) for i in indices)
     body = f"""
-<div class="wrap folio">
-  <section class="identity" aria-labelledby="name">
+<section class="signature-hero" aria-labelledby="name">
+  <div class="wrap identity signature-layout">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="eyebrow-mark"></span> ENGINEERING PORTFOLIO / 2026</p>
+      <div class="identity-note">
+        <div class="portrait-mini"><img src="/assets/img/ano-portrait.webp?v=1225" alt="Portrait of Anotida Hondonga in a black suit" width="911" height="1417" fetchpriority="high" decoding="async" class="portrait"></div>
+        <div><p class="identity-index">ANOTIDA / ENGINEERING</p><p class="identity-detail">Virginia, US <span>·</span> B.S. IT, March 2027 expected</p></div>
+      </div>
       <div class="nameplate">
         <h1 id="name">Anotida <em>Hondonga.</em></h1>
-        <p class="role">Software Engineer <br>&amp; Applied AI Developer</p>
+        <p class="role">Software Engineer <span>&amp;</span> Applied AI Developer</p>
       </div>
-      <p class="bio">I build Python services and machine learning tools for small businesses and sports analytics. My work ranges from auditing websites to tracking players on a basketball court.</p>
+      <p class="bio">I build systems that turn raw data into decisions. My work spans computer vision, sports analytics and software that automates real-world workflows.</p>
       <div class="availability">Open to engineering roles after graduation</div>
       <div class="hero-actions">
         <a class="hero-main" href="#projects">Explore my work {ic("arrow")}</a>
@@ -946,15 +956,33 @@ def home() -> str:
       <a href="mailto:{EMAIL}">{ic("mail")}Email</a>
       </div>
     </div>
-    <figure class="hero-visual" aria-label="Professional portrait">
-      <div class="portrait-stage">
-        <div class="stage-index" aria-hidden="true">AH / PROFILE_01</div>
-        <img src="/assets/img/ano-portrait.webp?v=1225" alt="Anotida Hondonga wearing a black suit" width="911" height="1417" fetchpriority="high" decoding="async" class="portrait">
+    <div class="hero-visual evidence-deck" aria-label="Featured engineering projects">
+      <article class="signal-card">
+        <div class="signal-bar"><span><i></i> FILM ROOM / EVIDENCE VIEW</span><div class="signal-mode-switch" role="group" aria-label="Compare source and project outputs"><button type="button" data-evidence-mode="raw" aria-pressed="false">Original</button><button type="button" data-evidence-mode="tracked" aria-pressed="true">Tracked</button><button type="button" data-evidence-mode="vertical" aria-pressed="false">Vertical</button></div></div>
+        <a href="/content-studio/" class="signal-image" aria-label="Explore the Film Room and Content Studio case study">
+          <img class="evidence-frame" src="/assets/media/fr-cv-poster.jpg" alt="Film Room output with detected basketball players and track IDs" width="960" height="540" fetchpriority="high" decoding="async">
+          <span class="signal-corner" data-evidence-label aria-hidden="true">PEXELS / TRACKED OUTPUT</span>
+        </a>
+        <p class="signal-status" data-evidence-status role="status"></p>
+        <div class="signal-caption">
+          <div><p class="signal-kicker">SEPARATE NBA PILOT / PLAYER F1</p><strong>0.69 <span>→</span> 0.82</strong><p>27 frames, 243 player labels (dev + held-out pooled). F1 balances precision and recall.</p></div>
+          <a href="/content-studio/" aria-label="Read Film Room case study" class="signal-link">{ic("arrow")}</a>
+        </div>
+      </article>
+      <div class="signal-subs">
+        <a href="/scorpred/" class="signal-sub"><span>02 / SCORPRED</span><b>1,518</b><small>Held-out soccer matches</small>{ic("arrow")}</a>
+        <a href="/ano-web-studio/" class="signal-sub"><span>03 / WEB STUDIO</span><b>11,137</b><small>Websites audited</small>{ic("arrow")}</a>
       </div>
-      <figcaption><span>BASED IN VIRGINIA, US</span><span>EXPECTED GRAD. MAR 2027</span></figcaption>
-    </figure>
-  </section>
-
+      <details class="signal-preview">
+        <summary>{ic("play")}Watch the workflow <span>9 SEC / SILENT</span></summary>
+        <video controls muted playsinline preload="none" width="960" height="540" poster="/assets/media/fr-cv-poster.jpg" src="/assets/media/signature-workflow-preview.mp4?v=1225e" aria-label="Nine-second original, tracked and vertical reframing comparison"></video>
+        <p>Same licensed Pexels sample, original input, actual Film Room tracking and Content Studio reframe. Silent comparison edited with FFmpeg; no new footage or simulated tracking.</p>
+      </details>
+      <p class="signal-foot">Pexels demo output; no accuracy claimed for this clip. Separate pilot metrics, Dec. 2026.</p>
+    </div>
+  </div>
+</section>
+<div class="wrap folio">
   <div class="journal">
     <section id="projects" aria-labelledby="h-proj">
       <div class="section-intro"><p class="eyebrow">01 / SELECTED PROJECTS</p><h2 id="h-proj" class="project-heading">Built, tested, shipped.</h2><p>Explore the architecture, tradeoffs and measured results behind my work.</p></div>
@@ -980,22 +1008,31 @@ def home() -> str:
     </section>
 
     <section id="engineering" aria-labelledby="h-engineering">
-      <div class="section-intro"><p class="eyebrow">02 / ENGINEERING APPROACH</p><h2 id="h-engineering">From inputs to decisions.</h2><p>This illustrative workflow summarizes the approach I use across data, software and applied AI projects.</p></div>
-      <div class="pipeline">
+      <div class="section-intro"><p class="eyebrow">02 / INTERACTIVE ENGINEERING NOTE</p><h2 id="h-engineering">How the frame follows the play.</h2><p>Inspect three recorded shot-feature entries from Content Studio. The diagram shows crop geometry, not a reconstructed player position or actual match frame.</p></div>
+      <div class="pipeline frame-lab">
         <div class="pipeline-visual">
-          <div class="pipeline-fallback" aria-hidden="true"><span>INPUT</span><span>PROCESS</span><span>MODEL</span><span>VERIFY</span></div>
+          <div class="pipeline-fallback frame-schematic">
+            <svg viewBox="0 0 640 360" role="img" aria-label="Landscape source and vertical crop geometry">
+              <rect x="1" y="1" width="638" height="358" rx="2" fill="#101d37" stroke="#7899e0"/>
+              <g stroke="#5876b4" fill="none" opacity=".7"><path d="M320 1v358"/><circle cx="320" cy="180" r="54"/><rect x="1" y="105" width="112" height="150"/><rect x="527" y="105" width="112" height="150"/><path d="M113 125a56 56 0 0 1 0 110M527 125a56 56 0 0 0 0 110"/></g>
+              <rect class="frame-crop" x="222" y="2" width="202.5" height="356" fill="#85aaff" fill-opacity=".14" stroke="#a0c1ff" stroke-width="3"/>
+              <path class="frame-axis" d="M323.2 16V344" stroke="#ff9b9c" stroke-dasharray="4 5" stroke-width="2"/>
+              <text x="16" y="25" fill="#d7e6ff" font-size="12" font-family="monospace">16:9 SOURCE / GEOMETRY</text>
+              <text x="16" y="339" fill="#d7e6ff" font-size="12" font-family="monospace">ILLUSTRATIVE COURT</text>
+            </svg>
+          </div>
           <div class="pipeline-webgl" data-pipeline-stage hidden aria-hidden="true"></div>
         </div>
         <div class="pipeline-copy">
-          <ol class="pipeline-steps">
-            <li><strong>01</strong><div><b>Collect</b><small>Inputs and source evidence</small></div></li>
-            <li><strong>02</strong><div><b>Process</b><small>Structured data and services</small></div></li>
-            <li><strong>03</strong><div><b>Model</b><small>Analysis or AI inference</small></div></li>
-            <li><strong>04</strong><div><b>Verify</b><small>Tests and measured outcomes</small></div></li>
-          </ol>
-          <button type="button" class="pipeline-toggle" data-load-pipeline>Explore in 3D {ic("arrow")}</button>
+          <p class="frame-label">RECORDED SHOT FEATURES</p>
+          <div class="frame-cases" role="group" aria-label="Select a recorded shot feature">{frame_cases}</div>
+          <dl class="frame-readout">
+            <div><dt>Target center</dt><dd data-frame-center>50.5%</dd></div><div><dt>Hardwood area</dt><dd data-frame-floor>11.1%</dd></div>
+            <div><dt>Framing decision</dt><dd data-frame-decision>Vertical crop</dd></div>
+          </dl>
+          <button type="button" class="pipeline-toggle" data-load-pipeline>Explore geometry in 3D {ic("arrow")}</button>
           <p class="pipeline-status" data-pipeline-status role="status"></p>
-          <p class="pipeline-credit">Original illustrative diagram. Powered by Three.js.</p>
+          <p class="pipeline-credit">Recorded scalar features, original schematic; no player coordinates implied. <a href="/content-studio/#architecture">Read case study</a>.</p>
         </div>
       </div>
     </section>

@@ -61,7 +61,7 @@ def main() -> int:
                             if not table.is_visible() or any(v not in table.inner_text() for v in expected):
                                 problems.append(f"{tag}: mobile table {index + 1} did not update")
                     applied = pg.evaluate("getComputedStyle(document.body).backgroundColor")
-                    expected_bg = "rgb(247, 247, 243)"
+                    expected_bg = "rgb(245, 247, 251)"
                     light = applied == expected_bg  # unified portfolio paper background
                     if light != (theme == "light"):
                         problems.append(f"{tag}: theme not applied (bg {applied})")
