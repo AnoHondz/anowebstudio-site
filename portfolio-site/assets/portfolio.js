@@ -215,7 +215,7 @@
         cur = +b.dataset.demo; opener = b;
         $("[data-box-name]", box).textContent = DEMOS[cur].name;
         $("[data-box-cat]", box).textContent = DEMOS[cur].category;
-        show("d");
+        show(window.matchMedia("(max-width: 760px)").matches ? "m" : "d");
         if (box.showModal) box.showModal(); else box.setAttribute("open", "");
         document.documentElement.classList.add("box-open");
       });

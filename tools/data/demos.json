@@ -1,5 +1,53 @@
 [
  {
+  "slug": "laser-car-wash",
+  "name": "Ye Olde Laser Car Wash",
+  "category": "Automotive service",
+  "approach": "An independent automotive website concept with a cinematic full-bleed hero, a clear wash-pricing hierarchy and a persistent touch-friendly mobile navigation. Photography is illustrative; the demo is not the official business website.",
+  "display": "Fraunces",
+  "body": "Manrope",
+  "colors": {
+   "bg": "#080b0e",
+   "ink": "#f9f7f0",
+   "accent": "#46e6fb",
+   "accent2": "#f4e9d5"
+  },
+  "theme": "dark",
+  "touch": "Mobile action bar",
+  "d": [
+   1440,
+   6177
+  ],
+  "m": [
+   600,
+   10769
+  ]
+ },
+ {
+  "slug": "phone-depot",
+  "name": "Phone Depot",
+  "category": "Phone sales and repairs",
+  "approach": "I paired photos from the shop with a two-column phone catalog. Shoppers can filter by brand, compare prices and start a text with the model and price already filled in. The product images are stock examples.",
+  "display": "Big Shoulders Display",
+  "body": "Inter",
+  "colors": {
+   "bg": "#ffffff",
+   "ink": "#111111",
+   "accent": "#e2601e",
+   "accent2": "#ffe2cf"
+  },
+  "theme": "light",
+  "touch": "Swipeable store photos",
+  "d": [
+   1440,
+   9010
+  ],
+  "m": [
+   390,
+   9787
+  ]
+ },
+ {
   "slug": "the-dive-shop",
   "name": "The Dive Shop",
   "category": "Dive shop",

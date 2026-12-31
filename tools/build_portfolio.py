@@ -62,8 +62,8 @@ ARROW_SVG = ic("arrow")
 
 # Product identities: the Ano Desktop orb and the Web Studio logo are the originals; ScorPred's mark and the
 # Content Studio facial mesh were made for this portfolio (the mesh is branding, not face recognition).
-PMARK = {"scorpred": ("scorpred.svg", "ScorPred"), "ano-web-studio": ("web-studio.webp", "Ano Web Studio"),
-         "content-studio": (None, "Ano Content Studio"), "ano-desktop": ("ano-orb.svg", "Ano Desktop")}
+PMARK = {"scorpred": ("scorpred-player-logo.png", "ScorPred"), "ano-web-studio": ("web-studio.webp", "Ano Web Studio"),
+         "content-studio": ("content-studio.svg", "Ano Content Studio"), "ano-desktop": ("ano-orb.svg", "Ano Desktop")}
 
 
 def pmark(slug: str, size: int = 40, cls: str = "") -> str:
@@ -103,9 +103,9 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
                 ("/#contact", "Contact")]
     nav_html = "".join(f'<li><a href="{h}"{" aria-current=\"page\"" if t == nav else ""}>{t}</a></li>' for h, t in navlinks)
     is_home = path == "/"
-    study_styles = "" if is_home else '<link rel="stylesheet" href="/assets/portfolio.css?v=1221">'
+    study_styles = "" if is_home else '<link rel="stylesheet" href="/assets/portfolio.css?v=20261231">'
     return f"""<!doctype html>
-<html lang="en" class="no-js" data-theme="light">
+<html lang="en" class="no-js" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -113,7 +113,7 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 <meta name="description" content="{description}">
 <meta name="author" content="{NAME}">
 <link rel="canonical" href="{url}">
-<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/brand/web-studio.webp" type="image/webp">
 <meta property="og:type" content="{'profile' if path == '/' else 'article'}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
@@ -123,19 +123,18 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#faf9f5">
-<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
 <link rel="preload" as="font" type="font/woff2" href="/assets/inter.woff2" crossorigin>
 {study_styles}
-<link rel="stylesheet" href="/assets/profile.css?v=1220">
+<link rel="stylesheet" href="/assets/profile.css?v=20261231-agentic">
 <script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>
 </head>
 <body class="{'profile' if is_home else 'study'}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/"><span class="dot" aria-hidden="true">AH</span>{NAME}</a>
-    <button type="button" class="menu" aria-controls="navigation" aria-expanded="false"><span>Menu</span><span aria-hidden="true"></span></button>
+    <a class="brand" href="/"><img class="ano-brand" src="/assets/brand/web-studio.webp" alt="" width="34" height="34">{NAME}</a>
     <nav id="navigation" aria-label="Portfolio"><ul class="nav">{nav_html}</ul></nav>
     <a class="btn" href="{RESUME}" download aria-label="Download résumé (PDF)"><span>Résumé</span>{ic("download")}</a>
   </div>
@@ -149,8 +148,8 @@ def page(*, path: str, title: str, description: str, body: str, jsonld: dict, na
     <span><a href="{GITHUB}" rel="me">GitHub</a> · <a href="{LINKEDIN}" rel="me">LinkedIn</a> · <a href="mailto:{EMAIL}">Email</a> · <a href="https://www.instagram.com/ano.hondz/" rel="me">Instagram</a> · <a href="{BUSINESS}">Ano Web Studio</a></span>
   </div>
 </footer>
-<script src="/assets/portfolio.js?v=1220"></script>
-<script src="/assets/face-mesh.js"></script>
+<script src="/assets/portfolio.js?v=20261231"></script>
+
 </body>
 </html>
 """
@@ -502,7 +501,7 @@ def gallery() -> str:
         dimg = f'<img class="pan" src="/assets/img/demos/{d["slug"]}-d.webp" alt="" width="{d["d"][0]}" height="{d["d"][1]}" loading="lazy" decoding="async">'
         mimg = f'<img class="pan" src="/assets/img/demos/{d["slug"]}-m.webp" alt="" width="{d["m"][0]}" height="{d["m"][1]}" loading="lazy" decoding="async">'
         cards.append(
-            f'<article class="demo reveal">'
+            f'<article class="demo reveal" id="demo-{d["slug"]}">'
             f'<button type="button" class="demo-open" data-demo="{i}" aria-label="Open the full-page preview of the {html.escape(d["name"])} website demo">'
             f'<span class="demo-stage"><span class="browser"><span class="bar"><i></i><i></i><i></i><span>{d["name"]} · website demo</span></span>'
             f'<span class="screen" data-pan>{dimg}</span></span>'
@@ -513,12 +512,12 @@ def gallery() -> str:
             + (f'<li><b>Detail</b>{d["touch"]}</li>' if d["touch"] and d["touch"] != "none" else "") + '</ul></div></article>')
     data = [{"name": d["name"], "category": d["category"], "d": f'/assets/img/demos/{d["slug"]}-d.webp',
              "m": f'/assets/img/demos/{d["slug"]}-m.webp', "dw": d["d"], "mw": d["m"]} for d in DEMOS]
-    return ('<div class="demo-gallery">'
-            '<div class="gallery-head reveal"><h3>Six redesign concepts</h3>'
-            '<p>I created these unsolicited demos for local businesses. Each passed the automated design review. '
+    return ('<div class="demo-gallery" id="website-demos">'
+            '<div class="gallery-head reveal"><h3>Website concepts</h3>'
+            '<p>I built these previews to show local businesses how a customer could browse, book or buy on their site. '
             'Open a concept to compare the complete desktop and phone layouts.</p></div>'
             + "".join(cards) +
-            '<dialog class="demo-box" aria-labeledby="demo-box-title"><div class="demo-box-head">'
+            '<dialog class="demo-box" aria-labelledby="demo-box-title"><div class="demo-box-head">'
             '<div><p class="kicker" data-box-cat></p><h3 id="demo-box-title" data-box-name></h3><p class="demo-box-note">Independent design concept</p></div>'
             '<div class="seg" role="group" aria-label="Preview size"><button type="button" data-view="d" aria-pressed="true">Desktop</button><button type="button" data-view="m" aria-pressed="false">Phone</button></div>'
             f'<button type="button" class="icon-btn" data-box-close aria-label="Close preview">{ic("x")}</button></div>'
@@ -555,7 +554,7 @@ SECTIONS = [("overview", "Overview"), ("problem", "Problem"), ("objectives", "Ob
 
 def case_study(p: dict, prev: dict, nxt: dict) -> str:
     toc = "".join(f'<li><a href="#{k}">{p["titles"].get(k, t)}</a></li>' for k, t in SECTIONS)
-    secs = "".join(f'<section id="{k}" aria-labeledby="h-{k}"><h2 id="h-{k}">{p["titles"].get(k, t)}</h2>{p[k]}</section>'
+    secs = "".join(f'<section id="{k}" aria-labelledby="h-{k}"><h2 id="h-{k}">{p["titles"].get(k, t)}</h2>{p[k]}</section>'
                    for k, t in SECTIONS)
     facts = "".join(f"<div><span>{a}</span><b>{b}</b></div>" for a, b in p["facts"])
     body = f"""
@@ -656,25 +655,25 @@ SCORPRED = {
 }
 
 AWS = {
-    "slug": "ano-web-studio", "name": "Ano Web Studio", "eyebrow": "Case study 02 · AI business automation",
-    "lede": "I built a system that audits local business websites, creates redesigns and checks each sales pitch against the original site before an email goes out.",
-    "desc": "I built Ano Web Studio with FastAPI and React. It audited 11,137 websites and generated 216 demo sites, with browser tests and AI review before outreach.",
-    "tags": ["Python", "FastAPI", "SQLite", "React", "TypeScript", "Playwright", "Claude API", "Jinja2", "pytest"],
-    "facts": [("Role", "Founder & sole engineer"), ("Type", "Production business tool"), ("Stack", "FastAPI · React · SQLite"), ("Repository", "Private")],
+    "slug": "ano-web-studio", "name": "Ano Web Studio", "eyebrow": "Case study 02 · Agentic AI / Business operations",
+    "lede": "I engineered an agentic AI business operations platform: from lead discovery and evidence-backed audits to design generation, automated review, controlled email outreach and inbound reply drafting.",
+    "desc": "Agentic AI business automation built with FastAPI, React, SQLite, Claude and Playwright. 11,137 sites audited, 216 demos generated, and 314 AI review decisions recorded.",
+    "tags": ["Python", "Claude API", "FastAPI", "Playwright", "SQLite", "React", "TypeScript", "Jinja2", "pytest"],
+    "facts": [("Role", "Founder & sole engineer"), ("Type", "Agentic AI operations platform"), ("Stack", "FastAPI · React · SQLite"), ("Repository", "Private")],
     "visual": rig(frame("aws-pipeline.webp", "Sales conversations and an email draft in Ano Web Studio using sample businesses", 1600, 1000)),
-    "titles": {"screens": "Dashboard and demos", "results": "Production counts", "challenges": "Design decisions"},
-    "overview": "<p>I run a web design studio. Before contacting a business, I want to show its owner a specific problem on the current site and a working example of how I would fix it.</p><p>I built a dashboard where I can follow a business from its first audit through design, review and replies. The system has generated <strong>216 distinct demo sites</strong>. Prospects receive a private link that expires.</p>",
+    "titles": {"screens": "System interface and outputs", "results": "Measured workflow results", "challenges": "Engineering decisions", "architecture": "Agent orchestration and tools"},
+    "overview": "<p>The web design business is the real-world use case for a broader engineering challenge: how can AI coordinate research, software generation, validation and customer communication responsibly? I built the orchestration system and the operator dashboard, not just the websites.</p><p>Specialized model-assisted stages work alongside deterministic crawlers, renderers, browser tests, scoring, a job queue and a persistent database. The system can follow a business from discovery through design, review, outreach and reply handling. It has generated <strong>216 distinct demo sites</strong>. Private preview links expire.</p>",
     "problem": "<p>Researching a business and building a responsive demo by hand took hours. Automating the work introduced a more serious problem. Some early emails described issues I couldn't reproduce on the live website. I needed a way to check each claim before it reached an owner.</p>",
     "objectives": ul(["Match records from licensed public sources so the same business appears once.",
                       "Keep evidence for each finding and respect each site's crawling rules.",
                       "Use the business's own details to guide the design.",
                       "Require review before outreach and enforce limits on publishing, spending and email."]),
-    "solution": "<p>I split the work into Python jobs. The auditor records what it found, the designer plans a page and Jinja2 renders the design. Playwright checks the result at phone and desktop sizes.</p><p>I replaced my manual review with a separate AI reviewer. It compares the demo with screenshots of the original site and flags claims it can't verify. Only confirmed findings can appear in an email. The sending code checks approval again just before delivery.</p><p>I use the React dashboard to inspect decisions and intervene at any stage. The backend checks permissions before publishing or sending and reserves budget before each paid API call.</p>",
+    "solution": "<p>I orchestrate specialized Python jobs with explicit inputs, persisted findings and review states. The discovery and audit tools gather evidence; the AI designer proposes a page and Jinja2 renders it. Playwright verifies the result at phone and desktop sizes.</p><p>I added a separate AI reviewer with a feedback loop for failed demos. It compares the demo with screenshots of the original site and flags claims it can't verify. Only confirmed findings can appear in an email. The sending code checks approval again just before delivery.</p><p>I use the React dashboard to inspect decisions and intervene at any stage. The backend checks permissions before publishing or sending and reserves budget before each paid API call.</p>",
     "stack": stack([("Backend", "Python 3.12, FastAPI, Pydantic, job queue and scheduler"), ("Database", "SQLite with write-ahead logging, 60+ tables and migrations"),
                     ("Frontend", "React, TypeScript, Vite, Tailwind CSS"), ("AI", "Claude API for design and review, labeled AI images"),
                     ("Sites", "Jinja2, responsive HTML and CSS"), ("Testing", "Playwright and pytest"),
                     ("Data", "Overture Maps and Virginia occupational license records"), ("Delivery", "SMTP email and private previews through Cloudflare Tunnel")]),
-    "architecture": arch("How a business moves from discovery to outreach", [[
+    "architecture": arch("Agentic workflow: discovery to reply handling", [[
         ("01", "Discover", "I divide the region into map cells and match businesses from Overture Maps with state licensing records to remove duplicates.", ["Overture Maps", "Virginia DPOR"]),
         ("02", "Audit", "The crawler follows robots.txt and checks 19 rules, including HTTPS, mobile layout settings and tap-to-call links. It saves evidence with each finding.", ["PoliteFetcher", "19 rules"]),
         ("03", "Qualify", "The system ranks businesses by the problems it found and whether it can reach the owner.", ["Scoring", "Ranking"]),
@@ -683,7 +682,7 @@ AWS = {
         ("05", "Browser tests", "Playwright opens each demo at two widths to catch broken links, missing images and content that spills off the screen.", ["Playwright", "Screenshots"]),
         ("06", "AI review", "The reviewer checks the audit claims and design against the original site. It can approve the demo or return specific fixes for an automatic rebuild.", ["Claude Sonnet", "Vision"], True),
         ("07", "Outreach", "The email writer uses confirmed findings and adds a private preview link. The sender checks approval and the daily limit.", ["SMTP", "Private links", "Daily cap"]),
-        ("08", "Replies", "The system sorts incoming replies, drafts a response and alerts me on my phone.", ["Inbox", "Notifications"]),
+        ("08", "Replies", "The system sorts incoming replies, drafts a response and alerts me on my phone for follow-up. Drafting is distinct from approving and sending.", ["Inbox", "Notifications"]),
     ]]) + funnel(),
     "screens": fig("aws-pipeline.webp", "Sales dashboard with conversation stages and a draft email", 1600, 1000, "I can read the draft alongside the conversation and its current stage. Both dashboard views use fictional businesses on .example domains to keep customer records private.")
                + fig("aws-leads.webp", "Lead list showing website audit scores and business status", 1600, 1000, "I use the findings behind each score to decide which businesses deserve a closer look.")
@@ -759,20 +758,19 @@ CONTENT = {
 
 DESKTOP = {
     "slug": "ano-desktop", "name": "Ano Desktop", "eyebrow": "Case study 04 · Desktop AI assistant",
-    "lede": "I built a Windows assistant that runs everyday chat locally, asks before running a proposed fix and lets me stop a task while the model is still thinking.",
-    "desc": "I built Ano Desktop in Python and QML with local Ollama models, persistent memory, tool permissions and spending limits for optional OpenAI and Claude calls.",
+    "lede": "A resource-aware Windows assistant that monitors memory pressure, helps prioritize processes, works with local files and routes requests between local models and optional APIs.",
+    "desc": "I built a Windows system assistant in Python and QML, combining process and memory monitoring, local model routing, tool permission controls and optional OpenAI and Claude APIs.",
     "tags": ["Python", "PySide6", "QML", "Ollama", "OpenAI API", "Claude API", "SQLite", "pytest"],
     "facts": [("Role", "Sole engineer"), ("Type", "Independent project"), ("Platform", "Windows desktop"), ("Repository", "Private")],
-    "visual": '<div class="rig"><div class="pair">' + img("desk-chat.webp", "Scripted chat about a calendar entry and a stopped Windows service", 380, 560, eager=True)
-              + img("desk-fix.webp", "Ano Desktop asking for approval to run a proposed service restart", 680, 800, eager=True) + "</div></div>",
-    "titles": {"screens": "A restart request", "challenges": "Design decisions", "results": "What I use today"},
-    "overview": "<p>I use Ano Desktop on my Windows laptop. It can answer questions, remember context between sessions, open apps, read files, browse and draft documents. Ollama runs ordinary conversations locally.</p><p>The service restart below shows the decision I wanted to keep in my hands. I can read the proposed command and decide whether to run it. Afterward, the assistant reports what the tool could verify.</p>",
-    "problem": "<p>A local model can take minutes to answer on my laptop. If I press Stop while it works, a late reply might still contain a request to change something on my computer. I needed cancellation to reach the code that runs tools.</p>",
+    "visual": '<div class="desktop-brand-stage"><img src="/assets/brand/ano-orb.svg" alt="Animated original Ano Desktop emblem" width="500" height="500"><span>ANO DESKTOP</span><small>LOCAL-FIRST SYSTEM ASSISTANT</small></div>',
+    "titles": {"screens": "Resource-aware engineering", "challenges": "Design decisions", "results": "What I use today"},
+    "overview": "<p>I built a personal Windows control layer that monitors RAM, process usage and GPU memory where measurable. It can open applications, read and draft documents and use permission-gated file and desktop tools.</p><p>Process controls check identity and protect critical processes. The resource dashboard recommends review rather than quietly stopping unrelated applications.</p>",
+    "problem": "<p>Limited GPU and RAM headroom on my laptop makes local model requests slow. I needed lightweight routing, resource admission checks and task cancellation that prevents late model replies from executing tools.</p>",
     "objectives": ul(["Keep everyday chat local and avoid per-message API fees.",
                       "Check permissions before tools act and keep a record of what happened.",
                       "Recall relevant facts across sessions.",
                       "Require an explicit choice and a spending limit for paid models."]),
-    "solution": "<p>I built the interface in PySide6 and QML. Behind it, a router sends simple commands directly to Python handlers. It selects a small Qwen model for chat, a local model for tool use and a vision model for screenshots.</p><p>I keep prompts short by including only relevant tools and saved context. The model can request another tool through <code>find_tool</code>. The application checks permissions before execution and discards late tool requests after I stop a task.</p><p>I can choose a paid provider in settings or type <code>paid:</code> before a request. The app enforces limits per call, per task, per day and overall. A local ledger records spending, and Windows Credential Manager stores the API keys.</p>",
+    "solution": "<p>I built the interface in PySide6 and QML. Behind it, a router sends simple commands directly to Python handlers. It selects a small Qwen model for chat, a local model for tool use and a vision model for screenshots.</p><p>I keep prompts short by including only relevant tools and saved context. The model can request another tool through <code>find_tool</code>. The application checks permissions before execution and discards late tool requests after I stop a task.</p><p>I can choose a paid provider in settings or type <code>paid:</code> before a request. The app enforces limits per call, per task, per day and overall. A local ledger records spending, and Windows Credential Manager stores the API keys.</p><p>I built a compact Qwen3-1.7B fine-tuning and evaluation kit: dataset generation, a LoRA notebook, evaluation and an Ollama installation path. The kit does not establish that new model weights were trained or deployed.</p>",
     "stack": stack([("Interface", "PySide6 and 8 QML files"), ("Local models", "Ollama, Qwen and a vision model"), ("Paid models", "OpenAI and Claude APIs, by request"),
                     ("Storage", "SQLite and local memory"), ("Controls", "Windows Credential Manager, tool permissions and spending ledger"), ("Testing", "pytest and offscreen UI tests")]),
     "architecture": arch("How Ano Desktop handles a request", [[
@@ -782,14 +780,7 @@ DESKTOP = {
         ("04", "Tools", "The app checks permission for the selected action and records what the tool did.", ["Tool registry", "Permissions"], True),
         ("05", "Paid models", "If I choose a paid provider, the app checks all four spending limits and logs the cost.", ["OpenAI", "Claude", "Budget"]),
     ]]) + router(),
-    "screens": '<div class="desk-stage reveal" data-tilt><div class="rig">'
-               + '<figure class="d1">' + img("desk-chat.webp", "Sample chat proposing a restart for a stopped service", 380, 560) + "<figcaption>1 · Review the proposed fix</figcaption></figure>"
-               + '<figure class="d2">' + desk_video() + "<figcaption>2 · Check the command and choose Run fix</figcaption></figure>"
-               + '<figure class="d3">' + img("desk-result.webp", "The test runner reports the Example service as running", 380, 560) + "<figcaption>3 · Read the test result</figcaption></figure>"
-               + "</div></div>"
-               + '<p class="source">I recorded the real QML interface and approval dialog offscreen with empty temporary memory. I scripted the messages and used a test runner to return the running status. No live model or service restart was involved.</p>'
-               + fig("desk-settings.webp", "Settings showing local, Claude and OpenAI providers, model choices and prices", 1100, 894,
-                     "I can compare prices before choosing a paid provider. The masked key is a test value."),
+    "screens": '<div class="desktop-proof"><div><h3>Resource monitoring</h3><p>Trace RAM, CPU and available GPU telemetry; block admission under critical memory pressure.</p></div><div><h3>Safe process controls</h3><p>Check process identity and protect critical processes. Supports idle, below-normal and normal priority.</p></div><div><h3>File and task tools</h3><p>Route direct commands through Python, check permission, and discard late model requests after cancellation.</p></div><div><h3>Local model lifecycle</h3><p>Compact Ollama profiles, a Qwen LoRA workflow and evaluation scripts. Paid APIs remain optional and budget-gated.</p></div></div>',
     "challenges": ul(["<strong>Slow responses.</strong> I give each model call a time limit. Direct commands skip the model entirely, and smaller prompts reduce the work for my laptop's CPU.",
                       "<strong>Uncertain outcomes.</strong> I restrict system changes to items the assistant manages. If a tool can't verify the result, the assistant says so.",
                       "<strong>Unexpected costs.</strong> I removed automatic fallback to paid models. A slow local response can't trigger an API charge on its own."]),
@@ -873,28 +864,49 @@ def creds_html() -> str:
 # ================================================================== HOME
 def tile_visual(slug: str) -> str:
     if slug == "scorpred":
-        return img("pm-card.webp", "ScorPred points chart for Victor Wembanyama across 20 games", 1079, 592, eager=True)
+        return ('<div class="art-label"><img src="/assets/brand/scorpred-player-logo.png" alt="" width="28" height="28"><span>SCORPRED / MODEL RESEARCH</span></div>'
+                + img("pm-card.webp", "ScorPred points chart for Victor Wembanyama across 20 games", 1079, 592, eager=True))
     if slug == "ano-web-studio":
-        return img("aws-leads.webp", "Website audit dashboard with sample lead data", 1600, 1000)
+        return (
+            '<div class="agent-overview">'
+            '<div class="agent-header"><span>Automation workflow</span><span class="agent-live">01 — 06</span></div>'
+            '<div class="agent-stages" aria-label="Agentic AI workflow">'
+            '<div><small>01</small><b>Discover</b><span>Find qualified leads</span></div>'
+            '<div><small>02</small><b>Audit</b><span>Collect site evidence</span></div>'
+            '<div><small>03</small><b>Generate</b><span>Build website demos</span></div>'
+            '<div class="agent-gate"><small>04</small><b>Verify</b><span>Test, review, rebuild</span></div>'
+            '<div><small>05</small><b>Outreach</b><span>Approved email send</span></div>'
+            '<div><small>06</small><b>Replies</b><span>Classify &amp; draft</span></div>'
+            '</div><div class="agent-feedback"><span>↳</span> Failed reviews trigger a rebuild; approval is required to send.</div>'
+            '<div class="agent-proof"><div class="studio-dashboard"><span class="art-label">Operator dashboard · sample data</span>'
+            + img("aws-pipeline.webp","Actual Ano Web Studio pipeline interface, populated with fictional sample business data",1600,1000,eager=True)
+            + '</div><div class="studio-output"><span class="art-label">Website output</span>'
+            + img("demos/laser-car-wash-handset.webp","Ye Olde Laser Car Wash independent responsive website concept",600,1298,eager=True)
+            + '</div></div>'
+            '<div class="agent-metrics"><div><b>11,137</b><span>Sites audited</span></div><div><b>216</b><span>Distinct demos</span></div><div><b>314</b><span>AI reviews</span></div></div>'
+            '</div>')
     if slug == "content-studio":
-        return '<img src="/assets/media/fr-cv-poster.jpg" loading="lazy" alt="Players tracked on a basketball court" width="960" height="540">'
-    return (img("desk-chat.webp", "Ano Desktop answering a calendar question", 380, 560)
-            + img("desk-fix.webp", "Confirmation before running a fix", 680, 800))
+        return ('<div class="film-contact"><div class="film-label"><span>FILM ROOM</span><span>16:9 / 9:16</span></div>'
+                '<div class="film-frames"><img src="/assets/media/fr-cv-poster.jpg" loading="lazy" alt="Licensed basketball demo with object tracking" width="960" height="540">'
+                '<img src="/assets/media/fr-reframe-poster.jpg" loading="lazy" alt="The same footage reframed for a vertical mobile display" width="540" height="960"></div>'
+                '<div class="film-label"><span>TRACKING</span><span>VERTICAL CROP</span></div></div>')
+    return '<div class="desktop-brand-stage"><img src="/assets/brand/ano-orb.svg" alt="Animated original Ano Desktop emblem" width="500" height="500"><span>ANO DESKTOP</span><small>LOCAL-FIRST SYSTEM ASSISTANT</small></div>'
 
 
 SUMMARIES = {
     "scorpred": "I built a sports forecasting dashboard with Flask and React. On 1,518 soccer matches held out of training, my model predicted 52.0% of results correctly, compared with 54.2% for bookmaker favorites.",
-    "ano-web-studio": "I automated website audits and used the findings to generate redesigns for local businesses. The system audited 11,137 sites and produced 216 demos for human review.",
-    "content-studio": "My video editor follows the action when cropping footage for phones. In a separate tracking tool, Film Room, I raised the player detection F1 score from 0.69 to 0.82 on 27 hand-labeled NBA frames.",
-    "ano-desktop": "I built a Windows assistant that runs locally by default. Before it applies a fix, it shows me the command and waits for approval. Its 1,777 tests cover permissions, memory, spending limits and task cancellation.",
+    "ano-web-studio": "An agentic AI platform that discovers leads, audits websites, generates and verifies redesigns, and manages approved outreach and AI-drafted replies.",
+    "content-studio": "A local-first video pipeline for transcription, highlight selection and intelligent vertical reframing. Its companion, Film Room, improved player detection F1 from 0.69 to 0.82 in a small labeled benchmark.",
+    "ano-desktop": "A local-first Windows assistant for system health, controlled process prioritization and permission-gated file and desktop tasks. Laptop GPU constraints drove compact local-model routing and optional OpenAI/Claude integration.",
 }
 
 
 def project_entry(p: dict) -> str:
     slug = p["slug"]
     category = p["eyebrow"].split("·")[1].strip()
+    gallery_link = ('<a class="folio-demo" href="/ano-web-studio/#demo-laser-car-wash">View a generated website demo ' + ARROW_SVG + '</a>') if slug == 'ano-web-studio' else ''
     return f"""<article class="project {slug}">
-  <a class="study-link" href="/{slug}/" aria-labeledby="project-{slug} action-{slug}">
+  <a class="study-link" href="/{slug}/" aria-labelledby="project-{slug} action-{slug}">
     <div class="project-art">{tile_visual(slug)}</div>
     <div class="project-copy">
       <div class="project-type">{pmark(slug, 26)}<span>{category}</span></div>
@@ -904,6 +916,7 @@ def project_entry(p: dict) -> str:
       <span class="read-link" id="action-{slug}">Read case study {ARROW_SVG}</span>
     </div>
   </a>
+  {gallery_link}
 </article>"""
 
 
@@ -925,13 +938,14 @@ def home() -> str:
   </details>"""
     body = f"""
 <div class="wrap folio">
-  <section class="identity" aria-labeledby="name">
+  <section class="identity" aria-labelledby="name">
     {img("headshot.webp", f"Portrait of {NAME}", 560, 560, cls="portrait", eager=True)}
     <div class="nameplate">
+      <div class="identity-kicker">ENGINEERING PORTFOLIO <span>2026 / 27</span></div>
       <h1 id="name">Anotida <em>Hondonga</em></h1>
       <p class="role">Software Engineer <br>&amp; Applied AI Developer</p>
     </div>
-    <p class="bio">I build Python services and machine learning tools for small businesses and sports analytics. My work ranges from auditing websites to tracking players on a basketball court.</p>
+    <p class="bio">I build backend systems, applied AI and automation. My work combines software engineering, model evaluation and practical interfaces.</p>
     <div class="availability">Open to engineering roles</div>
     <div class="social">
       <a href="{GITHUB}" rel="me">{ic("github")}GitHub</a>
@@ -941,40 +955,40 @@ def home() -> str:
   </section>
 
   <div class="journal">
-    <section id="projects" aria-labeledby="h-proj">
-      <h2 id="h-proj" class="project-heading">Selected projects</h2>
-      {entries[0]}
+    <section id="projects" aria-labelledby="h-proj">
+      <h2 id="h-proj" class="project-heading">Selected work</h2>
       {entries[1]}
+      {entries[0]}
       {entries[2]}
       {film}
       {entries[3]}
     </section>
 
-    <section id="achievements" aria-labeledby="h-ach">
+    <section id="achievements" aria-labelledby="h-ach">
       <h2 id="h-ach">Project metrics</h2>
       <p class="note">I checked these counts against the Ano Web Studio database and project test suites on December 8, 2026.</p>
       <dl class="figures">
         <div><dt>11,207</dt><dd>Businesses found across 71 cities</dd></div>
         <div><dt>11,137</dt><dd>Websites audited against 19 rules</dd></div>
         <div><dt>216</dt><dd>Distinct demo sites with 441 versions in total</dd></div>
-        <div><dt>4,000+</dt><dd>Automated tests across four projects</dd></div>
+        <div><dt>4,000+</dt><dd>Automated test functions counted across four projects</dd></div>
       </dl>
       <p class="note">Of the businesses Ano Web Studio found, 5,157 met my lead criteria. The system ran 314 AI design reviews across 182 demos and rebuilt sites automatically 191 times.</p>
     </section>
 
-    <section id="skills" aria-labeledby="h-skills">
+    <section id="skills" aria-labelledby="h-skills">
       <h2 id="h-skills">Technical skills</h2>
       <p class="note">Filter by project or select a technology to see where I used it.</p>
       {skills_html()}
     </section>
 
-    <section id="credentials" aria-labeledby="h-cred">
+    <section id="credentials" aria-labelledby="h-cred">
       <h2 id="h-cred">Courses &amp; credentials</h2>
       <div class="creds">{creds_html()}</div>
       <p class="note">I’m currently studying cloud fundamentals with AWS and Azure.</p>
     </section>
 
-    <section id="about" aria-labeledby="h-about">
+    <section id="about" aria-labelledby="h-about">
       <h2 id="h-about">About me</h2>
       <div class="prose">
         <p>I study Information Technology at Strayer University. Running Ano Web Studio taught me how much work happens before a customer sees a website. I built tools to find businesses, audit their sites and turn those findings into design previews.</p>
@@ -988,7 +1002,7 @@ def home() -> str:
       </dl>
     </section>
 
-    <section id="contact" aria-labeledby="h-contact">
+    <section id="contact" aria-labelledby="h-contact">
       <h2 id="h-contact">Get in touch</h2>
       <p>I’m open to software engineering and AI engineering roles, internships, research collaborations and graduate programs. Email is the fastest way to reach me.</p>
       <a class="email" href="mailto:{EMAIL}">{EMAIL} {ic("arrow")}</a>
